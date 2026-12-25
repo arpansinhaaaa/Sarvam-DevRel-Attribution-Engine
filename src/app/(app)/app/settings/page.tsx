@@ -1,10 +1,13 @@
 import Link from "next/link";
+import AiModelPicker from "@/components/ai-model-picker";
 import RecalculateScoresButton from "@/components/recalculate-scores-button";
 import ScoreConfigForm from "@/components/score-config-form";
 import { PageHeader, SectionCard } from "@/components/ui";
 import { listActivationDefinitions } from "@/db/services/activation";
+import { getOrganisationAiSettings } from "@/db/services/ai-settings";
 import { getActiveScoreConfig } from "@/db/services/hub";
-import { canConfigureScoring } from "@/lib/rbac";
+import { canConfigureAi, canConfigureScoring } from "@/lib/rbac";
+import { getChatModels } from "@/lib/sarvam/models";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +27,19 @@ export default async function SettingsPage() {
     );
   }
 
-  const [scoreConfig, definitions] = await Promise.all([
+  const [scoreConfig, definitions, aiSettings] = await Promise.all([
     getActiveScoreConfig(membership.organisationId),
     listActivationDefinitions(membership.organisationId),
+    getOrganisationAiSettings(membership.organisationId),
   ]);
   const canConfigure = canConfigureScoring(membership.role);
+  const canConfigureModel = canConfigureAi(membership.role);
+  const chatModels = getChatModels().map((model) => ({
+    id: model.id,
+    label: model.label,
+    access: model.access,
+    notes: model.notes,
+  }));
 
   return (
     <div className="max-w-6xl space-y-8">
@@ -54,6 +65,19 @@ export default async function SettingsPage() {
           initialName={scoreConfig.name}
           initialWeights={scoreConfig.weights}
           canConfigure={canConfigure}
+        />
+      </SectionCard>
+
+      <SectionCard
+        title="AI model"
+        description="Choose the primary chat model and the fallback model. The event report review agent uses these models, and every AI answer shows which model answered."
+      >
+        <AiModelPicker
+          organisationId={membership.organisationId}
+          initialPrimary={aiSettings.primaryChatModel}
+          initialFallback={aiSettings.fallbackChatModel}
+          canConfigure={canConfigureModel}
+          models={chatModels}
         />
       </SectionCard>
 

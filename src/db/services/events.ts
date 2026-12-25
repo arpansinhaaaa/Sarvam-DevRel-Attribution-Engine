@@ -33,6 +33,7 @@ import type {
   EventEvidence,
   EventReviewAgentResult,
 } from "@/db/schema/events";
+import { getOrganisationAiSettings } from "@/db/services/ai-settings";
 import {
   buildEventReviewDraft,
   canTransitionEventStatus,
@@ -40,6 +41,7 @@ import {
 } from "@/lib/events";
 import type { EventStatus } from "@/lib/events";
 import type { DevRelRole } from "@/lib/rbac";
+import { runLiveEventReview } from "@/lib/sarvam/review";
 
 export class EventNotFoundError extends Error {}
 export class EventWorkflowError extends Error {}
@@ -877,6 +879,7 @@ export async function submitEventReport(
   input: SubmitEventReportInput,
 ): Promise<{ reportId: string; agentReview: EventReviewAgentResult }> {
   const db = getDb();
+  const aiSettings = await getOrganisationAiSettings(input.organisationId);
   return db.transaction(async (tx) => {
     const event = await loadEventForUpdate(
       tx,
@@ -965,7 +968,8 @@ export async function submitEventReport(
       }
     }
 
-    const agentReview = buildEventReviewDraft({
+    const reviewInput = {
+      organisationId: input.organisationId,
       evidence: input.evidence ?? null,
       reportText: input.reportText ?? null,
       lessonsLearned: input.lessonsLearned ?? null,
@@ -983,7 +987,14 @@ export async function submitEventReport(
         projectSubmissions: projectCount[0]?.total ?? 0,
         verifiedProjects: verifiedProjectCount[0]?.total ?? 0,
       },
+    };
+    const deterministicReview = buildEventReviewDraft(reviewInput);
+    const liveReview = await runLiveEventReview({
+      ...reviewInput,
+      primaryChatModel: aiSettings.primaryChatModel,
+      fallbackChatModel: aiSettings.fallbackChatModel,
     });
+    const agentReview = liveReview ?? deterministicReview;
 
     const values = {
       organisationId: input.organisationId,
@@ -1037,7 +1048,9 @@ export async function submitEventReport(
         agentRecommendation: agentReview.recommendation,
         agentConfidence: agentReview.confidence,
         agentModelId: agentReview.modelId,
+        prismModelId: agentReview.prismModelId ?? null,
         liveModelCall: agentReview.liveModelCall,
+        flagCount: agentReview.flags?.length ?? 0,
       },
     });
     await tx.insert(notifications).values({

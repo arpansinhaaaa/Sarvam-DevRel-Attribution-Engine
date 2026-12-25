@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import VoiceNoteButton from "@/components/voice-note-button";
 import { CAMPAIGN_TYPES } from "@/lib/campaigns";
 import { istLocalInputToIso } from "@/lib/format";
 
@@ -183,6 +184,14 @@ export default function CreateCampaignForm({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               className={inputClass}
+            />
+            <VoiceNoteButton
+              organisationId={organisationId}
+              onTranscript={(text) =>
+                setDescription((current) =>
+                  current.trim() ? `${current.trim()} ${text}` : text,
+                )
+              }
             />
           </div>
           <div className="sm:col-span-2">

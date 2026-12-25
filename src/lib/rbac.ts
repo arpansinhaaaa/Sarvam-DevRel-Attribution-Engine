@@ -85,6 +85,11 @@ export function canConfigureScoring(role: OrganisationRole): boolean {
   return role === "organisation_owner" || role === "organisation_admin";
 }
 
+/** Choose the AI models that power the assistant and review agents. */
+export function canConfigureAi(role: OrganisationRole): boolean {
+  return role === "organisation_owner" || role === "organisation_admin";
+}
+
 /** Export reports and data. */
 export function canExportData(role: OrganisationRole): boolean {
   return (

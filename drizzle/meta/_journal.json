@@ -43,6 +43,13 @@
       "when": 1798219646437,
       "tag": "0005_small_hairball",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798223187168,
+      "tag": "0006_wooden_shinobi_shaw",
+      "breakpoints": true
     }
   ]
 }

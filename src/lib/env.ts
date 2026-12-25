@@ -10,10 +10,24 @@ const serverEnvSchema = z.object({
   GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
   SARVAM_API_KEY: z.string().min(1).optional(),
   SARVAM_MODEL_105B: z.string().default("sarvam-105b"),
+  SARVAM_MODEL_105B_CONVERSATIONS: z
+    .string()
+    .default("sarvam-105b-conversations"),
   SARVAM_PRISM_MODEL: z.string().default("sarvam-prism"),
-  SARVAM_DICTATE_MODEL: z.string().default("sarvam-dictate"),
+  SARVAM_DICTATE_MODEL: z.string().default("dictate-v1-2026-11-05"),
+  SARVAM_STT_MODEL: z.string().default("saaras:v4"),
+  SARVAM_TTS_MODEL: z.string().default("bulbul:v4-flash"),
+  SARVAM_TRANSLATE_MODEL: z.string().default("mayura:v1"),
+  SARVAM_TRANSLATE_LONG_MODEL: z.string().default("sarvam-translate:v1"),
+  SARVAM_DOCUMENT_MODEL: z.string().default("sarvam-vision-v1"),
+  SARVAM_EMBEDDING_MODEL: z.string().default("embeddinggemma-2"),
   SARVAM_TOKEN_FACTORY_MODEL: z.string().min(1).optional(),
   SARVAM_TOKEN_FACTORY_FALLBACK_MODEL: z.string().min(1).optional(),
+  SARVAM_COWORK_AGENT_ID: z.string().min(1).optional(),
+  SARVAM_MANAGED_AGENTS_BASE_URL: z
+    .string()
+    .url()
+    .default("https://chat.sarvamclaw.sarvam.ai"),
   ENCRYPTION_KEY: z.string().min(32).optional(),
 });
 

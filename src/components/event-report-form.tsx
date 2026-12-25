@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import VoiceNoteButton from "@/components/voice-note-button";
 import type {
   EventEvidence,
   EventReviewAgentResult,
@@ -248,6 +249,14 @@ export default function EventReportForm({
               onChange={(event) => setReportText(event.target.value)}
               className={inputClass}
             />
+            <VoiceNoteButton
+              organisationId={organisationId}
+              onTranscript={(text) =>
+                setReportText((current) =>
+                  current.trim() ? `${current.trim()} ${text}` : text,
+                )
+              }
+            />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="report-lessons" className={labelClass}>
@@ -260,6 +269,14 @@ export default function EventReportForm({
               value={lessonsLearned}
               onChange={(event) => setLessonsLearned(event.target.value)}
               className={inputClass}
+            />
+            <VoiceNoteButton
+              organisationId={organisationId}
+              onTranscript={(text) =>
+                setLessonsLearned((current) =>
+                  current.trim() ? `${current.trim()} ${text}` : text,
+                )
+              }
             />
           </div>
         </div>
@@ -406,6 +423,17 @@ export default function EventReportForm({
               : "deterministic fallback, no live model call"}
           </p>
           <p className="mt-2 text-sm text-neutral-700">{result.summary}</p>
+          {result.flags && result.flags.length > 0 ? (
+            <ul className="mt-2 space-y-1 text-xs text-neutral-700">
+              {result.flags.map((flag) => (
+                <li key={flag.question}>
+                  {flag.question}{" "}
+                  <span className="font-medium">{flag.answer}</span> (
+                  {Math.round(flag.probability * 100)}%)
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <p className="mt-2 text-xs text-neutral-500">
             This is a draft recommendation only. A DevRel manager makes the
             final decision.

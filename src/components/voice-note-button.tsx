@@ -1,0 +1,168 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type RecorderState = "idle" | "recording" | "uploading";
+
+/**
+ * Records a short voice note with the browser microphone, sends it to
+ * /api/voice/dictate (Sarvam Dictate), and hands the transcript back so the
+ * user can edit it before saving. Audio is not stored by this app.
+ */
+export default function VoiceNoteButton({
+  organisationId,
+  onTranscript,
+  label = "Voice note",
+}: {
+  organisationId?: string;
+  onTranscript: (text: string) => void;
+  label?: string;
+}) {
+  const [state, setState] = useState<RecorderState>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [seconds, setSeconds] = useState(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
+
+  function stopTracks() {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+  }
+
+  async function startRecording() {
+    setError(null);
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      setError("This browser cannot record audio. Type the note instead.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
+      streamRef.current = stream;
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        stopTracks();
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        void uploadRecording(blob);
+      };
+      recorderRef.current = recorder;
+      recorder.start();
+      setSeconds(0);
+      setState("recording");
+      timerRef.current = setInterval(() => {
+        setSeconds((value) => {
+          if (value >= 29) {
+            recorderRef.current?.stop();
+            if (timerRef.current) clearInterval(timerRef.current);
+            return 30;
+          }
+          return value + 1;
+        });
+      }, 1000);
+    } catch {
+      setError("Microphone permission was denied. Type the note instead.");
+    }
+  }
+
+  function stopRecording() {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (recorderRef.current?.state === "recording") {
+      recorderRef.current.stop();
+    }
+  }
+
+  async function uploadRecording(blob: Blob) {
+    setState("uploading");
+    const form = new FormData();
+    form.append("file", blob, "voice-note.webm");
+    if (organisationId) form.append("organisationId", organisationId);
+    const response = await fetch("/api/voice/dictate", {
+      method: "POST",
+      body: form,
+    });
+    setState("idle");
+    if (!response.ok) {
+      const body = (await response
+        .json()
+        .catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Could not transcribe the voice note.");
+      return;
+    }
+    const body = (await response.json()) as { transcript?: string };
+    const transcript = body.transcript?.trim();
+    if (!transcript) {
+      setError("No speech was detected. Try again or type the note.");
+      return;
+    }
+    onTranscript(transcript);
+  }
+
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2">
+      {state === "recording" ? (
+        <button
+          type="button"
+          onClick={stopRecording}
+          className="inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+        >
+          <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" />
+          Stop recording ({seconds}s)
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={startRecording}
+          disabled={state === "uploading"}
+          className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M5 10a7 7 0 0 0 14 0" />
+            <path d="M12 17v5" />
+          </svg>
+          {state === "uploading" ? "Transcribing..." : label}
+        </button>
+      )}
+      {state === "recording" ? (
+        <span className="text-xs text-neutral-500">
+          Speak for up to 30 seconds. Stop when done.
+        </span>
+      ) : null}
+      {error ? (
+        <span className="text-xs text-red-700">{error}</span>
+      ) : null}
+    </div>
+  );
+}

@@ -1,4 +1,8 @@
 import type { HubTotals } from "@/db/services/hub";
+import {
+  COWORK_DASHBOARD_URL,
+  MANAGED_AGENTS_BASE_URL,
+} from "@/lib/sarvam/models";
 
 /**
  * Sarvam CoWork is the agent workspace at indus.sarvam.ai/indus.
@@ -6,8 +10,7 @@ import type { HubTotals } from "@/db/services/hub";
  * this app's signed webhook endpoint to send results back into the
  * canonical event pipeline.
  */
-export const COWORK_DASHBOARD_URL = "https://indus.sarvam.ai/indus";
-export const MANAGED_AGENTS_BASE_URL = "https://chat.sarvamclaw.sarvam.ai";
+export { COWORK_DASHBOARD_URL, MANAGED_AGENTS_BASE_URL };
 export const MANAGED_AGENTS_ORIGIN_HEADER = "X-Panja-Origin";
 export const MANAGED_AGENTS_ORIGIN_VALUE = "managed_agents";
 

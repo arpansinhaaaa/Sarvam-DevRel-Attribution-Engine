@@ -474,8 +474,11 @@ export default async function EventDetailPage({
                 <p className="mt-1 text-xs text-neutral-600">
                   Confidence{" "}
                   {Math.round(report.agentReview.confidence * 100)}% · model{" "}
-                  {report.agentReview.modelId} · rubric{" "}
-                  {report.agentReview.rubricVersion}
+                  {report.agentReview.modelId}
+                  {report.agentReview.prismModelId
+                    ? ` · flags by ${report.agentReview.prismModelId}`
+                    : ""}{" "}
+                  · rubric {report.agentReview.rubricVersion}
                 </p>
                 <p className="mt-2 text-sm text-neutral-700">
                   {report.agentReview.summary}
@@ -509,6 +512,23 @@ export default async function EventDetailPage({
                     </ul>
                   </div>
                 </div>
+                {report.agentReview.flags &&
+                report.agentReview.flags.length > 0 ? (
+                  <div className="mt-3">
+                    <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                      Needs-attention flags
+                    </p>
+                    <ul className="mt-1 space-y-1 text-xs text-neutral-700">
+                      {report.agentReview.flags.map((flag) => (
+                        <li key={flag.question}>
+                          {flag.question}{" "}
+                          <span className="font-medium">{flag.answer}</span> (
+                          {Math.round(flag.probability * 100)}%)
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 <p className="mt-3 text-xs text-neutral-500">
                   Draft recommendation only. A DevRel manager makes the final
                   decision.

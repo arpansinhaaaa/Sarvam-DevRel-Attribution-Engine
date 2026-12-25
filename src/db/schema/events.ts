@@ -71,6 +71,12 @@ export type EventReviewCrossCheck = {
   note: string;
 };
 
+export type EventReviewFlag = {
+  question: string;
+  answer: string;
+  probability: number;
+};
+
 /**
  * Stored output of the event report review agent. The agent only drafts a
  * recommendation; a DevRel manager always makes the final decision.
@@ -80,11 +86,13 @@ export type EventReviewAgentResult = {
   confidence: number;
   rubricVersion: string;
   modelId: string;
+  prismModelId?: string;
   liveModelCall: boolean;
   rubric: EventReviewRubricItem[];
   crossChecks: EventReviewCrossCheck[];
   reasons: string[];
   summary: string;
+  flags?: EventReviewFlag[];
 };
 
 /**
