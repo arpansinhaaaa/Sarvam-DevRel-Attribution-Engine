@@ -18,6 +18,7 @@ const navigation: Array<{ label: string; href?: string }> = [
   { label: "Overview", href: "/app" },
   { label: "Ambassadors", href: "/app/ambassadors" },
   { label: "Journeys", href: "/app/journeys" },
+  { label: "Evidence Graph", href: "/app/evidence-graph" },
   { label: "Events", href: "/app/events" },
   { label: "Campaigns", href: "/app/campaigns" },
   { label: "Leaderboards", href: "/app/leaderboards" },
