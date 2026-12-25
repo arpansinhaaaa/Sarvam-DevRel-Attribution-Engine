@@ -7,9 +7,11 @@ import {
   SectionCard,
   StatusBadge,
 } from "@/components/ui";
+import { getGitHubConnection } from "@/db/services/github";
 import { listIntegrations } from "@/db/services/integrations";
 import { listRecentEvents } from "@/db/services/telemetry";
 import { formatDateTime } from "@/lib/format";
+import { isGitHubConfigured } from "@/lib/github";
 import { canManageIntegrations } from "@/lib/rbac";
 import { getWorkspaceContextCached } from "@/lib/server/session";
 
@@ -32,13 +34,15 @@ export default async function IntegrationsPage() {
     );
   }
 
-  const [integrations, recentEvents] = await Promise.all([
+  const [integrations, recentEvents, githubConnection] = await Promise.all([
     listIntegrations(membership.organisationId),
     listRecentEvents({
       organisationId: membership.organisationId,
       limit: 15,
     }),
+    getGitHubConnection(membership.organisationId),
   ]);
+  const githubConfigured = isGitHubConfigured();
   const canManage = canManageIntegrations(membership.role);
 
   return (
@@ -142,13 +146,31 @@ export default async function IntegrationsPage() {
             <h2 className="text-sm font-semibold text-neutral-900">
               GitHub integration
             </h2>
-            <StatusBadge status="inactive" />
+            <StatusBadge
+              status={
+                githubConnection
+                  ? githubConnection.demo
+                    ? "pending"
+                    : "active"
+                  : "inactive"
+              }
+            />
           </div>
           <p className="mt-2 text-sm text-neutral-600">
-            GitHub OAuth is not connected. Add GITHUB_CLIENT_ID and
-            GITHUB_CLIENT_SECRET to .env.local to enable repository evidence.
-            Without credentials, GitHub demo mode stays clearly labelled.
+            {githubConnection
+              ? githubConnection.demo
+                ? "GitHub demo mode is connected with clearly labelled sample repositories and simulated activity."
+                : `Connected as ${githubConnection.githubLogin ?? "GitHub user"}. Link repositories to ingest commit, pull request and release evidence.`
+              : githubConfigured
+                ? "GitHub OAuth credentials are configured. Connect GitHub to link repositories and observe activity."
+                : "GitHub OAuth is not configured. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to .env.local, or use clearly labelled demo mode."}
           </p>
+          <Link
+            href="/app/integrations/github"
+            className="mt-3 inline-block rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+          >
+            {githubConnection ? "Manage GitHub" : "Set up GitHub"}
+          </Link>
         </div>
       </section>
 
