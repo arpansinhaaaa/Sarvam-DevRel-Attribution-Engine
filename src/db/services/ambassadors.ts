@@ -7,9 +7,15 @@ import {
   auditLogs,
   cities,
   colleges,
+  consents,
   organisations,
   states,
 } from "@/db/schema";
+import {
+  AMBASSADOR_ONBOARDING_CONSENT_TYPE,
+  AMBASSADOR_ONBOARDING_POLICY_VERSION,
+  isOnboardingConsentAccepted,
+} from "@/lib/consent";
 import { hashToken } from "@/lib/crypto";
 import type { AmbassadorStatus } from "@/lib/rbac";
 import { generateOpaqueToken } from "@/lib/slugs";
@@ -154,7 +160,11 @@ export async function lookupInvite(token: string): Promise<InviteLookup> {
 export async function acceptInvite(input: {
   token: string;
   userId: string;
+  consentAccepted: boolean;
 }): Promise<{ ambassadorId: string }> {
+  if (!isOnboardingConsentAccepted(input.consentAccepted)) {
+    throw new InviteError("You must accept the privacy notice to join.");
+  }
   const db = getDb();
   const tokenHash = hashToken(input.token);
 
@@ -206,13 +216,25 @@ export async function acceptInvite(input: {
       reason: "Invitation accepted",
     });
 
+    await tx.insert(consents).values({
+      organisationId: invite.organisationId,
+      ambassadorId: invite.ambassadorId,
+      consentType: AMBASSADOR_ONBOARDING_CONSENT_TYPE,
+      status: "granted",
+      policyVersion: AMBASSADOR_ONBOARDING_POLICY_VERSION,
+      source: "invite_accept",
+    });
+
     await tx.insert(auditLogs).values({
       organisationId: invite.organisationId,
       actorUserId: input.userId,
       action: "ambassador.invite_accepted",
       resourceType: "ambassador",
       resourceId: invite.ambassadorId,
-      metadata: {},
+      metadata: {
+        consentType: AMBASSADOR_ONBOARDING_CONSENT_TYPE,
+        policyVersion: AMBASSADOR_ONBOARDING_POLICY_VERSION,
+      },
     });
 
     return { ambassadorId: invite.ambassadorId };

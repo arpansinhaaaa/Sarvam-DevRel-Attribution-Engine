@@ -16,7 +16,7 @@ import {
   formatPercent,
 } from "@/lib/format";
 import { factorLabel, SCORE_FACTOR_KEYS } from "@/lib/scoring";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export default async function AmbassadorDetailPage({
   const { id } = await params;
   const context = await getWorkspaceContextCached();
   if (!context) return null;
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
   if (!membership) {
     return (
       <div className="max-w-xl rounded-lg border border-neutral-200 p-6">

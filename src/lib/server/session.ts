@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/db";
@@ -8,7 +8,16 @@ import {
   organisationMembers,
   organisations,
 } from "@/db/schema";
-import type { AmbassadorStatus, OrganisationRole } from "@/lib/rbac";
+import {
+  resolveOrganisationAccess,
+  type AmbassadorStatus,
+  type OrganisationAccess,
+  type OrganisationRole,
+} from "@/lib/rbac";
+
+export type { OrganisationAccess };
+
+export const ACTIVE_ORGANISATION_COOKIE = "active_organisation_id";
 
 export type SessionUser = {
   id: string;
@@ -33,12 +42,6 @@ export type WorkspaceContext = {
   user: SessionUser;
   memberships: Membership[];
   ambassador: AmbassadorProfile | null;
-};
-
-export type OrganisationAccess = {
-  role: OrganisationRole;
-  /** Set when the user is an ambassador in this organisation. */
-  ambassadorId: string | null;
 };
 
 /** Returns the signed-in user, or null for anonymous visitors. */
@@ -121,7 +124,10 @@ export async function getOrganisationAccess(
     )
     .limit(1);
   if (membership) {
-    return { role: membership.role, ambassadorId: null };
+    return resolveOrganisationAccess({
+      membershipRole: membership.role,
+      ambassadorId: null,
+    });
   }
 
   const [ambassador] = await db
@@ -134,10 +140,28 @@ export async function getOrganisationAccess(
       ),
     )
     .limit(1);
-  if (ambassador) {
-    return { role: "ambassador", ambassadorId: ambassador.id };
-  }
-  return null;
+  return resolveOrganisationAccess({
+    membershipRole: null,
+    ambassadorId: ambassador?.id ?? null,
+  });
+}
+
+/**
+ * Returns the membership selected in the organisation switcher cookie,
+ * falling back to the first membership. The cookie is only a preference;
+ * every query still enforces organisation scoping server-side.
+ */
+export async function getActiveMembership(
+  context: WorkspaceContext,
+): Promise<Membership | null> {
+  if (context.memberships.length === 0) return null;
+  const cookieStore = await cookies();
+  const selected = cookieStore.get(ACTIVE_ORGANISATION_COOKIE)?.value;
+  return (
+    context.memberships.find(
+      (membership) => membership.organisationId === selected,
+    ) ?? context.memberships[0]
+  );
 }
 
 /**

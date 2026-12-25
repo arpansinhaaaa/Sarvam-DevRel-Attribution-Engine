@@ -20,7 +20,7 @@ import {
 } from "@/components/ui";
 import { EVENT_STATUSES, EVENT_TYPES, eventTypeLabel } from "@/lib/events";
 import { formatDate } from "@/lib/format";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +39,7 @@ export default async function EventsPage({
 }) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
   if (!membership) {
     return (
       <div className="max-w-xl rounded-lg border border-neutral-200 p-6">

@@ -8,7 +8,7 @@ import {
 import { listActivationDefinitions } from "@/db/services/activation";
 import { formatDate } from "@/lib/format";
 import { canConfigureScoring } from "@/lib/rbac";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import { CANONICAL_EVENT_NAMES } from "@/lib/telemetry";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function ActivationSettingsPage() {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
   if (!membership) {
     return (
       <div className="max-w-xl rounded-lg border border-neutral-200 p-6">

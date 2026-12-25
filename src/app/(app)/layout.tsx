@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import OrganisationSwitcher from "@/components/organisation-switcher";
 import SignOutButton from "@/components/sign-out-button";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import {
+  getActiveMembership,
+  getWorkspaceContextCached,
+} from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +37,7 @@ export default async function AppLayout({
   if (context.memberships.length === 0 && context.ambassador) {
     redirect("/ambassador");
   }
+  const activeMembership = await getActiveMembership(context);
 
   return (
     <div className="flex min-h-screen bg-white">
@@ -40,6 +45,16 @@ export default async function AppLayout({
         <p className="px-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">
           DevRel workspace
         </p>
+        <div className="mt-3 px-2">
+          <OrganisationSwitcher
+            memberships={context.memberships.map((membership) => ({
+              organisationId: membership.organisationId,
+              organisationName: membership.organisationName,
+              role: membership.role,
+            }))}
+            activeOrganisationId={activeMembership?.organisationId ?? ""}
+          />
+        </div>
         <nav className="mt-4 space-y-1">
           {navigation.map((item) =>
             item.href ? (

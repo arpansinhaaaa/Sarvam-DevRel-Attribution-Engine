@@ -6,7 +6,7 @@ import AmbassadorStatusForm from "@/components/ambassador-status-form";
 import InviteAmbassadorForm from "@/components/invite-ambassador-form";
 import { canManageAmbassadors } from "@/lib/rbac";
 import type { AmbassadorStatus } from "@/lib/rbac";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +51,7 @@ export default async function AmbassadorsPage({
     return null;
   }
 
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
   if (!membership) {
     return (
       <div className="max-w-xl rounded-lg border border-neutral-200 p-6">

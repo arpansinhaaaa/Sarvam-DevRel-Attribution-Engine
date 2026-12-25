@@ -30,7 +30,7 @@ import {
   formatNumber,
   formatPercent,
 } from "@/lib/format";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import {
   resolveHubFilters,
   searchParamsToRecord,
@@ -45,7 +45,7 @@ export default async function AppOverviewPage({
 }) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
 
   if (!membership) {
     return (

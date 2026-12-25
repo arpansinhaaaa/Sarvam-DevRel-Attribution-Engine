@@ -14,7 +14,7 @@ import {
   INDIA_MAP_ROWS,
   INDIA_STATE_TILES,
 } from "@/lib/india-map";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import {
   resolveHubFilters,
   searchParamsToRecord,
@@ -37,7 +37,7 @@ export default async function GeographyPage({
 }) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
   if (!membership) {
     return (
       <div className="max-w-xl rounded-lg border border-neutral-200 p-6">

@@ -14,7 +14,7 @@ import {
   listStates,
 } from "@/db/services/geography";
 import { formatNumber } from "@/lib/format";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import {
   resolveHubFilters,
   searchParamsToRecord,
@@ -43,7 +43,7 @@ export default async function LeaderboardsPage({
 }) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
   if (!membership) {
     return (
       <div className="max-w-xl rounded-lg border border-neutral-200 p-6">

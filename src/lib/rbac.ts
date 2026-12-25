@@ -26,6 +26,31 @@ export function isDevRelRole(role: OrganisationRole): role is DevRelRole {
   return role !== "ambassador";
 }
 
+export type OrganisationAccess = {
+  role: OrganisationRole;
+  /** Set when the user is an ambassador in this organisation. */
+  ambassadorId: string | null;
+};
+
+/**
+ * Resolves access to one organisation from a membership lookup and an
+ * ambassador lookup. A membership always wins. No membership and no
+ * ambassador record means no access, which is how cross-organisation
+ * access is denied.
+ */
+export function resolveOrganisationAccess(input: {
+  membershipRole: OrganisationRole | null;
+  ambassadorId: string | null;
+}): OrganisationAccess | null {
+  if (input.membershipRole) {
+    return { role: input.membershipRole, ambassadorId: null };
+  }
+  if (input.ambassadorId) {
+    return { role: "ambassador", ambassadorId: input.ambassadorId };
+  }
+  return null;
+}
+
 /** Every DevRel role may view dashboards and analytics. */
 export function canViewAnalytics(role: OrganisationRole): boolean {
   return isDevRelRole(role);

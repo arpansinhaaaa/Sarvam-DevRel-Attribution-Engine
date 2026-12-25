@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 const acceptSchema = z.object({
   token: z.string().min(20).max(128),
+  consentAccepted: z.literal(true),
 });
 
 export async function POST(request: Request) {
@@ -33,8 +34,15 @@ export async function POST(request: Request) {
 
   const parsed = acceptSchema.safeParse(payload);
   if (!parsed.success) {
+    const consentIssue = parsed.error.issues.some(
+      (issue) => issue.path[0] === "consentAccepted",
+    );
     return NextResponse.json(
-      { error: "A valid invitation token is required." },
+      {
+        error: consentIssue
+          ? "You must accept the privacy notice to join."
+          : "A valid invitation token is required.",
+      },
       { status: 400 },
     );
   }
@@ -43,6 +51,7 @@ export async function POST(request: Request) {
     const result = await acceptInvite({
       token: parsed.data.token,
       userId: session.user.id,
+      consentAccepted: parsed.data.consentAccepted,
     });
     return NextResponse.json(result);
   } catch (error) {

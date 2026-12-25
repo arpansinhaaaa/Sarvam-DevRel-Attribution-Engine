@@ -5,14 +5,14 @@ import { PageHeader, SectionCard } from "@/components/ui";
 import { listActivationDefinitions } from "@/db/services/activation";
 import { getActiveScoreConfig } from "@/db/services/hub";
 import { canConfigureScoring } from "@/lib/rbac";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
   if (!membership) {
     return (
       <div className="max-w-xl rounded-lg border border-neutral-200 p-6">

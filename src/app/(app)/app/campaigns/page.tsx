@@ -15,7 +15,7 @@ import {
 } from "@/lib/campaigns";
 import { formatDate } from "@/lib/format";
 import { canManageProgramme } from "@/lib/rbac";
-import { getWorkspaceContextCached } from "@/lib/server/session";
+import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,7 @@ export default async function CampaignsPage({
 }) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
-  const membership = context.memberships[0];
+  const membership = await getActiveMembership(context);
   if (!membership) {
     return (
       <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
