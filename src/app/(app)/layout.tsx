@@ -17,7 +17,7 @@ const navigation: Array<{ label: string; href?: string }> = [
   { label: "Campaigns", href: "/app/campaigns" },
   { label: "Leaderboards" },
   { label: "Analytics / Reports" },
-  { label: "Integrations" },
+  { label: "Integrations", href: "/app/integrations" },
   { label: "Settings" },
 ];
 

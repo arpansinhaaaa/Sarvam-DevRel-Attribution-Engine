@@ -297,6 +297,8 @@ export async function listRecentEvents(input: {
   limit?: number;
   eventName?: string | null;
   verificationStatus?: string | null;
+  integrationId?: string | null;
+  sourceType?: string | null;
 }): Promise<RecentEventRow[]> {
   const db = getDb();
   const conditions = [eq(canonicalEvents.organisationId, input.organisationId)];
@@ -313,6 +315,23 @@ export async function listRecentEvents(input: {
           | "participant_reported"
           | "imported"
           | "admin_verified"
+          | "simulated",
+      ),
+    );
+  }
+  if (input.integrationId) {
+    conditions.push(eq(canonicalEvents.integrationId, input.integrationId));
+  }
+  if (input.sourceType) {
+    conditions.push(
+      eq(
+        canonicalEvents.sourceType,
+        input.sourceType as
+          | "native"
+          | "integration"
+          | "participant_report"
+          | "import"
+          | "admin"
           | "simulated",
       ),
     );
