@@ -5,6 +5,7 @@ export * from "./consent";
 export * from "./campaigns";
 export * from "./events";
 export * from "./telemetry";
+export * from "./github";
 export * from "./outcomes";
 export * from "./scoring";
 export * from "./ops";

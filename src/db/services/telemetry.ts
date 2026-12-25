@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   ambassadors,
@@ -299,11 +299,15 @@ export async function listRecentEvents(input: {
   verificationStatus?: string | null;
   integrationId?: string | null;
   sourceType?: string | null;
+  eventNames?: string[];
 }): Promise<RecentEventRow[]> {
   const db = getDb();
   const conditions = [eq(canonicalEvents.organisationId, input.organisationId)];
   if (input.eventName) {
     conditions.push(eq(canonicalEvents.eventName, input.eventName));
+  }
+  if (input.eventNames && input.eventNames.length > 0) {
+    conditions.push(inArray(canonicalEvents.eventName, input.eventNames));
   }
   if (input.verificationStatus) {
     conditions.push(
