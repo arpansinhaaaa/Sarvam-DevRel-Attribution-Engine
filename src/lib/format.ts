@@ -43,6 +43,26 @@ export function formatPercent(value: number | null | undefined): string {
   return `${Math.round(value * 1000) / 10}%`;
 }
 
+/** Calendar month key (YYYY-MM) in Asia/Kolkata. */
+export function monthKeyInIndia(date: Date): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(date);
+  const year = parts.find((part) => part.type === "year")?.value ?? "0000";
+  const month = parts.find((part) => part.type === "month")?.value ?? "00";
+  return `${year}-${month}`;
+}
+
+/** Calendar quarter key (YYYY-Qn) in Asia/Kolkata. */
+export function quarterKeyInIndia(date: Date): string {
+  const monthKey = monthKeyInIndia(date);
+  const [year, month] = monthKey.split("-");
+  const quarter = Math.floor((Number.parseInt(month, 10) - 1) / 3) + 1;
+  return `${year}-Q${quarter}`;
+}
+
 /** Converts a datetime-local input value (IST wall time) to an ISO string. */
 export function istLocalInputToIso(value: string): string | null {
   if (!value) return null;
