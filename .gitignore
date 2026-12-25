@@ -28,6 +28,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local tests - keep test files out of git (Owner Standing Instructions)
+tests/
+
 # owner private planning documents - never commit (Owner Standing Instructions)
 /devrel_attribution_engine_technical_architecture.md
 /devrel_attribution_engine_prd_figma_design.md

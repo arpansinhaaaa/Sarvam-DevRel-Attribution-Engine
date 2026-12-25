@@ -1150,7 +1150,12 @@ export async function reviewEventReport(input: {
 export async function listParticipants(
   organisationId: string,
 ): Promise<
-  Array<{ id: string; displayName: string | null; emailProtected: string | null }>
+  Array<{
+    id: string;
+    displayName: string | null;
+    emailProtected: string | null;
+    createdAt: Date;
+  }>
 > {
   const db = getDb();
   return db
@@ -1158,6 +1163,7 @@ export async function listParticipants(
       id: participants.id,
       displayName: participants.displayName,
       emailProtected: participants.emailProtected,
+      createdAt: participants.createdAt,
     })
     .from(participants)
     .where(eq(participants.organisationId, organisationId))

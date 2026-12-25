@@ -17,6 +17,7 @@ export const dynamic = "force-dynamic";
 const navigation: Array<{ label: string; href?: string }> = [
   { label: "Overview", href: "/app" },
   { label: "Ambassadors", href: "/app/ambassadors" },
+  { label: "Journeys", href: "/app/journeys" },
   { label: "Events", href: "/app/events" },
   { label: "Campaigns", href: "/app/campaigns" },
   { label: "Leaderboards", href: "/app/leaderboards" },
