@@ -1,0 +1,217 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { CAMPAIGN_TYPES } from "@/lib/campaigns";
+import { istLocalInputToIso } from "@/lib/format";
+
+export default function CreateCampaignForm({
+  organisationId,
+}: {
+  organisationId: string;
+}) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [campaignType, setCampaignType] = useState("workshop_series");
+  const [description, setDescription] = useState("");
+  const [objective, setObjective] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
+  const [targetGeography, setTargetGeography] = useState("");
+  const [budgetAmount, setBudgetAmount] = useState("");
+  const [conversionWindowDays, setConversionWindowDays] = useState("30");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError(null);
+    const payload: Record<string, unknown> = {
+      organisationId,
+      name,
+      campaignType,
+      conversionWindowDays: Number.parseInt(conversionWindowDays || "30", 10),
+    };
+    if (description.trim()) payload.description = description.trim();
+    if (objective.trim()) payload.objective = objective.trim();
+    const startsIso = istLocalInputToIso(startsAt);
+    const endsIso = istLocalInputToIso(endsAt);
+    if (startsIso) payload.startsAt = startsIso;
+    if (endsIso) payload.endsAt = endsIso;
+    if (targetGeography.trim()) {
+      payload.targetGeography = targetGeography.trim();
+    }
+    if (budgetAmount.trim()) payload.budgetAmount = budgetAmount.trim();
+
+    const response = await fetch("/api/campaigns", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    setPending(false);
+    if (!response.ok) {
+      const body = (await response
+        .json()
+        .catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Could not create the campaign.");
+      return;
+    }
+    const body = (await response.json()) as { id: string };
+    router.push(`/app/campaigns/${body.id}`);
+    router.refresh();
+  }
+
+  const inputClass =
+    "mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900";
+  const labelClass = "block text-xs font-medium text-neutral-700";
+
+  return (
+    <details className="rounded-lg border border-neutral-200 p-5">
+      <summary className="cursor-pointer text-sm font-semibold text-neutral-900">
+        Create campaign
+      </summary>
+      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label htmlFor="campaign-name" className={labelClass}>
+              Campaign name
+            </label>
+            <input
+              id="campaign-name"
+              type="text"
+              required
+              minLength={2}
+              maxLength={150}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="campaign-type" className={labelClass}>
+              Campaign type
+            </label>
+            <select
+              id="campaign-type"
+              value={campaignType}
+              onChange={(event) => setCampaignType(event.target.value)}
+              className={inputClass}
+            >
+              {CAMPAIGN_TYPES.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="campaign-window" className={labelClass}>
+              Conversion window (days)
+            </label>
+            <input
+              id="campaign-window"
+              type="number"
+              min={1}
+              max={365}
+              value={conversionWindowDays}
+              onChange={(event) => setConversionWindowDays(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="campaign-start" className={labelClass}>
+              Starts (IST)
+            </label>
+            <input
+              id="campaign-start"
+              type="datetime-local"
+              value={startsAt}
+              onChange={(event) => setStartsAt(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="campaign-end" className={labelClass}>
+              Ends (IST)
+            </label>
+            <input
+              id="campaign-end"
+              type="datetime-local"
+              value={endsAt}
+              onChange={(event) => setEndsAt(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="campaign-geography" className={labelClass}>
+              Target geography (India)
+            </label>
+            <input
+              id="campaign-geography"
+              type="text"
+              maxLength={200}
+              placeholder="e.g. Karnataka, Maharashtra"
+              value={targetGeography}
+              onChange={(event) => setTargetGeography(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="campaign-budget" className={labelClass}>
+              Budget in INR (optional)
+            </label>
+            <input
+              id="campaign-budget"
+              type="text"
+              inputMode="decimal"
+              maxLength={20}
+              placeholder="e.g. 50000"
+              value={budgetAmount}
+              onChange={(event) => setBudgetAmount(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="campaign-description" className={labelClass}>
+              Description
+            </label>
+            <textarea
+              id="campaign-description"
+              rows={2}
+              maxLength={2000}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="campaign-objective" className={labelClass}>
+              Objective
+            </label>
+            <textarea
+              id="campaign-objective"
+              rows={2}
+              maxLength={2000}
+              value={objective}
+              onChange={(event) => setObjective(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+        </div>
+        {error ? (
+          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+        >
+          {pending ? "Creating campaign..." : "Create campaign"}
+        </button>
+      </form>
+    </details>
+  );
+}

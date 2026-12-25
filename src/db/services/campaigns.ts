@@ -188,6 +188,21 @@ export async function listCampaigns(input: {
     .orderBy(desc(campaigns.createdAt));
 }
 
+export async function listSourceOptions(
+  organisationId: string,
+): Promise<Array<{ id: string; campaignId: string; label: string }>> {
+  const db = getDb();
+  return db
+    .select({
+      id: campaignSources.id,
+      campaignId: campaignSources.campaignId,
+      label: campaignSources.label,
+    })
+    .from(campaignSources)
+    .where(eq(campaignSources.organisationId, organisationId))
+    .orderBy(asc(campaignSources.label));
+}
+
 export type CampaignSourceRow = {
   id: string;
   label: string;
