@@ -53,6 +53,40 @@ export type EventEvidence = {
   projectLinks?: string[];
 };
 
+/** One rubric item checked by the event report review agent. */
+export type EventReviewRubricItem = {
+  key: string;
+  label: string;
+  weight: number;
+  present: boolean;
+};
+
+/** Claimed report number compared with tracked registrations/attendance. */
+export type EventReviewCrossCheck = {
+  key: string;
+  label: string;
+  claimed: number;
+  tracked: number | null;
+  consistent: boolean;
+  note: string;
+};
+
+/**
+ * Stored output of the event report review agent. The agent only drafts a
+ * recommendation; a DevRel manager always makes the final decision.
+ */
+export type EventReviewAgentResult = {
+  recommendation: "approve" | "request_changes" | "needs_more_evidence";
+  confidence: number;
+  rubricVersion: string;
+  modelId: string;
+  liveModelCall: boolean;
+  rubric: EventReviewRubricItem[];
+  crossChecks: EventReviewCrossCheck[];
+  reasons: string[];
+  summary: string;
+};
+
 /**
  * Events can be created by ambassadors (with DevRel review) or directly by
  * DevRel managers as organisers, per the owner instruction. Event types are
@@ -149,6 +183,8 @@ export const eventReports = pgTable(
     reportText: text("report_text"),
     lessonsLearned: text("lessons_learned"),
     evidence: jsonb("evidence").$type<EventEvidence>(),
+    /** Draft recommendation from the review agent; never an approval. */
+    agentReview: jsonb("agent_review").$type<EventReviewAgentResult>(),
     status: reportStatus("status").notNull().default("submitted"),
     reviewedByUserId: text("reviewed_by_user_id").references(() => users.id),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
@@ -185,6 +221,10 @@ export const registrations = pgTable(
       .defaultNow(),
   },
   (t) => [
+    uniqueIndex("registrations_event_participant_unique").on(
+      t.eventId,
+      t.participantId,
+    ),
     index("registrations_org_event_idx").on(t.organisationId, t.eventId),
     index("registrations_org_participant_idx").on(
       t.organisationId,

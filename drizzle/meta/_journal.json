@@ -15,6 +15,13 @@
       "when": 1798183637451,
       "tag": "0001_cool_risque",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798219001408,
+      "tag": "0002_fast_doorman",
+      "breakpoints": true
     }
   ]
 }

@@ -35,6 +35,12 @@ export type WorkspaceContext = {
   ambassador: AmbassadorProfile | null;
 };
 
+export type OrganisationAccess = {
+  role: OrganisationRole;
+  /** Set when the user is an ambassador in this organisation. */
+  ambassadorId: string | null;
+};
+
 /** Returns the signed-in user, or null for anonymous visitors. */
 export async function getCurrentUser(): Promise<SessionUser | null> {
   const session = await getAuth().api.getSession({
@@ -92,6 +98,46 @@ export async function getWorkspaceContext(): Promise<WorkspaceContext | null> {
     memberships,
     ambassador: ambassadorRows[0] ?? null,
   };
+}
+
+/**
+ * Resolves a user's access to one organisation: a DevRel membership role,
+ * or the ambassador role when the user is linked to an ambassador record
+ * in that organisation. Returns null when the user has no access.
+ */
+export async function getOrganisationAccess(
+  userId: string,
+  organisationId: string,
+): Promise<OrganisationAccess | null> {
+  const db = getDb();
+  const [membership] = await db
+    .select({ role: organisationMembers.role })
+    .from(organisationMembers)
+    .where(
+      and(
+        eq(organisationMembers.userId, userId),
+        eq(organisationMembers.organisationId, organisationId),
+      ),
+    )
+    .limit(1);
+  if (membership) {
+    return { role: membership.role, ambassadorId: null };
+  }
+
+  const [ambassador] = await db
+    .select({ id: ambassadors.id })
+    .from(ambassadors)
+    .where(
+      and(
+        eq(ambassadors.userId, userId),
+        eq(ambassadors.organisationId, organisationId),
+      ),
+    )
+    .limit(1);
+  if (ambassador) {
+    return { role: "ambassador", ambassadorId: ambassador.id };
+  }
+  return null;
 }
 
 /**

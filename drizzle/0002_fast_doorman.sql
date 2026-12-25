@@ -1,0 +1,2 @@
+ALTER TABLE "event_reports" ADD COLUMN "agent_review" jsonb;--> statement-breakpoint
+CREATE UNIQUE INDEX "registrations_event_participant_unique" ON "registrations" USING btree ("event_id","participant_id");
