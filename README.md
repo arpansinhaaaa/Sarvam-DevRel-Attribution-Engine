@@ -716,4 +716,4 @@ flowchart LR
 
 ## License
 
-No license file is included in this repository yet. Add one before distributing or publishing the project.
+No license file is included in this repository yet. I will add one before publishing the project.

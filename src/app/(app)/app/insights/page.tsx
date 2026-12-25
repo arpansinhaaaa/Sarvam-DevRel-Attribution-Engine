@@ -1,6 +1,6 @@
 import Link from "next/link";
 import CopilotChat from "@/components/copilot-chat";
-import { PageHeader, SectionCard } from "@/components/ui";
+import { NoOrganisationState, PageHeader, SectionCard } from "@/components/ui";
 import { getOrganisationAiSettings } from "@/db/services/ai-settings";
 import { COPILOT_SUGGESTED_QUESTIONS } from "@/lib/sarvam/copilot";
 import {
@@ -20,12 +20,7 @@ export default async function InsightsPage() {
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">AI Insights</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="AI Insights" />
     );
   }
 
@@ -41,7 +36,7 @@ export default async function InsightsPage() {
         actions={
           <Link
             href="/app/settings"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
           >
             AI model settings
           </Link>

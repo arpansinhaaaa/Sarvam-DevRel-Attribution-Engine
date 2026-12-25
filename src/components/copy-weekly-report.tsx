@@ -26,14 +26,14 @@ export default function CopyWeeklyReport({
       <button
         type="button"
         onClick={() => copy(prompt, "prompt")}
-        className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
       >
         {copied === "prompt" ? "Copied prompt" : "Copy CoWork prompt"}
       </button>
       <button
         type="button"
         onClick={() => copy(json, "json")}
-        className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+        className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
       >
         {copied === "json" ? "Copied JSON" : "Copy JSON data"}
       </button>

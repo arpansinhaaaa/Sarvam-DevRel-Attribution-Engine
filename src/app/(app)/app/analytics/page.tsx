@@ -3,6 +3,7 @@ import HubFilterForm from "@/components/hub-filter-form";
 import MonthlyTrendChart from "@/components/monthly-trend-chart";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -34,12 +35,7 @@ export default async function AnalyticsPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Analytics</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Analytics" />
     );
   }
 
@@ -75,7 +71,7 @@ export default async function AnalyticsPage({
         actions={
           <Link
             href="/app/reports"
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             Weekly report
           </Link>

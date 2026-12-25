@@ -70,7 +70,7 @@ export default function AmbassadorStatusForm({
         onChange={(event) =>
           setStatus(event.target.value as AmbassadorStatus)
         }
-        className="rounded-md border border-neutral-300 px-2 py-1 text-xs outline-none focus:border-neutral-900"
+        className="rounded-lg border border-neutral-300 px-2 py-1 text-xs outline-none transition-colors focus:border-neutral-900"
       >
         {STATUS_OPTIONS.map((option) => (
           <option key={option} value={option}>
@@ -85,12 +85,12 @@ export default function AmbassadorStatusForm({
         placeholder="Reason (recorded)"
         value={reason}
         onChange={(event) => setReason(event.target.value)}
-        className="w-40 rounded-md border border-neutral-300 px-2 py-1 text-xs outline-none focus:border-neutral-900"
+        className="w-40 rounded-lg border border-neutral-300 px-2 py-1 text-xs outline-none transition-colors focus:border-neutral-900"
       />
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60"
       >
         {pending ? "Updating..." : "Update"}
       </button>

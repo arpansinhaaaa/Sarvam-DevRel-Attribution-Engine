@@ -113,7 +113,7 @@ export default function IntegrationActions({
             id="test-event-name"
             value={eventName}
             onChange={(event) => setEventName(event.target.value)}
-            className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
           >
             {allowedEventNames.map((name) => (
               <option key={name} value={name}>
@@ -126,7 +126,7 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null}
           onClick={sendTest}
-          className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending === "test" ? "Sending..." : "Send test event"}
         </button>
@@ -134,7 +134,7 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null}
           onClick={rotateSecret}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
         >
           {pending === "rotate" ? "Rotating..." : "Rotate secret"}
         </button>

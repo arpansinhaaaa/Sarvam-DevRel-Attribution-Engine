@@ -35,19 +35,65 @@ export default function MonthlyTrendChart({
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-            <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-            <Tooltip />
-            <Legend />
-            <Bar dataKey="events" name="Approved events" fill="#171717" />
-            <Bar dataKey="registrations" name="Registrations" fill="#737373" />
-            <Bar dataKey="attendance" name="Attendance" fill="#a3a3a3" />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="#e5e5e5"
+              vertical={false}
+            />
+            <XAxis
+              dataKey="month"
+              tickLine={false}
+              axisLine={{ stroke: "#e5e5e5" }}
+              tick={{ fontSize: 11, fill: "#737373" }}
+            />
+            <YAxis
+              allowDecimals={false}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 11, fill: "#737373" }}
+              width={32}
+            />
+            <Tooltip
+              cursor={{ fill: "rgba(0,0,0,0.04)" }}
+              contentStyle={{
+                borderRadius: 12,
+                border: "1px solid #e5e5e5",
+                fontSize: 12,
+                boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
+              }}
+              labelStyle={{ color: "#171717", fontWeight: 600 }}
+            />
+            <Legend
+              iconType="circle"
+              iconSize={8}
+              wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
+            />
+            <Bar
+              dataKey="events"
+              name="Approved events"
+              fill="#171717"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={28}
+            />
+            <Bar
+              dataKey="registrations"
+              name="Registrations"
+              fill="#737373"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={28}
+            />
+            <Bar
+              dataKey="attendance"
+              name="Attendance"
+              fill="#a3a3a3"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={28}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>
       <details className="text-sm">
-        <summary className="cursor-pointer text-neutral-600">
+        <summary className="cursor-pointer font-medium text-neutral-600 hover:text-neutral-900">
           View data table
         </summary>
         <div className="mt-2 overflow-x-auto">

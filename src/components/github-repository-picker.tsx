@@ -147,7 +147,7 @@ export default function GitHubRepositoryPicker({
             id="github-participant"
             value={participantId}
             onChange={(event) => setParticipantId(event.target.value)}
-            className="mt-1 w-full max-w-sm rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 w-full max-w-sm rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
           >
             <option value="">No developer link</option>
             {participants.map((participant) => (
@@ -172,7 +172,7 @@ export default function GitHubRepositoryPicker({
           No repositories available. Check the GitHub connection and scopes.
         </p>
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-md border border-neutral-200">
+        <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200">
           {repositories.map((repo) => {
             const linked = linkedByGithubId.get(repo.id);
             return (
@@ -202,7 +202,7 @@ export default function GitHubRepositoryPicker({
                         type="button"
                         disabled={pending !== null}
                         onClick={() => syncRepository(linked)}
-                        className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+                        className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
                       >
                         {pending === `sync:${linked.id}`
                           ? "Syncing..."
@@ -224,7 +224,7 @@ export default function GitHubRepositoryPicker({
                       type="button"
                       disabled={pending !== null}
                       onClick={() => linkRepository(repo)}
-                      className="rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60"
+                      className="rounded-lg bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60"
                     >
                       {pending === `link:${repo.id}`
                         ? "Linking..."

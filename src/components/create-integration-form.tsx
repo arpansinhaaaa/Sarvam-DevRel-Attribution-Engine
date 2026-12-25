@@ -97,7 +97,7 @@ export default function CreateIntegrationForm({
             id="integration-provider"
             value={provider}
             onChange={(event) => setProvider(event.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
           >
             {PROVIDERS.map((item) => (
               <option key={item.value} value={item.value}>
@@ -122,14 +122,14 @@ export default function CreateIntegrationForm({
             placeholder="e.g. Production API gateway"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
           />
         </div>
         <div className="flex items-end">
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
           >
             {pending ? "Creating..." : "Create integration"}
           </button>

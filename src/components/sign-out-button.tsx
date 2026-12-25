@@ -1,12 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignOutButton() {
   const router = useRouter();
+  const [pending, setPending] = useState(false);
 
   async function handleSignOut() {
+    setPending(true);
     await authClient.signOut({ disableRedirect: true });
     router.push("/login");
     router.refresh();
@@ -16,9 +19,10 @@ export default function SignOutButton() {
     <button
       type="button"
       onClick={handleSignOut}
-      className="text-sm font-medium text-neutral-600 hover:text-neutral-900"
+      disabled={pending}
+      className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60 sm:text-sm"
     >
-      Sign out
+      {pending ? "Signing out..." : "Sign out"}
     </button>
   );
 }

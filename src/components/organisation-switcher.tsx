@@ -22,11 +22,21 @@ export default function OrganisationSwitcher({
 
   if (memberships.length === 1) {
     return (
-      <p className="truncate rounded-md bg-neutral-100 px-2 py-1.5 text-sm font-medium text-neutral-900">
-        {memberships[0].organisationName}
-      </p>
+      <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-2">
+        <p className="truncate text-sm font-medium text-neutral-900">
+          {memberships[0].organisationName}
+        </p>
+        <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+          {memberships[0].role.replaceAll("_", " ")}
+        </p>
+      </div>
     );
   }
+
+  const activeRole =
+    memberships.find(
+      (membership) => membership.organisationId === activeOrganisationId,
+    )?.role ?? memberships[0].role;
 
   async function handleChange(organisationId: string) {
     setPending(true);
@@ -51,7 +61,7 @@ export default function OrganisationSwitcher({
     <div className="space-y-1">
       <label
         htmlFor="organisation-switcher"
-        className="block text-[11px] font-medium uppercase tracking-wide text-neutral-500"
+        className="block text-[11px] font-medium uppercase tracking-wider text-neutral-500"
       >
         Organisation
       </label>
@@ -60,7 +70,7 @@ export default function OrganisationSwitcher({
         value={activeOrganisationId}
         disabled={pending}
         onChange={(event) => handleChange(event.target.value)}
-        className="w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm text-neutral-900 outline-none focus:border-neutral-900 disabled:opacity-60"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm text-neutral-900 outline-none transition-colors focus:border-neutral-900 disabled:opacity-60"
       >
         {memberships.map((membership) => (
           <option
@@ -71,6 +81,9 @@ export default function OrganisationSwitcher({
           </option>
         ))}
       </select>
+      <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+        {activeRole.replaceAll("_", " ")}
+      </p>
       {error ? <p className="text-xs text-red-700">{error}</p> : null}
     </div>
   );

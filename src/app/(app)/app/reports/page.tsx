@@ -3,6 +3,7 @@ import CopyWeeklyReport from "@/components/copy-weekly-report";
 import CoworkDraftButton from "@/components/cowork-draft-button";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -21,12 +22,7 @@ export default async function ReportsPage() {
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Reports</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Reports" />
     );
   }
 
@@ -78,7 +74,7 @@ export default async function ReportsPage() {
         actions={
           <Link
             href="/app/integrations/cowork"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
           >
             CoWork setup
           </Link>
@@ -252,7 +248,7 @@ export default async function ReportsPage() {
         title="Report JSON"
         description="The exact data sent to CoWork. Also available from GET /api/reports/weekly."
       >
-        <pre className="max-h-96 overflow-auto rounded-md bg-neutral-950 p-4 text-xs text-neutral-100">
+        <pre className="max-h-96 overflow-auto rounded-xl bg-neutral-950 p-4 text-xs text-neutral-100">
           {json}
         </pre>
       </SectionCard>

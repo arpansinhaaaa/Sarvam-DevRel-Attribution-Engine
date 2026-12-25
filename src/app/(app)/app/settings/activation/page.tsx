@@ -2,6 +2,7 @@ import Link from "next/link";
 import ActivationDefinitionForm from "@/components/activation-definition-form";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   SectionCard,
 } from "@/components/ui";
@@ -19,14 +20,7 @@ export default async function ActivationSettingsPage() {
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">
-          Activation definitions
-        </h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Activation definitions" />
     );
   }
 
@@ -43,7 +37,7 @@ export default async function ActivationSettingsPage() {
         actions={
           <Link
             href="/app/settings"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
           >
             Back to settings
           </Link>

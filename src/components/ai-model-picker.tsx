@@ -67,7 +67,7 @@ export default function AiModelPicker({
   }
 
   const selectClass =
-    "mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900";
+    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -134,7 +134,7 @@ export default function AiModelPicker({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
       >
         {pending ? "Saving..." : "Save AI models"}
       </button>

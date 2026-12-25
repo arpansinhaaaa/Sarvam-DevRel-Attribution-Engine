@@ -33,7 +33,7 @@ export default function AcceptInviteForm({ token }: { token: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border border-neutral-200 bg-neutral-50 p-3">
+      <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
           Privacy notice
         </p>
@@ -57,7 +57,7 @@ export default function AcceptInviteForm({ token }: { token: string }) {
         type="button"
         onClick={handleAccept}
         disabled={pending || !consentAccepted}
-        className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
       >
         {pending ? "Accepting invitation..." : "Accept invitation"}
       </button>

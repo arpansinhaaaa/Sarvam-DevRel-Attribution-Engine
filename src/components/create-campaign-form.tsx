@@ -64,12 +64,12 @@ export default function CreateCampaignForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900";
+    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
   const labelClass = "block text-xs font-medium text-neutral-700";
 
   return (
-    <details className="rounded-lg border border-neutral-200 p-5">
-      <summary className="cursor-pointer text-sm font-semibold text-neutral-900">
+    <details className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <summary className="cursor-pointer text-sm font-semibold text-neutral-900 hover:text-neutral-700">
         Create campaign
       </summary>
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
@@ -216,7 +216,7 @@ export default function CreateCampaignForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending ? "Creating campaign..." : "Create campaign"}
         </button>

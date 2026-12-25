@@ -6,6 +6,7 @@ import EventWorkflowActions from "@/components/event-workflow-actions";
 import ParticipantRecordForm from "@/components/participant-record-form";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -67,12 +68,7 @@ export default async function EventDetailPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Event</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Event" />
     );
   }
 
@@ -281,7 +277,7 @@ export default async function EventDetailPage({
 
         {canManage ? (
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <div className="rounded-md border border-neutral-200 p-4">
+            <div className="rounded-lg border border-neutral-200 p-4">
               <h3 className="text-sm font-semibold text-neutral-900">
                 Record registration
               </h3>
@@ -294,7 +290,7 @@ export default async function EventDetailPage({
                 />
               </div>
             </div>
-            <div className="rounded-md border border-neutral-200 p-4">
+            <div className="rounded-lg border border-neutral-200 p-4">
               <h3 className="text-sm font-semibold text-neutral-900">
                 Record attendance
               </h3>
@@ -454,7 +450,7 @@ export default async function EventDetailPage({
             </div>
 
             {report.agentReview ? (
-              <div className="rounded-md border border-neutral-200 bg-neutral-50 p-4">
+              <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-semibold text-neutral-900">
                     Review agent draft:{" "}
@@ -537,7 +533,7 @@ export default async function EventDetailPage({
             ) : null}
 
             {canApprove && report.status === "submitted" ? (
-              <div className="rounded-md border border-neutral-200 p-4">
+              <div className="rounded-lg border border-neutral-200 p-4">
                 <h3 className="text-sm font-semibold text-neutral-900">
                   Review this report
                 </h3>

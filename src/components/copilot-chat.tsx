@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ProvenanceBadge } from "@/components/ui";
+import { Alert, ProvenanceBadge } from "@/components/ui";
 import VoiceNoteButton from "@/components/voice-note-button";
 
 export type CopilotEvidence = {
@@ -118,18 +118,23 @@ export default function CopilotChat({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2">
-        {suggestedQuestions.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => void ask(item)}
-            disabled={pending}
-            className="rounded-full border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60"
-          >
-            {item}
-          </button>
-        ))}
+      <div>
+        <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+          Suggested questions
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {suggestedQuestions.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => void ask(item)}
+              disabled={pending}
+              className="rounded-full border border-neutral-300 bg-white px-3 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:bg-neutral-50 disabled:opacity-60"
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
 
       <form
@@ -149,13 +154,13 @@ export default function CopilotChat({
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Ask about ambassadors, sources, campaigns, retention or geography..."
-          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+          className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-900"
         />
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
           >
             {pending ? "Thinking..." : "Ask Copilot"}
           </button>
@@ -172,32 +177,49 @@ export default function CopilotChat({
         </div>
       </form>
 
-      {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error}
-        </p>
-      ) : null}
-      {audioError ? (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          {audioError}
-        </p>
+      {error ? <Alert tone="danger">{error}</Alert> : null}
+      {audioError ? <Alert tone="warning">{audioError}</Alert> : null}
+
+      {pending ? (
+        <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-500 shadow-sm">
+          <span className="flex gap-1" aria-hidden="true">
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.2s]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.1s]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400" />
+          </span>
+          Checking stored aggregates...
+        </div>
       ) : null}
 
-      {answers.length === 0 ? (
-        <p className="text-sm text-neutral-500">
-          Ask a question or pick a suggestion. Answers use stored aggregates
-          only, and every answer shows its evidence and caveats.
-        </p>
+      {answers.length === 0 && !pending ? (
+        <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50/60 p-6 text-center">
+          <p className="text-sm font-medium text-neutral-900">
+            Ask a question to get started
+          </p>
+          <p className="mt-1 text-sm text-neutral-600">
+            Answers use stored aggregates only, and every answer shows its
+            evidence and caveats.
+          </p>
+        </div>
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-4" aria-live="polite">
           {answers.map((answer, index) => (
             <li
               key={`${answer.question}-${index}`}
-              className="rounded-md border border-neutral-200 bg-neutral-50 p-4"
+              className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
             >
-              <p className="text-sm font-semibold text-neutral-900">
-                {answer.question}
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="text-sm font-semibold text-neutral-900">
+                  {answer.question}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void listen(answer, index)}
+                  className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
+                >
+                  {speakingIndex === index ? "Stop audio" : "Listen"}
+                </button>
+              </div>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <ProvenanceBadge
                   label={
@@ -211,25 +233,28 @@ export default function CopilotChat({
                   model {answer.modelId} · {answer.periodLabel}
                 </span>
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-neutral-800">
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-neutral-800">
                 {answer.answer}
               </p>
 
               {answer.evidence.length > 0 ? (
-                <div className="mt-3">
-                  <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                <div className="mt-4">
+                  <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
                     Evidence
                   </p>
-                  <ul className="mt-1 flex flex-wrap gap-2">
+                  <ul className="mt-1.5 flex flex-wrap gap-2">
                     {answer.evidence.map((item) => (
                       <li
                         key={item.key}
-                        className="rounded border border-neutral-200 bg-white px-2 py-1 text-xs text-neutral-700"
+                        className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1 text-xs text-neutral-700"
                       >
                         <span className="font-medium">{item.label}:</span>{" "}
                         {item.value}{" "}
                         <span className="text-neutral-500">
-                          ({PROVENANCE_LABEL[item.provenance] ?? item.provenance})
+                          (
+                          {PROVENANCE_LABEL[item.provenance] ??
+                            item.provenance}
+                          )
                         </span>
                       </li>
                     ))}
@@ -238,8 +263,8 @@ export default function CopilotChat({
               ) : null}
 
               {answer.caveats.length > 0 ? (
-                <div className="mt-3">
-                  <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                <div className="mt-4">
+                  <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
                     Caveats
                   </p>
                   <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-neutral-600">
@@ -249,16 +274,6 @@ export default function CopilotChat({
                   </ul>
                 </div>
               ) : null}
-
-              <div className="mt-3">
-                <button
-                  type="button"
-                  onClick={() => void listen(answer, index)}
-                  className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
-                >
-                  {speakingIndex === index ? "Stop audio" : "Listen"}
-                </button>
-              </div>
             </li>
           ))}
         </ul>

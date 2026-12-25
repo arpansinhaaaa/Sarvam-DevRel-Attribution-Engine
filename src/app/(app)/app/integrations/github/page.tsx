@@ -2,7 +2,9 @@ import Link from "next/link";
 import GitHubConnectPanel from "@/components/github-connect-panel";
 import GitHubRepositoryPicker from "@/components/github-repository-picker";
 import {
+  Alert,
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -48,12 +50,7 @@ export default async function GitHubIntegrationPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">GitHub</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="GitHub" />
     );
   }
 
@@ -94,16 +91,12 @@ export default async function GitHubIntegrationPage({
       />
 
       {connected ? (
-        <p className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+        <Alert tone="success">
           GitHub connected. Load repositories below and link the ones that
           belong to your programme.
-        </p>
+        </Alert>
       ) : null}
-      {errorMessage ? (
-        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {errorMessage}
-        </p>
-      ) : null}
+      {errorMessage ? <Alert tone="danger">{errorMessage}</Alert> : null}
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard

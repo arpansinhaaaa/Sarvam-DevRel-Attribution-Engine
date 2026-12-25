@@ -4,6 +4,7 @@ import EventReportForm from "@/components/event-report-form";
 import EventWorkflowActions from "@/components/event-workflow-actions";
 import ParticipantRecordForm from "@/components/participant-record-form";
 import {
+  Alert,
   EmptyState,
   PageHeader,
   ProvenanceBadge,
@@ -38,14 +39,14 @@ export default async function AmbassadorEventDetailPage({
 
   if (!ambassadorWorkspaceAccess(ambassador.status)) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-5">
-        <h1 className="text-lg font-semibold text-amber-900">
+      <Alert tone="warning">
+        <h1 className="text-lg font-semibold">
           Your ambassador access is currently {ambassador.status}
         </h1>
-        <p className="mt-2 text-sm text-amber-800">
+        <p className="mt-2 text-sm">
           Contact your programme manager if you believe this is unexpected.
         </p>
-      </div>
+      </Alert>
     );
   }
 
@@ -175,7 +176,7 @@ export default async function AmbassadorEventDetailPage({
           />
         </div>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-md border border-neutral-200 p-4">
+          <div className="rounded-lg border border-neutral-200 p-4">
             <h3 className="text-sm font-semibold text-neutral-900">
               Record registration
             </h3>
@@ -188,7 +189,7 @@ export default async function AmbassadorEventDetailPage({
               />
             </div>
           </div>
-          <div className="rounded-md border border-neutral-200 p-4">
+          <div className="rounded-lg border border-neutral-200 p-4">
             <h3 className="text-sm font-semibold text-neutral-900">
               Record attendance
             </h3>
@@ -242,7 +243,7 @@ export default async function AmbassadorEventDetailPage({
               />
             </div>
             {report.agentReview ? (
-              <div className="rounded-md border border-neutral-200 bg-neutral-50 p-4">
+              <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-semibold text-neutral-900">
                     Review agent draft:{" "}

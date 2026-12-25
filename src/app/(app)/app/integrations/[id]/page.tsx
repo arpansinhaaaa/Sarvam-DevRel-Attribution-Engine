@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import CopyButton from "@/components/copy-button";
 import IntegrationActions from "@/components/integration-actions";
 import {
+  Alert,
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -33,14 +35,7 @@ export default async function IntegrationDetailPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">
-          Integration
-        </h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Integration" />
     );
   }
 
@@ -138,15 +133,19 @@ curl -X POST "${endpoint}" \\
           </code>
           <CopyButton value={endpoint} label="Copy endpoint" />
         </div>
-        <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          The integration key is shown once at creation or rotation. It is
-          stored encrypted server-side and never displayed again. If you lost
-          it, rotate the secret below.
+        <div className="mt-4">
+          <Alert tone="warning">
+            The integration key is shown once at creation or rotation. It is
+            stored encrypted server-side and never displayed again. If you lost
+            it, rotate the secret below.
+          </Alert>
         </div>
-        <div className="mt-4 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-700">
-          Only send the event metadata required for analytics. Never send API
-          keys, prompts, raw request bodies or source code. Allowed metadata
-          keys are allow-listed server-side.
+        <div className="mt-4">
+          <Alert tone="info">
+            Only send the event metadata required for analytics. Never send API
+            keys, prompts, raw request bodies or source code. Allowed metadata
+            keys are allow-listed server-side.
+          </Alert>
         </div>
       </SectionCard>
 
@@ -170,8 +169,8 @@ curl -X POST "${endpoint}" \\
       )}
 
       <SectionCard title="Example payload">
-        <div className="flex items-start justify-between gap-3">
-          <pre className="flex-1 overflow-x-auto rounded bg-neutral-950 p-3 text-xs text-neutral-100">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+          <pre className="flex-1 overflow-x-auto rounded-lg bg-neutral-950 p-3 text-xs text-neutral-100">
             {examplePayload}
           </pre>
           <CopyButton value={examplePayload} label="Copy payload" />
@@ -182,8 +181,8 @@ curl -X POST "${endpoint}" \\
         title="Example signed request"
         description="Replace INTEGRATION_SECRET with the key you saved when creating or rotating the integration."
       >
-        <div className="flex items-start justify-between gap-3">
-          <pre className="flex-1 overflow-x-auto rounded bg-neutral-950 p-3 text-xs text-neutral-100">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+          <pre className="flex-1 overflow-x-auto rounded-lg bg-neutral-950 p-3 text-xs text-neutral-100">
             {exampleCurl}
           </pre>
           <CopyButton value={exampleCurl} label="Copy cURL" />

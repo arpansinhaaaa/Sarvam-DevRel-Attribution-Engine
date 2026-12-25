@@ -13,6 +13,7 @@ import {
 import CreateEventForm from "@/components/create-event-form";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   SectionCard,
   StatCard,
@@ -42,13 +43,10 @@ export default async function EventsPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Events</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first. Events,
-          approvals and reports live inside an organisation workspace.
-        </p>
-      </div>
+      <NoOrganisationState
+        title="Events"
+        description="Create your organisation on the overview page first. Events, approvals and reports live inside an organisation workspace."
+      />
     );
   }
 
@@ -121,7 +119,7 @@ export default async function EventsPage({
         actions={
           <Link
             href="/app/events/performance"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
           >
             Event type performance
           </Link>
@@ -174,7 +172,7 @@ export default async function EventsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             />
           </div>
           <div>
@@ -188,7 +186,7 @@ export default async function EventsPage({
               id="event-status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {EVENT_STATUSES.map((value) => (
@@ -209,7 +207,7 @@ export default async function EventsPage({
               id="event-type-filter"
               name="eventType"
               defaultValue={eventType ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {EVENT_TYPES.map((type) => (
@@ -230,7 +228,7 @@ export default async function EventsPage({
               id="event-state-filter"
               name="stateId"
               defaultValue={stateId ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {states.map((state) => (
@@ -251,7 +249,7 @@ export default async function EventsPage({
               id="event-city-filter"
               name="cityId"
               defaultValue={cityId ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {cityOptions.map((city) => (
@@ -272,7 +270,7 @@ export default async function EventsPage({
               id="event-college-filter"
               name="collegeId"
               defaultValue={collegeId ?? ""}
-              className="mt-1 max-w-56 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 max-w-56 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {collegeOptions.map((college) => (
@@ -294,7 +292,7 @@ export default async function EventsPage({
                 id="event-campaign-filter"
                 name="campaignId"
                 defaultValue={campaignId ?? ""}
-                className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+                className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
               >
                 <option value="">All</option>
                 {campaigns.map((campaign) => (
@@ -307,7 +305,7 @@ export default async function EventsPage({
           ) : null}
           <button
             type="submit"
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             Apply filters
           </button>

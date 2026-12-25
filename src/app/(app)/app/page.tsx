@@ -3,12 +3,15 @@ import CreateOrganisationForm from "@/components/create-organisation-form";
 import HubFilterForm from "@/components/hub-filter-form";
 import MonthlyTrendChart from "@/components/monthly-trend-chart";
 import {
+  Alert,
   EmptyState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
   StatCard,
   StatusBadge,
+  buttonPrimary,
+  buttonSecondary,
 } from "@/components/ui";
 import {
   getHubOverview,
@@ -49,12 +52,11 @@ export default async function AppOverviewPage({
 
   if (!membership) {
     return (
-      <div className="max-w-xl">
-        <h1 className="text-2xl font-semibold text-neutral-900">Welcome</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Your account is ready. Create an organisation to start measuring
-          your developer programmes.
-        </p>
+      <div className="mx-auto max-w-xl">
+        <PageHeader
+          title="Welcome"
+          description="Your account is ready. Create an organisation to start measuring your developer programmes."
+        />
         <div className="mt-6">
           <CreateOrganisationForm />
         </div>
@@ -141,22 +143,13 @@ export default async function AppOverviewPage({
         description={`${membership.organisationName} · ${dateRange.label}. Every metric is calculated from stored records; missing telemetry is shown as not connected, never zero.`}
         actions={
           <>
-            <Link
-              href="/app/campaigns"
-              className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
-            >
+            <Link href="/app/campaigns" className={buttonPrimary}>
               Create campaign
             </Link>
-            <Link
-              href="/app/integrations"
-              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
-            >
+            <Link href="/app/integrations" className={buttonSecondary}>
               Connect integration
             </Link>
-            <Link
-              href="/app/analytics"
-              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
-            >
+            <Link href="/app/analytics" className={buttonSecondary}>
               View analytics
             </Link>
           </>
@@ -164,11 +157,11 @@ export default async function AppOverviewPage({
       />
 
       {simulatedCount > 0 ? (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <Alert tone="warning">
           This workspace includes {simulatedCount} simulated demo event
           {simulatedCount === 1 ? "" : "s"}. Simulated data is labelled
           everywhere and excluded from production reports.
-        </p>
+        </Alert>
       ) : null}
 
       <HubFilterForm
@@ -582,11 +575,7 @@ export default async function AppOverviewPage({
           { label: "Analytics", href: "/app/analytics" },
           { label: "Settings", href: "/app/settings" },
         ].map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
-          >
+          <Link key={item.href} href={item.href} className={buttonSecondary}>
             {item.label}
           </Link>
         ))}

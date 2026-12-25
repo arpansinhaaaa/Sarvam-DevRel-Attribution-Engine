@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader, SectionCard } from "@/components/ui";
+import { NoOrganisationState, PageHeader, SectionCard } from "@/components/ui";
 import {
   COWORK_DASHBOARD_URL,
   MANAGED_AGENTS_BASE_URL,
@@ -17,12 +17,7 @@ export default async function CoWorkIntegrationPage() {
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">CoWork</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="CoWork" />
     );
   }
 
@@ -40,13 +35,13 @@ export default async function CoWorkIntegrationPage() {
               href={COWORK_DASHBOARD_URL}
               target="_blank"
               rel="noreferrer"
-              className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+              className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
             >
               Open CoWork
             </a>
             <Link
               href="/app/integrations"
-              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
             >
               Back to integrations
             </Link>

@@ -74,7 +74,7 @@ export default function ParticipantRecordForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-md border border-neutral-300 px-2 py-1.5 text-sm outline-none focus:border-neutral-900";
+    "mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
@@ -145,7 +145,7 @@ export default function ParticipantRecordForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
       >
         {pending
           ? "Recording..."

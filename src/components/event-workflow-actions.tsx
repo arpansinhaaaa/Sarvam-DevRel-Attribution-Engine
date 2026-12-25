@@ -65,9 +65,9 @@ export default function EventWorkflowActions({
   }
 
   const buttonClass =
-    "rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60";
+    "rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60";
   const primaryClass =
-    "rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60";
+    "rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60";
 
   return (
     <div className="space-y-3">
@@ -85,7 +85,7 @@ export default function EventWorkflowActions({
             maxLength={500}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            className="mt-1 w-full max-w-md rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 w-full max-w-md rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
           />
         </div>
       ) : null}

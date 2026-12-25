@@ -56,7 +56,7 @@ export default function EventReportReviewActions({
           maxLength={500}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          className="mt-1 w-full max-w-md rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+          className="mt-1 w-full max-w-md rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
         />
       </div>
       <div className="flex flex-wrap gap-2">
@@ -64,7 +64,7 @@ export default function EventReportReviewActions({
           type="button"
           disabled={pending !== null}
           onClick={() => run("approve")}
-          className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending === "approve" ? "Approving..." : "Approve report"}
         </button>
@@ -72,7 +72,7 @@ export default function EventReportReviewActions({
           type="button"
           disabled={pending !== null}
           onClick={() => run("request_changes")}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
         >
           {pending === "request_changes"
             ? "Requesting changes..."
@@ -82,7 +82,7 @@ export default function EventReportReviewActions({
           type="button"
           disabled={pending !== null}
           onClick={() => run("reject")}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
         >
           {pending === "reject" ? "Rejecting..." : "Reject report"}
         </button>

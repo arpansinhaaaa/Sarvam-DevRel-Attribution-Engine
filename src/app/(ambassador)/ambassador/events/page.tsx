@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CreateEventForm from "@/components/create-event-form";
 import {
+  Alert,
   EmptyState,
   PageHeader,
   SectionCard,
@@ -27,14 +28,14 @@ export default async function AmbassadorEventsPage() {
 
   if (!ambassadorWorkspaceAccess(ambassador.status)) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-5">
-        <h1 className="text-lg font-semibold text-amber-900">
+      <Alert tone="warning">
+        <h1 className="text-lg font-semibold">
           Your ambassador access is currently {ambassador.status}
         </h1>
-        <p className="mt-2 text-sm text-amber-800">
+        <p className="mt-2 text-sm">
           Contact your programme manager if you believe this is unexpected.
         </p>
-      </div>
+      </Alert>
     );
   }
 

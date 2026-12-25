@@ -4,8 +4,15 @@ import {
 } from "@/db/services/ambassadors";
 import AmbassadorStatusForm from "@/components/ambassador-status-form";
 import InviteAmbassadorForm from "@/components/invite-ambassador-form";
+import {
+  EmptyState,
+  NoOrganisationState,
+  PageHeader,
+  SectionCard,
+  StatCard,
+  StatusBadge,
+} from "@/components/ui";
 import { canManageAmbassadors } from "@/lib/rbac";
-import type { AmbassadorStatus } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -28,19 +35,6 @@ function formatDate(date: Date | null): string {
   return date ? dateFormatter.format(date) : "-";
 }
 
-function statusBadgeClass(status: AmbassadorStatus): string {
-  switch (status) {
-    case "active":
-      return "border-green-200 bg-green-50 text-green-700";
-    case "pending":
-      return "border-amber-200 bg-amber-50 text-amber-700";
-    case "suspended":
-      return "border-red-200 bg-red-50 text-red-700";
-    default:
-      return "border-neutral-200 bg-neutral-100 text-neutral-600";
-  }
-}
-
 export default async function AmbassadorsPage({
   searchParams,
 }: {
@@ -54,15 +48,10 @@ export default async function AmbassadorsPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">
-          Ambassadors
-        </h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first. After that
-          you can invite ambassadors and manage the programme here.
-        </p>
-      </div>
+      <NoOrganisationState
+        title="Ambassadors"
+        description="Create your organisation on the overview page first. After that you can invite ambassadors and manage the programme here."
+      />
     );
   }
 
@@ -84,37 +73,18 @@ export default async function AmbassadorsPage({
 
   return (
     <div className="max-w-5xl space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold text-neutral-900">
-          Ambassadors
-        </h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          {membership.organisationName}. Status changes are always recorded
-          with a reason; nothing changes automatically.
-        </p>
-      </div>
+      <PageHeader
+        title="Ambassadors"
+        description={`${membership.organisationName}. Status changes are always recorded with a reason; nothing changes automatically.`}
+      />
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {[
-          { label: "Total", value: counts.total },
-          { label: "Active", value: counts.active },
-          { label: "Pending", value: counts.pending },
-          { label: "Inactive", value: counts.inactive },
-          { label: "Suspended", value: counts.suspended },
-          { label: "Archived", value: counts.archived },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-lg border border-neutral-200 p-4"
-          >
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-              {stat.label}
-            </p>
-            <p className="mt-1 text-xl font-semibold text-neutral-900">
-              {stat.value}
-            </p>
-          </div>
-        ))}
+        <StatCard label="Total" value={counts.total} />
+        <StatCard label="Active" value={counts.active} />
+        <StatCard label="Pending" value={counts.pending} />
+        <StatCard label="Inactive" value={counts.inactive} />
+        <StatCard label="Suspended" value={counts.suspended} />
+        <StatCard label="Archived" value={counts.archived} />
       </section>
 
       {canManage ? (
@@ -123,14 +93,14 @@ export default async function AmbassadorsPage({
         />
       ) : null}
 
-      <section className="rounded-lg border border-neutral-200 p-5">
-        <h2 className="text-sm font-semibold text-neutral-900">
-          Directory
-        </h2>
+      <SectionCard
+        title="Directory"
+        description="Search by name or filter by status. Every status change is audit-logged."
+      >
         <form
           action="/app/ambassadors"
           method="get"
-          className="mt-3 flex flex-wrap items-end gap-3"
+          className="flex flex-wrap items-end gap-3"
         >
           <div>
             <label
@@ -145,7 +115,7 @@ export default async function AmbassadorsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             />
           </div>
           <div>
@@ -159,7 +129,7 @@ export default async function AmbassadorsPage({
               id="status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {STATUS_VALUES.map((value) => (
@@ -171,18 +141,27 @@ export default async function AmbassadorsPage({
           </div>
           <button
             type="submit"
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             Apply filters
           </button>
         </form>
 
         {rows.length === 0 ? (
-          <p className="mt-6 text-sm text-neutral-600">
-            {counts.total === 0
-              ? "No ambassadors yet. Invite your first ambassador above."
-              : "No ambassadors match these filters."}
-          </p>
+          <div className="mt-6">
+            <EmptyState
+              title={
+                counts.total === 0
+                  ? "No ambassadors yet"
+                  : "No ambassadors match these filters"
+              }
+              description={
+                counts.total === 0
+                  ? "Invite your first ambassador above to start the programme."
+                  : "Adjust the search or status filter to see more ambassadors."
+              }
+            />
+          </div>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -212,11 +191,7 @@ export default async function AmbassadorsPage({
                         {row.displayName}
                       </td>
                       <td className="py-3 pr-4">
-                        <span
-                          className={`inline-block rounded-full border px-2 py-0.5 text-xs ${statusBadgeClass(row.status)}`}
-                        >
-                          {row.status}
-                        </span>
+                        <StatusBadge status={row.status} />
                       </td>
                       <td className="py-3 pr-4 text-neutral-600">
                         {location || "Not set yet"}
@@ -243,7 +218,7 @@ export default async function AmbassadorsPage({
             </table>
           </div>
         )}
-      </section>
+      </SectionCard>
     </div>
   );
 }

@@ -53,7 +53,7 @@ export default function AddCampaignSourceForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900";
+    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
   const labelClass = "block text-xs font-medium text-neutral-700";
 
   return (
@@ -120,7 +120,7 @@ export default function AddCampaignSourceForm({
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
           >
             {pending ? "Adding..." : "Add source"}
           </button>

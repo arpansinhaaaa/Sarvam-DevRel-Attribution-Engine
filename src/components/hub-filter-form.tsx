@@ -54,13 +54,13 @@ export default function HubFilterForm({
   });
 
   const selectClass =
-    "mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900";
+    "mt-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
 
   return (
     <form
       action={action}
       method="get"
-      className="flex flex-wrap items-end gap-3 rounded-lg border border-neutral-200 p-4"
+      className="flex flex-wrap items-end gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
     >
       <div>
         <label
@@ -252,13 +252,13 @@ export default function HubFilterForm({
       ) : null}
       <button
         type="submit"
-        className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
       >
         Apply filters
       </button>
       <Link
         href={action}
-        className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+        className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-50"
       >
         Reset
       </Link>

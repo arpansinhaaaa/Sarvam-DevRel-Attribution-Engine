@@ -128,7 +128,7 @@ export default function VoiceNoteButton({
         <button
           type="button"
           onClick={stopRecording}
-          className="inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
         >
           <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" />
           Stop recording ({seconds}s)
@@ -138,7 +138,7 @@ export default function VoiceNoteButton({
           type="button"
           onClick={startRecording}
           disabled={state === "uploading"}
-          className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
         >
           <svg
             aria-hidden="true"

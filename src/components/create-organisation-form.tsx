@@ -32,7 +32,7 @@ export default function CreateOrganisationForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-lg border border-neutral-200 bg-white p-6 shadow-sm"
+      className="space-y-4 rounded-xl border border-neutral-200 bg-white p-6 shadow-sm"
     >
       <div>
         <h2 className="text-lg font-semibold text-neutral-900">
@@ -57,7 +57,7 @@ export default function CreateOrganisationForm() {
           minLength={2}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+          className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900"
         />
       </div>
       {error ? (
@@ -68,7 +68,7 @@ export default function CreateOrganisationForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
       >
         {pending ? "Creating..." : "Create organisation"}
       </button>

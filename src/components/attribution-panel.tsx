@@ -67,14 +67,14 @@ export default function AttributionPanel({
             max={365}
             value={windowDays}
             onChange={(event) => setWindowDays(event.target.value)}
-            className="mt-1 w-28 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 w-28 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
           />
         </div>
         <button
           type="button"
           disabled={pending !== null}
           onClick={() => calculate("first_touch")}
-          className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending === "first_touch"
             ? "Calculating..."
@@ -84,7 +84,7 @@ export default function AttributionPanel({
           type="button"
           disabled={pending !== null}
           onClick={() => calculate("last_touch")}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
         >
           {pending === "last_touch"
             ? "Calculating..."
@@ -97,7 +97,7 @@ export default function AttributionPanel({
         </p>
       ) : null}
       {summary ? (
-        <div className="rounded-md border border-neutral-200 bg-neutral-50 p-4 text-sm">
+        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm">
           <p className="font-medium text-neutral-900">
             {summary.model === "first_touch" ? "First-touch" : "Last-touch"}{" "}
             attribution · {summary.conversionWindowDays}-day window

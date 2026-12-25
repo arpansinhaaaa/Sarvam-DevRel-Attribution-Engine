@@ -93,7 +93,7 @@ export default function ActivationDefinitionForm({
             placeholder="e.g. First API call within 30 days"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
           />
         </div>
         <div>
@@ -112,7 +112,7 @@ export default function ActivationDefinitionForm({
             onChange={(event) =>
               setTimeWindowDays(Number(event.target.value))
             }
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm tabular-nums outline-none focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm tabular-nums outline-none transition-colors focus:border-neutral-900"
           />
         </div>
       </div>
@@ -173,7 +173,7 @@ export default function ActivationDefinitionForm({
       <button
         type="submit"
         disabled={pending || requiredEvents.length === 0}
-        className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
       >
         {pending ? "Creating..." : "Create activation definition"}
       </button>

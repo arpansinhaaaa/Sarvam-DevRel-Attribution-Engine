@@ -2,6 +2,7 @@ import Link from "next/link";
 import CreateIntegrationForm from "@/components/create-integration-form";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -23,14 +24,7 @@ export default async function IntegrationsPage() {
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">
-          Integrations
-        </h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Integrations" />
     );
   }
 
@@ -122,7 +116,7 @@ export default async function IntegrationsPage() {
       </SectionCard>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-lg border border-neutral-200 p-5">
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-neutral-900">
               Simulated developer platform
@@ -136,12 +130,12 @@ export default async function IntegrationsPage() {
           </p>
           <Link
             href="/app/simulator"
-            className="mt-3 inline-block rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="mt-3 inline-block rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             Open simulator
           </Link>
         </div>
-        <div className="rounded-lg border border-neutral-200 p-5">
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-neutral-900">
               GitHub integration
@@ -167,12 +161,12 @@ export default async function IntegrationsPage() {
           </p>
           <Link
             href="/app/integrations/github"
-            className="mt-3 inline-block rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="mt-3 inline-block rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             {githubConnection ? "Manage GitHub" : "Set up GitHub"}
           </Link>
         </div>
-        <div className="rounded-lg border border-neutral-200 p-5">
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-neutral-900">
               Sarvam CoWork
@@ -186,7 +180,7 @@ export default async function IntegrationsPage() {
           </p>
           <Link
             href="/app/integrations/cowork"
-            className="mt-3 inline-block rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="mt-3 inline-block rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             Set up CoWork
           </Link>

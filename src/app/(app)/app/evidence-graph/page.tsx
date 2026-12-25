@@ -1,7 +1,9 @@
 import Link from "next/link";
 import EvidenceGraphView from "@/components/evidence-graph-view";
 import {
+  Alert,
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   SectionCard,
   StatCard,
@@ -30,14 +32,7 @@ export default async function EvidenceGraphPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">
-          Evidence Graph
-        </h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Evidence Graph" />
     );
   }
 
@@ -60,7 +55,7 @@ export default async function EvidenceGraphPage({
             actions={
               <Link
                 href="/app/evidence-graph"
-                className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
               >
                 Back to picker
               </Link>
@@ -83,10 +78,10 @@ export default async function EvidenceGraphPage({
           </section>
 
           {graph.summary.simulatedEdges > 0 ? (
-            <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <Alert tone="warning">
               {graph.summary.simulatedEdges} connection(s) are simulated demo
               data. They are labelled and excluded from production reports.
-            </p>
+            </Alert>
           ) : null}
 
           <SectionCard
@@ -148,7 +143,7 @@ export default async function EvidenceGraphPage({
                   </div>
                   <Link
                     href={`/app/evidence-graph?participantId=${participant.id}`}
-                    className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                    className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
                   >
                     View graph
                   </Link>
@@ -185,7 +180,7 @@ export default async function EvidenceGraphPage({
                   </div>
                   <Link
                     href={`/app/evidence-graph?campaignId=${campaign.id}`}
-                    className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                    className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
                   >
                     View graph
                   </Link>

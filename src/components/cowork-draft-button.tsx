@@ -59,7 +59,7 @@ export default function CoworkDraftButton({
           type="button"
           onClick={() => void draft()}
           disabled={pending}
-          className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending ? "CoWork is drafting..." : "Draft with CoWork"}
         </button>
@@ -75,7 +75,7 @@ export default function CoworkDraftButton({
       ) : null}
 
       {result ? (
-        <div className="rounded-md border border-neutral-200 bg-neutral-50 p-4">
+        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-semibold text-neutral-900">
@@ -86,7 +86,7 @@ export default function CoworkDraftButton({
             <button
               type="button"
               onClick={() => void copyDraft()}
-              className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+              className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
             >
               {copied ? "Copied" : "Copy draft"}
             </button>
@@ -95,7 +95,7 @@ export default function CoworkDraftButton({
             Agent {result.agentId} · session {result.sessionId} · generated{" "}
             {new Date(result.generatedAt).toLocaleString()}
           </p>
-          <pre className="mt-3 whitespace-pre-wrap rounded-md border border-neutral-200 bg-white p-3 text-sm text-neutral-800">
+          <pre className="mt-3 whitespace-pre-wrap rounded-lg border border-neutral-200 bg-white p-3 text-sm text-neutral-800">
             {result.draft}
           </pre>
           <p className="mt-2 text-xs text-neutral-500">

@@ -48,8 +48,8 @@ export default function InviteAmbassadorForm({
   }
 
   return (
-    <section className="rounded-lg border border-neutral-200 p-5">
-      <h2 className="text-sm font-semibold text-neutral-900">
+    <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <h2 className="text-base font-semibold tracking-tight text-neutral-900">
         Invite an ambassador
       </h2>
       <p className="mt-1 text-sm text-neutral-600">
@@ -82,7 +82,7 @@ export default function InviteAmbassadorForm({
             maxLength={200}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900"
           />
         </div>
         <div>
@@ -98,7 +98,7 @@ export default function InviteAmbassadorForm({
             maxLength={100}
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900"
           />
         </div>
         {error ? (
@@ -109,7 +109,7 @@ export default function InviteAmbassadorForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending ? "Creating invitation..." : "Create invitation"}
         </button>

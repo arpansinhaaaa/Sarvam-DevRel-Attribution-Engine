@@ -8,6 +8,7 @@ import {
 } from "@/db/services/geography";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -53,14 +54,7 @@ export default async function EventPerformancePage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">
-          Event type performance
-        </h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Event type performance" />
     );
   }
 
@@ -163,7 +157,7 @@ export default async function EventPerformancePage({
               name="from"
               type="date"
               defaultValue={from}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             />
           </div>
           <div>
@@ -178,7 +172,7 @@ export default async function EventPerformancePage({
               name="to"
               type="date"
               defaultValue={to}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             />
           </div>
           <div>
@@ -192,7 +186,7 @@ export default async function EventPerformancePage({
               id="perf-state"
               name="stateId"
               defaultValue={stateId ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {states.map((state) => (
@@ -213,7 +207,7 @@ export default async function EventPerformancePage({
               id="perf-city"
               name="cityId"
               defaultValue={cityId ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {cityOptions.map((city) => (
@@ -234,7 +228,7 @@ export default async function EventPerformancePage({
               id="perf-college"
               name="collegeId"
               defaultValue={collegeId ?? ""}
-              className="mt-1 max-w-56 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 max-w-56 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {collegeOptions.map((college) => (
@@ -256,7 +250,7 @@ export default async function EventPerformancePage({
                 id="perf-campaign"
                 name="campaignId"
                 defaultValue={campaignId ?? ""}
-                className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+                className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
               >
                 <option value="">All</option>
                 {campaigns.map((campaign) => (
@@ -278,7 +272,7 @@ export default async function EventPerformancePage({
               id="perf-sort"
               name="sort"
               defaultValue={sort}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -289,7 +283,7 @@ export default async function EventPerformancePage({
           </div>
           <button
             type="submit"
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             Apply
           </button>

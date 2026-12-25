@@ -95,7 +95,7 @@ export default function EvidenceGraphView({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-md border border-neutral-200 bg-white p-2">
+      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white p-2 shadow-sm">
         <svg
           width={SVG_WIDTH}
           height={layout.height}
@@ -182,7 +182,7 @@ export default function EvidenceGraphView({
         </svg>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
         {Object.entries(TYPE_LABEL).map(([type, label]) => (
           <span key={type} className="inline-flex items-center gap-1.5">
             <span
@@ -198,7 +198,7 @@ export default function EvidenceGraphView({
         </span>
       </div>
 
-      <div className="rounded-md border border-neutral-200 bg-neutral-50 p-4">
+      <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
         {selectedEdge ? (
           <div>
             <p className="text-sm font-semibold text-neutral-900">

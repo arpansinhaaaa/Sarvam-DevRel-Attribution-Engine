@@ -1,5 +1,5 @@
 import HubFilterForm from "@/components/hub-filter-form";
-import { PageHeader, SectionCard } from "@/components/ui";
+import { NoOrganisationState, PageHeader, SectionCard } from "@/components/ui";
 import { getGeographyExplorer } from "@/db/services/hub";
 import {
   listCampaignOptions,
@@ -40,12 +40,7 @@ export default async function GeographyPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Geography</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Geography" />
     );
   }
 
@@ -102,36 +97,38 @@ export default async function GeographyPage({
         title="State and UT distribution"
         description="Schematic tile map. Each tile shows the number of ambassadors; colour is a second cue, never the only one."
       >
-        <div
-          className="grid gap-1"
-          style={{
-            gridTemplateColumns: `repeat(${INDIA_MAP_COLS}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${INDIA_MAP_ROWS}, minmax(0, 1fr))`,
-          }}
-        >
-          {INDIA_STATE_TILES.map((tile) => {
-            const stat = stateByCode.get(tile.code);
-            const ambassadors = stat?.ambassadors ?? 0;
-            const level = heatLevel(ambassadors, maxAmbassadors);
-            return (
-              <div
-                key={tile.code}
-                title={`${tile.name}: ${ambassadors} ambassador(s), ${stat?.events ?? 0} event(s), ${stat?.registrations ?? 0} registration(s)`}
-                className={`flex min-h-14 flex-col items-center justify-center rounded border px-1 py-1 text-center ${HEAT_CLASSES[level]}`}
-                style={{
-                  gridColumn: tile.col + 1,
-                  gridRow: tile.row + 1,
-                }}
-              >
-                <span className="text-[11px] font-semibold leading-none">
-                  {tile.code}
-                </span>
-                <span className="mt-1 text-[10px] leading-none">
-                  {ambassadors}
-                </span>
-              </div>
-            );
-          })}
+        <div className="overflow-x-auto">
+          <div
+            className="grid min-w-[560px] gap-1"
+            style={{
+              gridTemplateColumns: `repeat(${INDIA_MAP_COLS}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${INDIA_MAP_ROWS}, minmax(0, 1fr))`,
+            }}
+          >
+            {INDIA_STATE_TILES.map((tile) => {
+              const stat = stateByCode.get(tile.code);
+              const ambassadors = stat?.ambassadors ?? 0;
+              const level = heatLevel(ambassadors, maxAmbassadors);
+              return (
+                <div
+                  key={tile.code}
+                  title={`${tile.name}: ${ambassadors} ambassador(s), ${stat?.events ?? 0} event(s), ${stat?.registrations ?? 0} registration(s)`}
+                  className={`flex min-h-14 flex-col items-center justify-center rounded border px-1 py-1 text-center ${HEAT_CLASSES[level]}`}
+                  style={{
+                    gridColumn: tile.col + 1,
+                    gridRow: tile.row + 1,
+                  }}
+                >
+                  <span className="text-[11px] font-semibold leading-none">
+                    {tile.code}
+                  </span>
+                  <span className="mt-1 text-[10px] leading-none">
+                    {ambassadors}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-neutral-600">
           <span>Ambassadors:</span>

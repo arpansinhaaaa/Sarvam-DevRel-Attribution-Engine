@@ -88,7 +88,7 @@ export default function SimulatorPanel({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900";
+    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
   const labelClass = "block text-xs font-medium text-neutral-700";
 
   return (
@@ -218,14 +218,14 @@ export default function SimulatorPanel({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending ? "Simulating..." : "Run simulation"}
         </button>
       </form>
 
       {result ? (
-        <div className="rounded-md border border-neutral-200 bg-neutral-50 p-4 text-sm">
+        <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm">
           <p className="font-medium text-neutral-900">
             Simulation complete · participant {result.participantId}
           </p>

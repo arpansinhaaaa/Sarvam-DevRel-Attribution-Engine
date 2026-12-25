@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Alert } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
 
@@ -79,9 +80,12 @@ export default function SignupForm({
     router.refresh();
   }
 
+  const inputClass =
+    "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-900";
+
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-8 shadow-sm">
-      <h1 className="text-xl font-semibold text-neutral-900">
+    <div className="rounded-xl border border-neutral-200 bg-white p-8 shadow-sm">
+      <h1 className="text-xl font-semibold tracking-tight text-neutral-900">
         {invited ? "Create your account" : "Create your workspace"}
       </h1>
       <p className="mt-1 text-sm text-neutral-600">
@@ -105,7 +109,7 @@ export default function SignupForm({
             autoComplete="name"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+            className={inputClass}
           />
         </div>
         <div>
@@ -122,7 +126,7 @@ export default function SignupForm({
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+            className={inputClass}
           />
         </div>
         <div>
@@ -140,12 +144,13 @@ export default function SignupForm({
             autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+            className={inputClass}
           />
+          <p className="mt-1 text-xs text-neutral-500">At least 8 characters.</p>
         </div>
         {invited ? (
-          <div className="space-y-2 rounded-md border border-neutral-200 bg-neutral-50 p-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+          <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
               Privacy notice
             </p>
             <p className="text-sm text-neutral-700">
@@ -183,19 +188,15 @@ export default function SignupForm({
               onChange={(event) =>
                 setOrganisationName(event.target.value)
               }
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+              className={inputClass}
             />
           </div>
         )}
-        {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        ) : null}
+        {error ? <Alert tone="danger">{error}</Alert> : null}
         <button
           type="submit"
           disabled={pending || (invited && !consentAccepted)}
-          className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
         >
           {pending
             ? "Creating account..."
@@ -204,11 +205,11 @@ export default function SignupForm({
               : "Create workspace"}
         </button>
       </form>
-      <p className="mt-4 text-sm text-neutral-600">
+      <p className="mt-5 text-sm text-neutral-600">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-medium text-neutral-900 underline"
+          className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
         >
           Sign in
         </Link>

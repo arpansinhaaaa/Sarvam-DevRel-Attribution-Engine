@@ -6,6 +6,7 @@ import CampaignEditForm from "@/components/campaign-edit-form";
 import CopyButton from "@/components/copy-button";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -38,12 +39,7 @@ export default async function CampaignDetailPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Campaign</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Campaign" />
     );
   }
 
@@ -218,7 +214,7 @@ export default async function CampaignDetailPage({
               return (
                 <div
                   key={source.id}
-                  className="rounded-md border border-neutral-200 p-4"
+                  className="rounded-lg border border-neutral-200 p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -237,7 +233,7 @@ export default async function CampaignDetailPage({
                         <CopyButton value={trackingUrl} label="Copy link" />
                       </div>
                     </div>
-                    <div className="flex items-start gap-3">
+                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={`/api/tracking/${source.sourceSlug}/qr`}
@@ -249,7 +245,7 @@ export default async function CampaignDetailPage({
                       <a
                         href={`/api/tracking/${source.sourceSlug}/qr`}
                         download={`${source.sourceSlug}-qr.png`}
-                        className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
+                        className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
                       >
                         Download QR
                       </a>

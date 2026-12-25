@@ -63,7 +63,7 @@ export default function GitHubConnectPanel({
   return (
     <div className="space-y-4">
       {connection ? (
-        <div className="rounded-md border border-neutral-200 p-4">
+        <div className="rounded-lg border border-neutral-200 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-neutral-900">
@@ -92,7 +92,7 @@ export default function GitHubConnectPanel({
           {configured ? (
             <a
               href={`/api/integrations/github/connect?organisationId=${organisationId}`}
-              className="inline-block rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white"
+              className="inline-block rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white"
             >
               Connect GitHub
             </a>
@@ -120,7 +120,7 @@ GITHUB_CLIENT_SECRET=your_client_secret`}
               type="button"
               disabled={pending !== null}
               onClick={enableDemo}
-              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
             >
               {pending === "demo"
                 ? "Enabling demo mode..."

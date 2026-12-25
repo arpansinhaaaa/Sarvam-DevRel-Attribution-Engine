@@ -76,7 +76,7 @@ export default function ScoreConfigForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           maxLength={100}
-          className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+          className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
         />
       </div>
       <div className="overflow-x-auto">
@@ -111,7 +111,7 @@ export default function ScoreConfigForm({
                         [factor.key]: Number(event.target.value),
                       }))
                     }
-                    className="w-20 rounded-md border border-neutral-300 px-2 py-1 text-right text-sm tabular-nums outline-none focus:border-neutral-900"
+                    className="w-20 rounded-lg border border-neutral-300 px-2 py-1 text-right text-sm tabular-nums outline-none transition-colors focus:border-neutral-900"
                   />
                 </td>
               </tr>
@@ -135,7 +135,7 @@ export default function ScoreConfigForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
       >
         {pending ? "Saving..." : "Save weights"}
       </button>

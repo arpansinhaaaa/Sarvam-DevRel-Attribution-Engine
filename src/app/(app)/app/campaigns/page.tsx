@@ -2,6 +2,7 @@ import Link from "next/link";
 import CreateCampaignForm from "@/components/create-campaign-form";
 import {
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   SectionCard,
   StatCard,
@@ -33,12 +34,7 @@ export default async function CampaignsPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Campaigns</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Campaigns" />
     );
   }
 
@@ -119,7 +115,7 @@ export default async function CampaignsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             />
           </div>
           <div>
@@ -133,7 +129,7 @@ export default async function CampaignsPage({
               id="campaign-status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {CAMPAIGN_STATUSES.map((value) => (
@@ -154,7 +150,7 @@ export default async function CampaignsPage({
               id="campaign-type-filter"
               name="campaignType"
               defaultValue={campaignType ?? ""}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             >
               <option value="">All</option>
               {CAMPAIGN_TYPES.map((type) => (
@@ -166,7 +162,7 @@ export default async function CampaignsPage({
           </div>
           <button
             type="submit"
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             Apply filters
           </button>

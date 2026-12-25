@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {
+  Alert,
   EmptyState,
+  NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -44,7 +46,7 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
         actions={
           <Link
             href="/app/journeys"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
           >
             All developers
           </Link>
@@ -76,10 +78,10 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
       </section>
 
       {summary.simulatedSteps > 0 ? (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <Alert tone="warning">
           {summary.simulatedSteps} step(s) in this journey are simulated demo
           data. They are labelled and excluded from production reports.
-        </p>
+        </Alert>
       ) : null}
 
       {attribution.length > 0 ? (
@@ -250,12 +252,7 @@ export default async function JourneysPage({
   const membership = await getActiveMembership(context);
   if (!membership) {
     return (
-      <div className="max-w-xl rounded-lg border border-neutral-200 p-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Journeys</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Create your organisation on the overview page first.
-        </p>
-      </div>
+      <NoOrganisationState title="Journeys" />
     );
   }
 
@@ -306,12 +303,12 @@ export default async function JourneysPage({
               name="q"
               defaultValue={params.q ?? ""}
               placeholder="Search developers..."
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             />
           </div>
           <button
             type="submit"
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
           >
             Search
           </button>
@@ -340,7 +337,7 @@ export default async function JourneysPage({
                   </div>
                   <Link
                     href={`/app/journeys?participantId=${participant.id}`}
-                    className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                    className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
                   >
                     View journey
                   </Link>
