@@ -1,0 +1,3 @@
+ALTER TABLE "ambassador_invites" ADD COLUMN "ambassador_id" uuid;--> statement-breakpoint
+ALTER TABLE "ambassador_invites" ADD CONSTRAINT "ambassador_invites_ambassador_id_ambassadors_id_fk" FOREIGN KEY ("ambassador_id") REFERENCES "public"."ambassadors"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "ambassador_invites_ambassador_idx" ON "ambassador_invites" USING btree ("ambassador_id");

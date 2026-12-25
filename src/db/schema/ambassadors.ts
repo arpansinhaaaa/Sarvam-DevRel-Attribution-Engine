@@ -156,6 +156,9 @@ export const ambassadorInvites = pgTable(
     organisationId: uuid("organisation_id")
       .notNull()
       .references(() => organisations.id, { onDelete: "cascade" }),
+    ambassadorId: uuid("ambassador_id").references(() => ambassadors.id, {
+      onDelete: "cascade",
+    }),
     email: text("email"),
     tokenHash: text("token_hash").notNull(),
     status: inviteStatus("status").notNull().default("pending"),
@@ -169,5 +172,6 @@ export const ambassadorInvites = pgTable(
   (t) => [
     uniqueIndex("ambassador_invites_token_unique").on(t.tokenHash),
     index("ambassador_invites_org_status_idx").on(t.organisationId, t.status),
+    index("ambassador_invites_ambassador_idx").on(t.ambassadorId),
   ],
 );

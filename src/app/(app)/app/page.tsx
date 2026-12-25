@@ -45,9 +45,9 @@ export default async function AppOverviewPage() {
             live and tested.
           </li>
           <li>
-            The Ambassadors dashboard, events and campaigns modules are the
-            next build units and will appear in the navigation as they are
-            finished.
+            The Ambassadors directory and invite flow are live. Events and
+            campaigns modules are the next build units and will appear in
+            the navigation as they are finished.
           </li>
           <li>
             Metrics appear once a database is connected and demo data is
