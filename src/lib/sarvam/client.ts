@@ -230,6 +230,77 @@ export async function sarvamDecision(input: {
   };
 }
 
+export async function sarvamSpeechToText(input: {
+  file: Blob;
+  filename: string;
+  languageCode?: string;
+  model?: string;
+}): Promise<{
+  model: string;
+  transcript: string;
+  languageCode: string | null;
+}> {
+  const form = new FormData();
+  form.append("file", input.file, input.filename);
+  if (input.languageCode) form.append("language_code", input.languageCode);
+  if (input.model) form.append("model", input.model);
+
+  const body = await sarvamRequest<{
+    model?: string;
+    transcript?: string;
+    language_code?: string | null;
+  }>("/v2/speech-to-text", {
+    method: "POST",
+    body: form,
+    timeoutMs: 60_000,
+  });
+
+  return {
+    model: body.model ?? input.model ?? "saaras:v4",
+    transcript: body.transcript ?? "",
+    languageCode: body.language_code ?? null,
+  };
+}
+
+export async function sarvamTextToSpeech(input: {
+  text: string;
+  languageCode?: string;
+  speaker?: string;
+  model?: string;
+}): Promise<{
+  model: string;
+  audioBase64: string;
+  mimeType: string;
+}> {
+  const body = await sarvamRequest<{
+    model?: string;
+    audios?: string[];
+  }>("/v2/text-to-speech", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: input.model ?? "bulbul:v4-flash",
+      text: input.text,
+      language_code: input.languageCode ?? "en-IN",
+      speaker: input.speaker ?? "anushka",
+    }),
+    timeoutMs: 60_000,
+  });
+
+  const audioBase64 = body.audios?.[0] ?? "";
+  if (!audioBase64) {
+    throw new SarvamError("Sarvam returned no audio.", {
+      status: 502,
+      code: "empty_audio",
+    });
+  }
+  return {
+    model: body.model ?? input.model ?? "bulbul:v4-flash",
+    audioBase64,
+    mimeType: "audio/wav",
+  };
+}
+
 export async function sarvamDictateClip(input: {
   file: Blob;
   filename: string;

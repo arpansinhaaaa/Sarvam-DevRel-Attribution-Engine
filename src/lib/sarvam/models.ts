@@ -11,6 +11,11 @@ export const DEFAULT_CHAT_MODEL_ID = "sarvam-105b";
 export const DEFAULT_FALLBACK_CHAT_MODEL_ID = "glm5.3-flash";
 export const DEFAULT_PRISM_MODEL_ID = "sarvam-prism";
 export const DEFAULT_DICTATE_MODEL_ID = "dictate-v1-2026-11-05";
+export const DEFAULT_STT_MODEL_ID = "saaras:v4";
+export const DEFAULT_TTS_MODEL_ID = "bulbul:v4-flash";
+export const DEFAULT_TRANSLATE_MODEL_ID = "mayura:v1";
+export const DEFAULT_DOCUMENT_MODEL_ID = "sarvam-vision-v1";
+export const DEFAULT_EMBEDDING_MODEL_ID = "embeddinggemma-2";
 
 export type SarvamModelFamily =
   | "chat"

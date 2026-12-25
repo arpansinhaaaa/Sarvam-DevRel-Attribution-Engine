@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CopyWeeklyReport from "@/components/copy-weekly-report";
+import CoworkDraftButton from "@/components/cowork-draft-button";
 import {
   EmptyState,
   PageHeader,
@@ -83,6 +84,13 @@ export default async function ReportsPage() {
           </Link>
         }
       />
+
+      <SectionCard
+        title="Draft with your CoWork agent"
+        description="Run your connected CoWork agent on this week's grounded JSON. The agent only drafts; a person reviews and publishes."
+      >
+        <CoworkDraftButton organisationId={membership.organisationId} />
+      </SectionCard>
 
       <SectionCard
         title="Send this to CoWork"

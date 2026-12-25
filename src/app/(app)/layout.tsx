@@ -22,6 +22,7 @@ const navigation: Array<{ label: string; href?: string }> = [
   { label: "Leaderboards", href: "/app/leaderboards" },
   { label: "Geography", href: "/app/geography" },
   { label: "Analytics", href: "/app/analytics" },
+  { label: "AI Insights", href: "/app/insights" },
   { label: "Reports", href: "/app/reports" },
   { label: "Integrations", href: "/app/integrations" },
   { label: "Settings", href: "/app/settings" },

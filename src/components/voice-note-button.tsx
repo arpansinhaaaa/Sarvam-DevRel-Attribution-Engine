@@ -13,10 +13,12 @@ export default function VoiceNoteButton({
   organisationId,
   onTranscript,
   label = "Voice note",
+  endpoint = "/api/voice/dictate",
 }: {
   organisationId?: string;
   onTranscript: (text: string) => void;
   label?: string;
+  endpoint?: "/api/voice/dictate" | "/api/voice/transcribe";
 }) {
   const [state, setState] = useState<RecorderState>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +101,7 @@ export default function VoiceNoteButton({
     const form = new FormData();
     form.append("file", blob, "voice-note.webm");
     if (organisationId) form.append("organisationId", organisationId);
-    const response = await fetch("/api/voice/dictate", {
+    const response = await fetch(endpoint, {
       method: "POST",
       body: form,
     });
