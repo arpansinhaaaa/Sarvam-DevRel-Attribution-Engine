@@ -20,13 +20,17 @@ const serverEnvSchema = z.object({
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 /**
- * Validates the server environment on demand.
- * Optional values stay optional so that builds and tests can run without
- * third-party credentials; the application runs in demo mode when they
- * are missing, as required by the architecture.
+ * Validates the server environment on demand. Optional values stay
+ * optional so that builds and tests can run without third-party
+ * credentials; the application runs in demo mode when they are missing,
+ * as required by the architecture. Empty strings in .env files count as
+ * unset, so placeholder lines never break startup.
  */
 export function getServerEnv(): ServerEnv {
-  const result = serverEnvSchema.safeParse(process.env);
+  const raw = Object.fromEntries(
+    Object.entries(process.env).filter(([, value]) => value !== ""),
+  );
+  const result = serverEnvSchema.safeParse(raw);
   if (!result.success) {
     throw new Error(`Invalid server environment: ${result.error.message}`);
   }
