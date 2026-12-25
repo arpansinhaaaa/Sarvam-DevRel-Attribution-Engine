@@ -1133,6 +1133,25 @@ export async function reviewEventReport(input: {
   });
 }
 
+/** Organisation-scoped participant options for registration/attendance forms. */
+export async function listParticipants(
+  organisationId: string,
+): Promise<
+  Array<{ id: string; displayName: string | null; emailProtected: string | null }>
+> {
+  const db = getDb();
+  return db
+    .select({
+      id: participants.id,
+      displayName: participants.displayName,
+      emailProtected: participants.emailProtected,
+    })
+    .from(participants)
+    .where(eq(participants.organisationId, organisationId))
+    .orderBy(desc(participants.createdAt))
+    .limit(200);
+}
+
 /** Creates a participant record for registration/attendance tracking. */
 export async function createParticipant(input: {
   organisationId: string;
