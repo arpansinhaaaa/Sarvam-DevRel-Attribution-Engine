@@ -328,11 +328,11 @@ export async function listEvents(input: {
       >`coalesce(${ambassadors.displayName}, ${users.name})`,
       registrations: sql<number>`(
         select count(*)::int from registrations r
-        where r.event_id = ${events.id}
+        where r.event_id = "events"."id"
       )`,
       attendance: sql<number>`(
         select count(*)::int from event_attendance ea
-        where ea.event_id = ${events.id}
+        where ea.event_id = "events"."id"
       )`,
     })
     .from(events)

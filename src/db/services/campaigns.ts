@@ -154,33 +154,33 @@ export async function listCampaigns(input: {
       conversionWindowDays: campaigns.conversionWindowDays,
       sources: sql<number>`(
         select count(*)::int from campaign_sources cs
-        where cs.campaign_id = ${campaigns.id}
+        where cs.campaign_id = "campaigns"."id"
       )`,
       registrations: sql<number>`(
         select count(*)::int from registrations r
-        where r.campaign_id = ${campaigns.id}
+        where r.campaign_id = "campaigns"."id"
       )`,
       attendance: sql<number>`(
         select count(*)::int from event_attendance ea
         join registrations r
           on r.event_id = ea.event_id
          and r.participant_id = ea.participant_id
-        where r.campaign_id = ${campaigns.id}
+        where r.campaign_id = "campaigns"."id"
       )`,
       verifiedApiActivations: sql<number>`(
         select count(distinct ce.participant_id)::int from canonical_events ce
-        where ce.campaign_id = ${campaigns.id}
+        where ce.campaign_id = "campaigns"."id"
           and ce.event_name = 'first_api_call_succeeded'
           and ce.verification_status in ('integration_verified', 'admin_verified')
           and ce.source_type in ('integration', 'admin')
       )`,
       projectSubmissions: sql<number>`(
         select count(*)::int from project_submissions ps
-        where ps.campaign_id = ${campaigns.id}
+        where ps.campaign_id = "campaigns"."id"
       )`,
       verifiedProjects: sql<number>`(
         select count(*)::int from project_submissions ps
-        where ps.campaign_id = ${campaigns.id} and ps.status = 'approved'
+        where ps.campaign_id = "campaigns"."id" and ps.status = 'approved'
       )`,
     })
     .from(campaigns)
@@ -234,27 +234,27 @@ export async function listCampaignSources(input: {
       createdAt: campaignSources.createdAt,
       visits: sql<number>`(
         select count(*)::int from canonical_events ce
-        where ce.campaign_source_id = ${campaignSources.id}
+        where ce.campaign_source_id = "campaign_sources"."id"
           and ce.event_name = 'landing_page_visit'
       )`,
       registrations: sql<number>`(
         select count(*)::int from registrations r
-        where r.campaign_source_id = ${campaignSources.id}
+        where r.campaign_source_id = "campaign_sources"."id"
       )`,
       uniqueRegistrations: sql<number>`(
         select count(distinct r.participant_id)::int from registrations r
-        where r.campaign_source_id = ${campaignSources.id}
+        where r.campaign_source_id = "campaign_sources"."id"
       )`,
       attendance: sql<number>`(
         select count(*)::int from event_attendance ea
         join registrations r
           on r.event_id = ea.event_id
          and r.participant_id = ea.participant_id
-        where r.campaign_source_id = ${campaignSources.id}
+        where r.campaign_source_id = "campaign_sources"."id"
       )`,
       verifiedApiActivations: sql<number>`(
         select count(distinct ce.participant_id)::int from canonical_events ce
-        where ce.campaign_source_id = ${campaignSources.id}
+        where ce.campaign_source_id = "campaign_sources"."id"
           and ce.event_name = 'first_api_call_succeeded'
           and ce.verification_status in ('integration_verified', 'admin_verified')
           and ce.source_type in ('integration', 'admin')

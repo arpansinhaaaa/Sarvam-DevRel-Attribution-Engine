@@ -1700,20 +1700,20 @@ export async function storeScoreSnapshots(input: {
     metrics.periodMonths,
   );
   const computedAt = new Date();
-  let stored = 0;
-  for (const score of scores.values()) {
-    await db.insert(ambassadorScoreSnapshots).values({
-      organisationId: input.organisationId,
-      ambassadorId: score.ambassadorId,
-      configId: scoreConfig.id,
-      score: String(score.score),
-      factors: score.factors,
-      evidenceCoverage: String(score.evidenceCoverage),
-      insufficientFactors: score.insufficientFactors,
-      computedAt,
-    });
-    stored += 1;
+  const snapshotRows = Array.from(scores.values()).map((score) => ({
+    organisationId: input.organisationId,
+    ambassadorId: score.ambassadorId,
+    configId: scoreConfig.id,
+    score: String(score.score),
+    factors: score.factors,
+    evidenceCoverage: String(score.evidenceCoverage),
+    insufficientFactors: score.insufficientFactors,
+    computedAt,
+  }));
+  if (snapshotRows.length > 0) {
+    await db.insert(ambassadorScoreSnapshots).values(snapshotRows);
   }
+  const stored = snapshotRows.length;
   await db.insert(auditLogs).values({
     organisationId: input.organisationId,
     actorUserId: input.actorUserId,

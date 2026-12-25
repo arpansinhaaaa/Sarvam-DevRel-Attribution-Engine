@@ -94,7 +94,7 @@ export async function listIntegrations(
       allowedEventNames: integrations.allowedEventNames,
       eventCount: sql<number>`(
         select count(*)::int from canonical_events ce
-        where ce.integration_id = ${integrations.id}
+        where ce.integration_id = "integrations"."id"
       )`,
     })
     .from(integrations)
@@ -125,7 +125,7 @@ export async function getIntegration(input: {
       allowedEventNames: integrations.allowedEventNames,
       eventCount: sql<number>`(
         select count(*)::int from canonical_events ce
-        where ce.integration_id = ${integrations.id}
+        where ce.integration_id = "integrations"."id"
       )`,
     })
     .from(integrations)
