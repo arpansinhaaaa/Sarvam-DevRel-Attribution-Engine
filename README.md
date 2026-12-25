@@ -1,9 +1,719 @@
-# Sarvam-DevRel-Attribution-Engine
+<div align="center">
 
-DevRel Attribution Engine with the Ambassador Intelligence Hub.
+# Sarvam DevRel Attribution Engine
 
-A developer relations analytics and attribution platform that measures what developer programmes actually produce: connecting campaigns, events and community ambassadors to real developer outcomes such as API activation, projects and retention, with evidence and verification labels on every number.
+### Measure what developer programmes actually produce.
 
-Status: work in progress.
+**Campaigns, events and community ambassadors in. Verified developer outcomes out.**
 
-Setup instructions will be added as the application is built.
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech)
+[![Drizzle ORM](https://img.shields.io/badge/Drizzle-ORM-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black)](https://orm.drizzle.team)
+[![Better Auth](https://img.shields.io/badge/Better-Auth-7C3AED?style=for-the-badge)](https://www.better-auth.com)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Vitest](https://img.shields.io/badge/Vitest-87%20tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev)
+[![Sarvam AI](https://img.shields.io/badge/Sarvam-AI-FF6B00?style=for-the-badge)](https://www.sarvam.ai)
+
+[![Status](https://img.shields.io/badge/status-active%20build-16A34A?style=for-the-badge)](#roadmap)
+[![License](https://img.shields.io/badge/license-not%20set-6B7280?style=for-the-badge)](#license)
+
+</div>
+
+---
+
+## Sarvam AI at a glance
+
+We use **13 Sarvam products** across the product plan. The list is right here, at the top, because it is a core part of the project.
+
+[![Sarvam 105B](https://img.shields.io/badge/Sarvam-105B-FF6B00?style=flat-square)](#sarvam-products-in-this-project)
+[![Sarvam Prism](https://img.shields.io/badge/Sarvam-Prism-EA580C?style=flat-square)](#sarvam-products-in-this-project)
+[![Saaras](https://img.shields.io/badge/Saaras-Speech%20to%20Text-F59E0B?style=flat-square)](#sarvam-products-in-this-project)
+[![Bulbul](https://img.shields.io/badge/Bulbul-Text%20to%20Speech-FACC15?style=flat-square)](#sarvam-products-in-this-project)
+[![Dictate](https://img.shields.io/badge/Dictate-Dictation-84CC16?style=flat-square)](#sarvam-products-in-this-project)
+[![Mayura](https://img.shields.io/badge/Mayura-Translate-10B981?style=flat-square)](#sarvam-products-in-this-project)
+[![Sarvam Translate](https://img.shields.io/badge/Sarvam-Translate-14B8A6?style=flat-square)](#sarvam-products-in-this-project)
+[![Document AI](https://img.shields.io/badge/Document-AI-0EA5E9?style=flat-square)](#sarvam-products-in-this-project)
+[![Voice Agents](https://img.shields.io/badge/Voice-Agents-6366F1?style=flat-square)](#sarvam-products-in-this-project)
+[![Content Studio](https://img.shields.io/badge/Content-Studio-8B5CF6?style=flat-square)](#sarvam-products-in-this-project)
+[![Token Factory](https://img.shields.io/badge/Token-Factory-D946EF?style=flat-square)](#sarvam-products-in-this-project)
+[![CoWork](https://img.shields.io/badge/CoWork-Agent%20Workspace-EC4899?style=flat-square)](#cowork-weekly-report-agent)
+[![Managed Agents](https://img.shields.io/badge/Managed-Agents-REST%20API-F43F5E?style=flat-square)](#cowork-weekly-report-agent)
+
+> **In one line:** this app connects developer programmes to real developer outcomes, and Sarvam AI powers the assistant, review, voice, translation, document and agent features around that data.
+
+---
+
+## What is this project?
+
+**Sarvam DevRel Attribution Engine** is a web app for developer relations teams.
+
+It helps a team answer simple questions:
+
+- Which campaigns and events brought new developers?
+- Which ambassadors bring people who actually attend, build and use the API?
+- Which developers came back, activated the API, or submitted a project?
+- Where is the programme growing across India?
+- Which numbers are verified, and which are only reported?
+
+The app has two workspaces:
+
+| Workspace | Who uses it | What they do |
+| --- | --- | --- |
+| **DevRel workspace** (`/app`) | Organisation owners, admins, managers, analysts | Create campaigns and events, manage ambassadors, connect integrations, read dashboards and reports |
+| **Ambassador workspace** (`/ambassador`) | Community ambassadors | See their events, submit reports, add attendance and project evidence |
+
+Every number in the app has a **provenance label**. That means the app always says where a number came from: observed, verified by an integration, reported by a participant, imported, or simulated.
+
+---
+
+## The problem we solve
+
+Most developer programme dashboards stop at sign-ups and clicks. That hides the truth.
+
+1. **Registrations are not developers.** A registration, an API key or a link click is not a successful API call.
+2. **Missing data looks like zero.** If API telemetry is not connected, a dashboard that shows `0` is lying to you.
+3. **Ambassador work is hard to compare.** Event count alone rewards volume, not quality.
+4. **Reports are hard to trust.** Claimed attendance and tracked attendance often do not match.
+
+Our answer is simple: **one canonical event pipeline, clear provenance on every number, and honest gaps.**
+
+---
+
+## What you can do today
+
+- **Overview dashboard** (`/app`) with date filters, ambassador stats, developer outcome funnel, monthly trend chart, top ambassadors, geography summary, integration health and recent activity.
+- **Ambassador directory and profile** (`/app/ambassadors`, `/app/ambassadors/[id]`) with status history, events, potential score breakdown and evidence coverage.
+- **Events** (`/app/events`, `/app/events/[id]`, `/app/events/performance`) with a review workflow, report evidence rubric, attendance and project records.
+- **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`) with sources, tracking links, QR codes and first-touch / last-touch attribution.
+- **Leaderboards** (`/app/leaderboards`) for registrations, attendance, conversion, developers acquired, verified API activations, projects, repeat participants, consistency, referrals, potential score and rising ambassadors.
+- **India geography explorer** (`/app/geography`) with a schematic state and UT tile map, plus city and college tables.
+- **Analytics** (`/app/analytics`) with monthly and quarterly performance, retention cohorts and status changes.
+- **Weekly report** (`/app/reports`) that exports grounded JSON and a ready-to-paste prompt for a Sarvam CoWork weekly report agent.
+- **Integrations** (`/app/integrations`) with a universal signed webhook, API usage connector, SDK, custom connector, GitHub OAuth and a Sarvam CoWork agent type.
+- **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
+- **Settings** (`/app/settings`, `/app/settings/activation`) for potential score weights, score snapshots and activation definitions.
+
+---
+
+## Sarvam products in this project
+
+Status legend:
+
+![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square)
+![Ready](https://img.shields.io/badge/status-ready-0D9488?style=flat-square)
+![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square)
+![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square)
+
+| # | Product | What it does | Where it fits in our app | Example | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Sarvam 105B** | Open-weight language model for chat, support and tool-calling agents in Indian languages and English | A chat panel on the dashboard. The backend sends the question plus relevant campaign data to the model. The answer shows which numbers it used. | "Which campaign had the most repeat API users?" | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
+| 2 | **Sarvam Prism** | Decision model. Picks from a fixed set of options and returns calibrated probabilities in about 44 ms | Send each event report or feedback item with a yes/no or choice question. Show the result and its probability as a flag for a person to review. | "Does this report need follow-up?" | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
+| 3 | **Saaras** (also written Saras) | Speech to text for 22 Indian languages and English, with transcribe, translate and code-mix modes | A mic button in the chatbot. Convert speech to text, then send it to Sarvam 105B. | "Ask the DevRel assistant by voice." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 4 | **Bulbul** | Expressive text to speech across 11 languages, with many voices and styles | A "Play summary" button that turns the written weekly summary into speech. | "Listen to the weekly summary." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 5 | **Dictate** | Dictation jobs that turn speech into text | A mic on campaign description and follow-up note fields. The user edits the text before saving. | "Speak instead of typing." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 6 | **Mayura** | Translates directly between English and 10 Indian languages, and reads code-mixed input as-is | A language dropdown on reports and event notes. Keep the original text available. | "Read the weekly report in Hindi or Tamil." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 7 | **Sarvam Translate** | Open-weight translation model for 22 Indian languages and long-form text | Same language dropdown for longer reports, notes and campaign copy. | "Translate a long event report into Marathi." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 8 | **Document AI** (Sarvam Vision) | Parses tables, forms, key-value pairs, handwriting and OCR in Indian languages | Upload an attendee sheet or event PDF, extract the details, and show a review screen before importing. Label the result as imported. | "Import an attendance sheet from a college event." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 9 | **Voice Agents** (Samvaad) | Build, test and deploy AI calling agents on your own phone numbers | An ambassador check-in agent. It asks about the campaign, attendance, problems and follow-ups. The ambassador reviews the report before saving. Label it "Participant reported". | "Call an ambassador after an event to collect a report." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 10 | **Content Studio** | Content and dubbing tools, including voice cloning with permission | Turn an ambassador training video into other Indian languages and add it to a campaign's resources. Only clone a voice with that person's permission. | "Dub a training video into three Indian languages." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 11 | **Token Factory** | Model platform with an OpenAI-compatible API, model list and fallback models | In Settings, let the team choose which model powers the chatbot. Keep a fallback model for resilience. | "Switch the assistant from 105B to a fallback model." | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
+| 12 | **CoWork** | Agent workspace at `indus.sarvam.ai/indus`. Chat, agents, connectors, skills, knowledge bases and scheduled tasks | A weekly report agent. Give it the exported dashboard data and ask it to draft a weekly report for review. | "Draft the weekly DevRel report every Monday." | ![Ready](https://img.shields.io/badge/status-ready-0D9488?style=flat-square) |
+| 13 | **Managed Agents** | REST API to create, deploy and talk to agents from code | The code-facing sibling of CoWork. Create an agent, deploy it, send the weekly report data, and post results back through our signed webhook. | "Run the weekly report agent from our backend." | ![Ready](https://img.shields.io/badge/status-ready-0D9488?style=flat-square) |
+
+### What "status" means
+
+- **Live**: the feature calls the Sarvam API in production.
+- **Ready**: the app-side plumbing is built and tested. The live loop needs your Sarvam API key and, for CoWork, your agent ID.
+- **Fallback ready**: the feature works today with a deterministic fallback. The live Sarvam call is the next step.
+- **Planned**: the product is mapped to a clear place in the app, and the UI or API hook is not built yet.
+
+> **Honest note:** the event report review agent already produces a grounded draft without credentials. That is the fallback. The live Sarvam 105B and Prism calls are the next build unit. No number in this README is a made-up metric.
+
+---
+
+## More Sarvam products we can add
+
+The 13 products above are the core plan. These are good next additions:
+
+| Product or capability | Simple use in our app |
+| --- | --- |
+| **Sarvam 105B Conversations** | A more natural voice and chat assistant for ambassadors on the move |
+| **Embeddings (EmbeddingGemma 2)** | Search across event reports and notes by meaning, not just keywords |
+| **Transliteration** | Show ambassador names and college names correctly in Indian scripts |
+| **Language Identification** | Detect the language of a report and pick the right translation model automatically |
+| **Voice cloning and Dubbing** | Localise training content and event recordings, only with permission |
+| **Clef** | A decision model that also reads images, useful for checking event photos and certificates |
+| **Sarvam Vision 3B** | A lighter document model for quick OCR on attendance sheets |
+| **Open models on Token Factory** | GLM, Gemma, DeepSeek, Kimi and Qwen for cost or task fit, with a fallback model |
+
+---
+
+## CoWork: weekly report agent
+
+This section answers the question: **how do we use the CoWork agent that already runs in the Sarvam dashboard inside this project?**
+
+### What CoWork is
+
+CoWork is Sarvam's agent workspace. You open it at [indus.sarvam.ai/indus](https://indus.sarvam.ai/indus).
+
+In CoWork you can:
+
+- **Chat** with an agent for one-off tasks.
+- **Build agents** in plain English.
+- Add **Connectors** such as Gmail, Google Calendar, Google Drive, Slack, GitHub, Linear and Notion.
+- Add **Skills** and **Knowledge Bases**.
+- Run an agent on a **Scheduled Task**, for example every Monday morning.
+
+CoWork is a browser workspace. The code-facing sibling is the **Managed Agents REST API**. That is the part our backend can call directly.
+
+### What we built in this repo
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Weekly report page | `/app/reports` | Builds a grounded 7-day report, shows it, and gives you two copy buttons: **Copy CoWork prompt** and **Copy JSON data** |
+| Weekly report API | `GET /api/reports/weekly` | Returns the same grounded JSON for a signed-in user with export permission |
+| Report builder | `src/lib/cowork.ts` | Pure functions: `buildWeeklyReport` and `buildCoworkPrompt` |
+| CoWork setup page | `/app/integrations/cowork` | Explains the three connection paths and shows copy-ready commands |
+| CoWork integration type | `/app/integrations` | Create an integration of type **Sarvam CoWork agent** and get a signed webhook URL and secret |
+| Signed webhook | `POST /api/integrations/[id]/events` | Accepts signed canonical events from a CoWork or Managed Agent |
+| Tests | `tests/unit/cowork.test.ts` | Checks that missing telemetry stays `null`, never zero, and that the prompt forbids invented numbers |
+
+### Three ways to connect CoWork
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#ffedd5','actorBorder':'#ea580c','actorTextColor':'#7c2d12','signalColor':'#334155','noteBkgColor':'#fef3c7','noteBorderColor':'#d97706'}}}%%
+sequenceDiagram
+  autonumber
+  participant U as DevRel team
+  participant App as This app
+  participant CW as Sarvam CoWork
+  participant MA as Managed Agents API
+  U->>App: Open /app/reports
+  App->>App: Build grounded weekly JSON
+  U->>CW: Paste prompt and JSON
+  CW-->>U: Draft weekly report
+  U->>CW: Review and edit
+  Note over CW,App: Optional code path
+  MA->>App: POST signed webhook event
+  App-->>MA: 202 accepted or duplicate
+  App->>App: Store canonical event with provenance
+```
+
+#### Option 1: Weekly report agent, no code
+
+This is the fastest path and works with the agent you already built in CoWork.
+
+1. Open `/app/reports` in this app.
+2. Click **Copy CoWork prompt**. The prompt includes the JSON data and tells the agent not to invent numbers.
+3. Open [CoWork](https://indus.sarvam.ai/indus) and paste the prompt into your weekly report agent.
+4. Review the draft. The agent only drafts. A person decides what to publish.
+5. In CoWork, add a **Scheduled Task** that points at the agent so it runs every week.
+
+#### Option 2: Signed webhook, code
+
+Use this when a CoWork or Managed Agent should send structured results back into our canonical event pipeline.
+
+1. Open `/app/integrations` and create an integration with type **Sarvam CoWork agent**.
+2. Copy the integration ID and secret. The secret is shown once.
+3. Point the agent at:
+
+   ```text
+   {APP_URL}/api/integrations/{integrationId}/events
+   ```
+
+4. Sign every request with the integration secret:
+
+   ```text
+   x-devrel-timestamp: <unix seconds>
+   x-devrel-signature: sha256=<HMAC-SHA256(secret, "${timestamp}.${rawBody}")>
+   ```
+
+5. Send canonical events such as `contribution_made` or `project_submitted`. Duplicate event IDs are idempotent.
+
+```bash
+curl -X POST "http://localhost:3000/api/integrations/<integrationId>/events" \
+  -H "Content-Type: application/json" \
+  -H "x-devrel-timestamp: $(date +%s)" \
+  -H "x-devrel-signature: sha256=<hmac>" \
+  -d '{
+    "event_id": "cowork_weekly_2026_12_25",
+    "event_name": "contribution_made",
+    "occurred_at": "2026-12-25T10:00:00.000Z",
+    "environment": "production",
+    "metadata": { "provider": "cowork", "source": "weekly_report_agent" }
+  }'
+```
+
+#### Option 3: Managed Agents REST API, code
+
+Use this when our backend should create, deploy and talk to the agent directly.
+
+| Item | Value |
+| --- | --- |
+| Base URL | `https://chat.sarvamclaw.sarvam.ai` |
+| Auth header | `Authorization: Bearer $SARVAM_API_KEY` |
+| Origin header | `X-Panja-Origin: managed_agents` |
+| Content type | `application/json` |
+| Create agent | `POST /v2/agents` |
+| Save version | `POST /v2/agents/{agentId}/versions` |
+| Deploy | `POST /v2/agents/{agentId}/deploy` |
+| Start session | `POST /v1/conversations` |
+| Send message | `POST /v1/responses` |
+
+```bash
+BASE=https://chat.sarvamclaw.sarvam.ai
+H=(-H "Authorization: Bearer $SARVAM_API_KEY" \
+   -H "X-Panja-Origin: managed_agents" \
+   -H "Content-Type: application/json")
+
+# 1. Create an agent
+AGENT_ID=$(curl -s -X POST "$BASE/v2/agents" "${H[@]}" \
+  -d '{"name":"weekly-devrel-report","instructions":"Draft a weekly DevRel report from the JSON data. Never invent numbers."}' \
+  | jq -r .id)
+
+# 2. Save a version and deploy it
+curl -s -X POST "$BASE/v2/agents/$AGENT_ID/versions" "${H[@]}" -d '{"note":"First version"}'
+curl -s -X POST "$BASE/v2/agents/$AGENT_ID/deploy" "${H[@]}" -d '{"version":1}'
+
+# 3. Start a session and send the report data
+SESSION_ID=$(curl -s -X POST "$BASE/v1/conversations" "${H[@]}" \
+  -d '{"agentId":"'$AGENT_ID'"}' | jq -r .id)
+curl -N -X POST "$BASE/v1/responses" "${H[@]}" -d '{
+  "id":"'$SESSION_ID'",
+  "agentId":"'$AGENT_ID'",
+  "message":{"id":"'$(uuidgen)'","role":"user","parts":[{"type":"text","text":"<paste CoWork prompt here>"}]}
+}'
+```
+
+> **Important:** a new agent is a draft. Save a version and deploy it before sending a message. If you created the agent in the CoWork dashboard, copy its agent ID and use that instead of creating a new one.
+
+### What we need from you to finish the live loop
+
+The app already has the signed webhook and the weekly report export. To wire your existing CoWork agent end to end, share:
+
+- Your **CoWork agent ID** from the dashboard.
+- A **Sarvam API key** with access to Managed Agents, stored as `SARVAM_API_KEY` in `.env.local`.
+- Whether the agent should post results back to the signed webhook, and which canonical event name it should use.
+
+### Why this design is safe
+
+- CoWork only **drafts**. A person reviews and publishes.
+- The prompt says: use only the JSON data, do not invent numbers, and treat `null` as "not connected", never zero.
+- The webhook is **signed** with HMAC-SHA256 and has a replay window.
+- The integration secret is stored **encrypted** and shown only once.
+- The agent never approves or rejects an event report.
+
+---
+
+## How it works
+
+### High-level architecture
+
+```mermaid
+flowchart LR
+  subgraph UI["Browser UI"]
+    A["DevRel workspace<br/>/app/*"]
+    B["Ambassador workspace<br/>/ambassador/*"]
+    C["Public pages<br/>/r/:slug, /invite/:token"]
+  end
+  subgraph APP["Next.js App Router"]
+    D["API routes<br/>/api/*"]
+    E["Services<br/>src/db/services/*"]
+    F["Pure logic<br/>scoring, attribution, telemetry, cowork"]
+  end
+  subgraph DATA["Data"]
+    G[("Neon PostgreSQL<br/>39 tables")]
+  end
+  subgraph SARVAM["Sarvam AI"]
+    H["Sarvam 105B + Prism"]
+    I["Saaras + Bulbul + Dictate"]
+    J["Mayura + Sarvam Translate"]
+    K["Document AI + Content Studio"]
+    L["Voice Agents"]
+    M["CoWork + Managed Agents"]
+  end
+  subgraph EXT["External systems"]
+    N["GitHub"]
+    O["Signed webhooks and SDK"]
+    P["Simulator (labelled demo)"]
+  end
+  A --> D
+  B --> D
+  C --> D
+  D --> E
+  E --> F
+  E --> G
+  D --> H
+  D --> I
+  D --> J
+  D --> K
+  D --> L
+  M --> D
+  N --> D
+  O --> D
+  P --> D
+  classDef ui fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+  classDef app fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef data fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef sarvam fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+  classDef ext fill:#f3e8ff,stroke:#9333ea,color:#581c87
+  class A,B,C ui
+  class D,E,F app
+  class G data
+  class H,I,J,K,L,M sarvam
+  class N,O,P ext
+```
+
+### The canonical event pipeline
+
+Every source feeds one pipeline. That is how the app can compare campaigns, events, ambassadors and integrations fairly.
+
+```mermaid
+flowchart TD
+  S1["Signed webhook"] --> C
+  S2["SDK and API usage"] --> C
+  S3["GitHub activity"] --> C
+  S4["Ambassador report"] --> C
+  S5["Simulator"] --> C
+  S6["CoWork or Managed Agent"] --> C
+  C["Canonical event pipeline<br/>validate, label provenance, deduplicate"] --> E[("canonical_events")]
+  E --> M["Metrics and funnel"]
+  E --> R["Retention cohorts"]
+  E --> A["Attribution<br/>first touch and last touch"]
+  M --> H["Hub dashboard"]
+  R --> H
+  A --> H
+  classDef source fill:#f3e8ff,stroke:#9333ea,color:#581c87
+  classDef core fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef store fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef out fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+  class S1,S2,S3,S4,S5,S6 source
+  class C core
+  class E store
+  class M,R,A,H out
+```
+
+### Key words in simple language
+
+| Word | What it means here |
+| --- | --- |
+| **Canonical event** | One standard event shape that every source uses, such as `first_api_call_succeeded` or `project_submitted` |
+| **Provenance** | Where a number came from: observed, verified, participant reported, imported, admin verified or simulated |
+| **Verified API activation** | A developer's first successful API call, confirmed by a trusted integration or an admin. Never counted from a registration, key or click |
+| **Attribution** | Linking an outcome back to the campaign or source that brought the developer. We support first touch and last touch |
+| **Potential score** | A transparent 0-100 decision-support score. Missing evidence is excluded and shown as insufficient data, never as zero |
+| **Evidence coverage** | The share of score weight that had real evidence behind it |
+| **Retention cohort** | A group of developers with a verified first API call, checked for later verified API usage |
+| **Simulated event** | Demo data from the simulator. It is labelled everywhere and excluded from production reports |
+
+---
+
+## Tech stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Framework | Next.js 15 App Router, React 19 | Server components, route handlers and fast pages in one codebase |
+| Language | TypeScript 5.7 | Types across the database, services, API and UI |
+| Styling | Tailwind CSS 4 | Small, consistent UI without a heavy component library |
+| Database | Neon PostgreSQL | Managed Postgres with branching for development |
+| ORM | Drizzle ORM | Typed schema and SQL-first migrations |
+| Auth | Better Auth | Email and password sessions with organisation roles |
+| Validation | Zod | One schema for API input, environment and event payloads |
+| Charts | Recharts | Monthly trend chart with an accessible data table fallback |
+| QR codes | qrcode | QR images for campaign tracking links |
+| Tests | Vitest | Fast unit tests for pure logic |
+| AI | Sarvam AI | Language, speech, translation, document and agent features |
+
+---
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22 or newer
+- A Neon PostgreSQL database, or any PostgreSQL database
+- Optional: a Sarvam API key for live AI features
+- Optional: GitHub OAuth credentials for the GitHub integration
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Create your environment file
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in at least `DATABASE_URL`, `AUTH_SECRET` and `AUTH_URL`. Empty values count as unset, so the app still starts in demo mode without third-party keys.
+
+### 3. Apply database migrations
+
+```bash
+npm run db:migrate
+```
+
+> **Already ran migrations before?** Run `npm run db:migrate` again to apply migrations `0002` to `0005`.
+
+### 4. Seed India geography
+
+```bash
+npm run db:seed
+```
+
+This adds 36 states and union territories, 76 cities and 83 colleges. It is safe to run again.
+
+### 5. Seed demo ambassadors (optional)
+
+```bash
+npm run db:seed-demo -- "Mobrio Studio"
+```
+
+This creates the demo organisation **Mobrio Studio** with 20 labelled demo ambassadors: 16 active, 2 pending, 1 inactive and 1 suspended.
+
+### 6. Start the app
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000), sign up, create an organisation, and open the DevRel workspace.
+
+### GitHub OAuth setup (optional)
+
+1. Go to GitHub, then **Settings**, then **Developer settings**, then **OAuth Apps**, then **New OAuth App**.
+2. Set the homepage URL to `http://localhost:3000`.
+3. Set the callback URL to `http://localhost:3000/api/integrations/github/callback`.
+4. Copy the client ID and client secret into `.env.local`:
+
+   ```bash
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+   ```
+
+5. Restart `npm run dev`.
+
+The app requests only `read:user` and `public_repo`. Without these keys, GitHub demo mode works and is clearly labelled.
+
+---
+
+## Environment variables
+
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `AUTH_SECRET` | Yes | Secret for session signing. Use at least 32 characters |
+| `AUTH_URL` | Yes | Public URL of the app, for example `http://localhost:3000` |
+| `APP_URL` | No | Public URL used in webhook examples. Defaults to `http://localhost:3000` |
+| `ENCRYPTION_KEY` | Recommended | Key for encrypting integration secrets. Falls back to `AUTH_SECRET` |
+| `GITHUB_CLIENT_ID` | No | GitHub OAuth client ID |
+| `GITHUB_CLIENT_SECRET` | No | GitHub OAuth client secret |
+| `SARVAM_API_KEY` | No | Sarvam API key. Server-side only. Never use `NEXT_PUBLIC_` |
+| `SARVAM_MODEL_105B` | No | Model ID for Sarvam 105B. Default `sarvam-105b` |
+| `SARVAM_PRISM_MODEL` | No | Model ID for Sarvam Prism. Default `sarvam-prism` |
+| `SARVAM_DICTATE_MODEL` | No | Model ID for Dictate. Default `sarvam-dictate` |
+| `SARVAM_TOKEN_FACTORY_MODEL` | No | Primary Token Factory model for the assistant |
+| `SARVAM_TOKEN_FACTORY_FALLBACK_MODEL` | No | Fallback model when the primary model fails |
+
+> **Security:** `SARVAM_API_KEY`, `ENCRYPTION_KEY` and OAuth secrets are server-side only. Never prefix them with `NEXT_PUBLIC_`.
+
+---
+
+## Demo data
+
+| Item | Count |
+| --- | --- |
+| States and union territories | 36 |
+| Cities | 76 |
+| Colleges | 83 |
+| Demo organisation | Mobrio Studio (`mobrio-studio`) |
+| Demo ambassadors | 20 (16 active, 2 pending, 1 inactive, 1 suspended) |
+| Database tables | 39 |
+| Migrations | `0000` to `0005` |
+
+---
+
+## Project structure
+
+```text
+.
+├── src/
+│   ├── app/
+│   │   ├── (app)/app/            DevRel workspace pages
+│   │   │   ├── ambassadors/      Directory and profile
+│   │   │   ├── analytics/        Monthly, quarterly, retention
+│   │   │   ├── campaigns/        Campaigns, sources, tracking links
+│   │   │   ├── events/           Events, reports, performance matrix
+│   │   │   ├── geography/        India tile map and tables
+│   │   │   ├── integrations/     Webhooks, GitHub, CoWork
+│   │   │   ├── leaderboards/     Ambassador leaderboards
+│   │   │   ├── reports/          Weekly report for CoWork
+│   │   │   ├── settings/         Score weights and activation rules
+│   │   │   └── simulator/        Labelled demo event generator
+│   │   ├── (ambassador)/         Ambassador workspace
+│   │   ├── api/                  Route handlers
+│   │   └── r/[slug]/             Public tracking redirect
+│   ├── components/               UI components and forms
+│   ├── db/
+│   │   ├── schema/               Drizzle table definitions
+│   │   └── services/             Database services
+│   └── lib/                      Pure logic: scoring, attribution, telemetry, cowork
+├── scripts/                      Geography and demo seeds
+├── tests/unit/                   Vitest unit tests
+└── drizzle/                      SQL migrations
+```
+
+---
+
+## Pages
+
+| Page | Path | What it shows |
+| --- | --- | --- |
+| Overview | `/app` | Filters, ambassador stats, developer outcomes, funnel, monthly chart, top ambassadors, geography, integration health |
+| Ambassadors | `/app/ambassadors` | Directory, invite form, status changes |
+| Ambassador profile | `/app/ambassadors/[id]` | Score breakdown, events, status history |
+| Events | `/app/events` | Event directory and creation |
+| Event detail | `/app/events/[id]` | Workflow, report, evidence review, attendance and projects |
+| Event performance | `/app/events/performance` | Performance matrix by event type |
+| Campaigns | `/app/campaigns` | Campaign directory and creation |
+| Campaign detail | `/app/campaigns/[id]` | Sources, tracking links, QR, attribution |
+| Leaderboards | `/app/leaderboards` | Twelve ambassador leaderboards with provenance |
+| Geography | `/app/geography` | Schematic India tile map, states, cities, colleges |
+| Analytics | `/app/analytics` | Monthly, quarterly, retention cohorts, status changes |
+| Weekly report | `/app/reports` | Grounded JSON and CoWork prompt |
+| Integrations | `/app/integrations` | Create integrations, recent activity, GitHub and CoWork cards |
+| Integration setup | `/app/integrations/[id]` | Endpoint, secret, test event |
+| GitHub | `/app/integrations/github` | OAuth, repository picker, demo mode |
+| CoWork | `/app/integrations/cowork` | Three connection paths and commands |
+| Simulator | `/app/simulator` | Generate a labelled demo developer journey |
+| Settings | `/app/settings` | Score weights and score snapshots |
+| Activation settings | `/app/settings/activation` | Activation definitions |
+| Ambassador workspace | `/ambassador/events` | Ambassador events and reports |
+| Login and signup | `/login`, `/signup` | Authentication |
+| Invite | `/invite/[token]` | Ambassador invite acceptance |
+| Tracking redirect | `/r/[slug]` | Public campaign link and visit event |
+
+---
+
+## API routes
+
+| Route | Method | Purpose |
+| --- | --- | --- |
+| `/api/auth/[...all]` | `GET`, `POST` | Better Auth session and sign-in handler |
+| `/api/organisations` | `POST` | Create an organisation |
+| `/api/ambassadors` | `GET`, `POST` | List and invite ambassadors |
+| `/api/ambassadors/[id]/status` | `PATCH` | Change ambassador status with a reason |
+| `/api/ambassadors/invites` | `POST` | Create an invite |
+| `/api/ambassadors/invites/accept` | `POST` | Accept an invite |
+| `/api/campaigns` | `GET`, `POST` | List and create campaigns |
+| `/api/campaigns/[id]` | `GET`, `PATCH` | Read and update a campaign |
+| `/api/campaigns/[id]/sources` | `POST` | Add a campaign source |
+| `/api/events` | `GET`, `POST` | List and create events |
+| `/api/events/[id]` | `GET`, `PATCH` | Read and update an event |
+| `/api/events/[id]/registrations` | `POST` | Add registrations |
+| `/api/events/[id]/attendance` | `POST` | Add attendance |
+| `/api/events/[id]/report` | `POST`, `PATCH` | Submit and review an event report |
+| `/api/attribution` | `GET` | Attribution results |
+| `/api/integrations` | `GET`, `POST` | List and create integrations |
+| `/api/integrations/[id]` | `GET`, `PATCH`, `DELETE` | Manage an integration |
+| `/api/integrations/[id]/events` | `POST` | Universal signed webhook |
+| `/api/integrations/[id]/test` | `POST` | Send a test event |
+| `/api/integrations/github/connect` | `GET` | Start GitHub OAuth |
+| `/api/integrations/github/callback` | `GET` | GitHub OAuth callback |
+| `/api/integrations/github/disconnect` | `POST` | Disconnect GitHub |
+| `/api/github/repositories` | `GET` | List repositories |
+| `/api/github/repositories/[repositoryId]/link` | `POST` | Link a repository |
+| `/api/github/repositories/[repositoryId]/sync` | `POST` | Sync repository activity |
+| `/api/github/demo` | `POST` | Enable labelled GitHub demo mode |
+| `/api/hub/overview` | `GET` | Hub overview data |
+| `/api/hub/leaderboards` | `GET` | Leaderboards |
+| `/api/hub/geography` | `GET` | Geography explorer |
+| `/api/hub/scores/config` | `POST` | Save score weights |
+| `/api/hub/scores/recalculate` | `POST` | Store score snapshots |
+| `/api/activation-definitions` | `GET`, `POST` | List and create activation definitions |
+| `/api/activation-definitions/[id]` | `PATCH` | Update an activation definition |
+| `/api/reports/weekly` | `GET` | Weekly report JSON for CoWork |
+| `/api/simulator` | `POST` | Generate simulated events |
+| `/api/tracking/[slug]/qr` | `GET` | QR image for a tracking link |
+
+---
+
+## How the numbers stay honest
+
+This is the heart of the project.
+
+- **One pipeline.** Every source sends canonical events. There is no side door for a number.
+- **Provenance on every event.** Each event stores its source type and verification status.
+- **Verified means verified.** A verified API activation needs a trusted integration or an admin. A registration, API key or click never counts as a successful API call.
+- **Missing telemetry is not zero.** If API telemetry is not connected, the UI says "Not connected". It does not show `0`.
+- **Simulated data is labelled.** Simulator events use `source_type = simulated` and `verification_status = simulated`. They are excluded from production reports.
+- **Potential score is transparent.** Seven factors, configurable weights, evidence coverage, and insufficient-data handling. It is decision support, not a judgement of a person.
+- **Retention is honest.** Incomplete observation windows are counted separately and never treated as inactive.
+- **India only.** Location comes from ambassador profiles and event records, never IP addresses. The map is a schematic tile cartogram, not fake city coordinates.
+- **Access is enforced on the server.** Role checks run on every query and mutation. Hiding a button is never the only control.
+- **Secrets are protected.** Integration secrets are stored encrypted, shown once, and verified with HMAC-SHA256 and a replay window.
+- **Audit logs.** Status changes, integration changes, score changes and activation changes are recorded.
+- **Metadata is allow-listed.** Events never accept API keys, tokens, prompts, raw request bodies, source code or arbitrary personal data.
+
+---
+
+## Testing and checks
+
+Run these before you commit:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Current test suite: **13 files, 87 tests**.
+
+| Test file | What it covers |
+| --- | --- |
+| `tests/unit/env.test.ts` | Empty environment placeholders count as unset |
+| `tests/unit/crypto.test.ts` | Token hashing, secret encryption, timing-safe compare |
+| `tests/unit/slugs.test.ts` | Slugs and opaque tokens |
+| `tests/unit/rbac.test.ts` | Role guards |
+| `tests/unit/events.test.ts` | Event workflow, telemetry truth, report review rubric |
+| `tests/unit/telemetry.test.ts` | Webhook signatures, metadata allow-list, canonical validation |
+| `tests/unit/attribution.test.ts` | Attribution window, first touch and last touch |
+| `tests/unit/campaigns.test.ts` | Tracking URLs and redirect allow-list |
+| `tests/unit/github.test.ts` | OAuth helpers and demo activity |
+| `tests/unit/scoring.test.ts` | Weights, percentile, consistency, potential score, rising potential |
+| `tests/unit/india-map.test.ts` | 36 tiles, grid placement, heat levels |
+| `tests/unit/date-range.test.ts` | Asia/Kolkata date presets and query strings |
+| `tests/unit/cowork.test.ts` | Weekly report grounding and CoWork prompt rules |
+
+---
+
+## Roadmap
+
+```mermaid
+flowchart LR
+  P1["Phase 1<br/>Core platform<br/>auth, DB, events, campaigns, attribution"] --> P2["Phase 2<br/>Ambassador Intelligence Hub<br/>scores, leaderboards, geography, retention"]
+  P2 --> P3["Phase 3<br/>Sarvam AI features<br/>105B, Prism, Saaras, Bulbul, Dictate, Mayura, Translate, Document AI, Voice Agents, Content Studio"]
+  P3 --> P4["Phase 4<br/>CoWork and Managed Agents<br/>weekly report, signed webhook, scheduled runs"]
+  P4 --> P5["Phase 5<br/>Polish<br/>notifications, exports, public landing, /register"]
+  classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef now fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+  classDef next fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+  class P1,P2 done
+  class P3,P4 now
+  class P5 next
+```
+
+- **Phase 1 and 2 are built:** core platform, attribution, events, campaigns, hub analytics, leaderboards, geography, retention, settings and reports.
+- **Phase 3 is in progress:** the event report review agent has a deterministic fallback. The live Sarvam client for 105B, Prism, Saaras, Bulbul, Dictate, Mayura, Sarvam Translate, Document AI, Voice Agents and Content Studio is next.
+- **Phase 4 is ready in the app:** weekly report export, signed webhook and CoWork setup page. The live loop needs your CoWork agent ID and Sarvam API key.
+- **Phase 5 is planned:** notifications, more exports, a public landing page and a `/register` page for campaign tracking links.
+
+---
+
+## License
+
+No license file is included in this repository yet. Add one before distributing or publishing the project.
