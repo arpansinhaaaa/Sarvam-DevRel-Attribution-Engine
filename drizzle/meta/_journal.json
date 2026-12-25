@@ -22,6 +22,20 @@
       "when": 1798219001408,
       "tag": "0002_fast_doorman",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798219319387,
+      "tag": "0003_uneven_scarecrow",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798219384969,
+      "tag": "0004_brief_master_mold",
+      "breakpoints": true
     }
   ]
 }

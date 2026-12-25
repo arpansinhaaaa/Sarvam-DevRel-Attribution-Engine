@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "attribution_records_unique" ON "attribution_records" USING btree ("organisation_id","participant_id","conversion_event_id","model");

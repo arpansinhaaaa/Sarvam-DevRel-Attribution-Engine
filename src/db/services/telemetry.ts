@@ -1,0 +1,384 @@
+import { and, desc, eq, sql } from "drizzle-orm";
+import { getDb } from "@/db";
+import {
+  ambassadors,
+  campaignSources,
+  campaigns,
+  canonicalEvents,
+  events,
+  integrations,
+  participants,
+} from "@/db/schema";
+import {
+  canonicalEventInputSchema,
+  type CanonicalEventInput,
+} from "@/lib/telemetry";
+
+export class TelemetryValidationError extends Error {}
+
+type Tx = Parameters<
+  Parameters<ReturnType<typeof getDb>["transaction"]>[0]
+>[0];
+
+async function assertReferencesInOrganisation(
+  tx: Tx,
+  organisationId: string,
+  event: CanonicalEventInput,
+): Promise<{ campaignId: string | null }> {
+  if (event.participantId) {
+    const [row] = await tx
+      .select({ id: participants.id })
+      .from(participants)
+      .where(
+        and(
+          eq(participants.id, event.participantId),
+          eq(participants.organisationId, organisationId),
+        ),
+      )
+      .limit(1);
+    if (!row) {
+      throw new TelemetryValidationError(
+        "Participant not found in this organisation.",
+      );
+    }
+  }
+  if (event.ambassadorId) {
+    const [row] = await tx
+      .select({ id: ambassadors.id })
+      .from(ambassadors)
+      .where(
+        and(
+          eq(ambassadors.id, event.ambassadorId),
+          eq(ambassadors.organisationId, organisationId),
+        ),
+      )
+      .limit(1);
+    if (!row) {
+      throw new TelemetryValidationError(
+        "Ambassador not found in this organisation.",
+      );
+    }
+  }
+  if (event.eventRecordId) {
+    const [row] = await tx
+      .select({ id: events.id })
+      .from(events)
+      .where(
+        and(
+          eq(events.id, event.eventRecordId),
+          eq(events.organisationId, organisationId),
+        ),
+      )
+      .limit(1);
+    if (!row) {
+      throw new TelemetryValidationError(
+        "Event record not found in this organisation.",
+      );
+    }
+  }
+
+  let campaignId = event.campaignId ?? null;
+  if (event.campaignSourceId) {
+    const [source] = await tx
+      .select({
+        id: campaignSources.id,
+        campaignId: campaignSources.campaignId,
+      })
+      .from(campaignSources)
+      .where(
+        and(
+          eq(campaignSources.id, event.campaignSourceId),
+          eq(campaignSources.organisationId, organisationId),
+        ),
+      )
+      .limit(1);
+    if (!source) {
+      throw new TelemetryValidationError(
+        "Campaign source not found in this organisation.",
+      );
+    }
+    if (campaignId && campaignId !== source.campaignId) {
+      throw new TelemetryValidationError(
+        "Campaign source does not belong to the supplied campaign.",
+      );
+    }
+    campaignId = source.campaignId;
+  }
+  if (campaignId) {
+    const [campaign] = await tx
+      .select({ id: campaigns.id })
+      .from(campaigns)
+      .where(
+        and(
+          eq(campaigns.id, campaignId),
+          eq(campaigns.organisationId, organisationId),
+        ),
+      )
+      .limit(1);
+    if (!campaign) {
+      throw new TelemetryValidationError(
+        "Campaign not found in this organisation.",
+      );
+    }
+  }
+  return { campaignId };
+}
+
+export type IngestEventInput = {
+  organisationId: string;
+  sourceType:
+    | "native"
+    | "integration"
+    | "participant_report"
+    | "import"
+    | "admin"
+    | "simulated";
+  verificationStatus:
+    | "observed"
+    | "integration_verified"
+    | "participant_reported"
+    | "imported"
+    | "admin_verified"
+    | "simulated";
+  integrationId?: string | null;
+  event: CanonicalEventInput;
+};
+
+/**
+ * Ingests one canonical event with idempotency on
+ * (organisation, external event id). Duplicate deliveries return the
+ * existing record with created=false.
+ */
+export async function ingestCanonicalEvent(
+  input: IngestEventInput,
+): Promise<{ id: string; created: boolean }> {
+  const parsed = canonicalEventInputSchema.safeParse(input.event);
+  if (!parsed.success) {
+    throw new TelemetryValidationError(
+      parsed.error.issues[0]?.message ?? "Invalid canonical event.",
+    );
+  }
+  const event = parsed.data;
+  const db = getDb();
+
+  return db.transaction(async (tx) => {
+    const { campaignId } = await assertReferencesInOrganisation(
+      tx,
+      input.organisationId,
+      event,
+    );
+
+    const [inserted] = await tx
+      .insert(canonicalEvents)
+      .values({
+        organisationId: input.organisationId,
+        externalEventId: event.eventId,
+        eventName: event.eventName,
+        ambassadorId: event.ambassadorId ?? null,
+        campaignId,
+        campaignSourceId: event.campaignSourceId ?? null,
+        eventRecordId: event.eventRecordId ?? null,
+        participantId: event.participantId ?? null,
+        integrationId: input.integrationId ?? null,
+        sourceType: input.sourceType,
+        verificationStatus: input.verificationStatus,
+        occurredAt: new Date(event.occurredAt),
+        metadata: {
+          ...event.metadata,
+          ...(event.externalSubjectId
+            ? { external_subject_id: event.externalSubjectId }
+            : {}),
+          ...(event.projectId ? { project_id: event.projectId } : {}),
+          environment: event.environment,
+        },
+      })
+      .onConflictDoNothing({
+        target: [canonicalEvents.organisationId, canonicalEvents.externalEventId],
+      })
+      .returning({ id: canonicalEvents.id });
+
+    if (input.integrationId) {
+      await tx
+        .update(integrations)
+        .set({ lastEventAt: new Date() })
+        .where(
+          and(
+            eq(integrations.id, input.integrationId),
+            eq(integrations.organisationId, input.organisationId),
+          ),
+        );
+    }
+
+    if (inserted) {
+      return { id: inserted.id, created: true };
+    }
+    const [existing] = await tx
+      .select({ id: canonicalEvents.id })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          eq(canonicalEvents.externalEventId, event.eventId),
+        ),
+      )
+      .limit(1);
+    return { id: existing.id, created: false };
+  });
+}
+
+export type BatchIngestResult = {
+  accepted: number;
+  duplicates: number;
+  rejected: Array<{ eventId: string; reason: string }>;
+};
+
+/**
+ * Ingests a batch of canonical events. Each event is validated and
+ * reference-checked independently so one bad event never blocks the rest.
+ */
+export async function ingestCanonicalEvents(input: {
+  organisationId: string;
+  sourceType: IngestEventInput["sourceType"];
+  verificationStatus: IngestEventInput["verificationStatus"];
+  integrationId?: string | null;
+  events: CanonicalEventInput[];
+}): Promise<BatchIngestResult> {
+  const result: BatchIngestResult = {
+    accepted: 0,
+    duplicates: 0,
+    rejected: [],
+  };
+  for (const event of input.events) {
+    try {
+      const ingested = await ingestCanonicalEvent({
+        organisationId: input.organisationId,
+        sourceType: input.sourceType,
+        verificationStatus: input.verificationStatus,
+        integrationId: input.integrationId,
+        event,
+      });
+      if (ingested.created) {
+        result.accepted += 1;
+      } else {
+        result.duplicates += 1;
+      }
+    } catch (error) {
+      if (error instanceof TelemetryValidationError) {
+        result.rejected.push({
+          eventId: event.eventId,
+          reason: error.message,
+        });
+      } else {
+        throw error;
+      }
+    }
+  }
+  return result;
+}
+
+export type RecentEventRow = {
+  id: string;
+  externalEventId: string;
+  eventName: string;
+  sourceType: string;
+  verificationStatus: string;
+  occurredAt: Date;
+  receivedAt: Date;
+  participantName: string | null;
+  ambassadorName: string | null;
+  campaignName: string | null;
+  sourceLabel: string | null;
+  integrationName: string | null;
+  metadata: Record<string, string | number | boolean | null>;
+};
+
+export async function listRecentEvents(input: {
+  organisationId: string;
+  limit?: number;
+  eventName?: string | null;
+  verificationStatus?: string | null;
+}): Promise<RecentEventRow[]> {
+  const db = getDb();
+  const conditions = [eq(canonicalEvents.organisationId, input.organisationId)];
+  if (input.eventName) {
+    conditions.push(eq(canonicalEvents.eventName, input.eventName));
+  }
+  if (input.verificationStatus) {
+    conditions.push(
+      eq(
+        canonicalEvents.verificationStatus,
+        input.verificationStatus as
+          | "observed"
+          | "integration_verified"
+          | "participant_reported"
+          | "imported"
+          | "admin_verified"
+          | "simulated",
+      ),
+    );
+  }
+  return db
+    .select({
+      id: canonicalEvents.id,
+      externalEventId: canonicalEvents.externalEventId,
+      eventName: canonicalEvents.eventName,
+      sourceType: canonicalEvents.sourceType,
+      verificationStatus: canonicalEvents.verificationStatus,
+      occurredAt: canonicalEvents.occurredAt,
+      receivedAt: canonicalEvents.receivedAt,
+      participantName: participants.displayName,
+      ambassadorName: ambassadors.displayName,
+      campaignName: campaigns.name,
+      sourceLabel: campaignSources.label,
+      integrationName: integrations.name,
+      metadata: canonicalEvents.metadata,
+    })
+    .from(canonicalEvents)
+    .leftJoin(participants, eq(canonicalEvents.participantId, participants.id))
+    .leftJoin(ambassadors, eq(canonicalEvents.ambassadorId, ambassadors.id))
+    .leftJoin(campaigns, eq(canonicalEvents.campaignId, campaigns.id))
+    .leftJoin(
+      campaignSources,
+      eq(canonicalEvents.campaignSourceId, campaignSources.id),
+    )
+    .leftJoin(integrations, eq(canonicalEvents.integrationId, integrations.id))
+    .where(and(...conditions))
+    .orderBy(desc(canonicalEvents.occurredAt))
+    .limit(input.limit ?? 100);
+}
+
+export async function countEventsByVerification(
+  organisationId: string,
+): Promise<Record<string, number>> {
+  const db = getDb();
+  const rows = await db
+    .select({
+      verificationStatus: canonicalEvents.verificationStatus,
+      total: sql<number>`count(*)::int`,
+    })
+    .from(canonicalEvents)
+    .where(eq(canonicalEvents.organisationId, organisationId))
+    .groupBy(canonicalEvents.verificationStatus);
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    counts[row.verificationStatus] = row.total;
+  }
+  return counts;
+}
+
+export async function countEventsForIntegration(
+  organisationId: string,
+  integrationId: string,
+): Promise<number> {
+  const db = getDb();
+  const [row] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(canonicalEvents)
+    .where(
+      and(
+        eq(canonicalEvents.organisationId, organisationId),
+        eq(canonicalEvents.integrationId, integrationId),
+      ),
+    );
+  return row?.total ?? 0;
+}

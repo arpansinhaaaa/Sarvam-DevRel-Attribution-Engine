@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organisations, participants } from "./identity";
 import { ambassadors } from "./ambassadors";
-import { campaigns } from "./campaigns";
+import { campaignSources, campaigns } from "./campaigns";
 import { events } from "./events";
 
 /** Provenance for every canonical event. */
@@ -60,6 +60,8 @@ export const integrations = pgTable(
     name: text("name").notNull(),
     status: integrationStatus("status").notNull().default("active"),
     secretHash: text("secret_hash"),
+    /** AES-256-GCM encrypted secret, needed server-side for HMAC checks. */
+    encryptedSecret: text("encrypted_secret"),
     allowedEventNames: jsonb("allowed_event_names").$type<string[]>()
       .notNull()
       .default([]),
@@ -94,6 +96,9 @@ export const canonicalEvents = pgTable(
     eventName: text("event_name").notNull(),
     ambassadorId: uuid("ambassador_id").references(() => ambassadors.id),
     campaignId: uuid("campaign_id").references(() => campaigns.id),
+    campaignSourceId: uuid("campaign_source_id").references(
+      () => campaignSources.id,
+    ),
     /** The ambassador event record this telemetry is linked to. */
     eventRecordId: uuid("event_record_id").references(() => events.id),
     participantId: uuid("participant_id").references(() => participants.id),
@@ -126,6 +131,11 @@ export const canonicalEvents = pgTable(
     index("canonical_events_org_ambassador_idx").on(
       t.organisationId,
       t.ambassadorId,
+      t.occurredAt,
+    ),
+    index("canonical_events_org_source_idx").on(
+      t.organisationId,
+      t.campaignSourceId,
       t.occurredAt,
     ),
   ],

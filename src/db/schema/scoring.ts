@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { organisations, participants, users } from "./identity";
@@ -127,6 +128,12 @@ export const attributionRecords = pgTable(
       .defaultNow(),
   },
   (t) => [
+    uniqueIndex("attribution_records_unique").on(
+      t.organisationId,
+      t.participantId,
+      t.conversionEventId,
+      t.model,
+    ),
     index("attribution_records_org_campaign_idx").on(
       t.organisationId,
       t.campaignId,
