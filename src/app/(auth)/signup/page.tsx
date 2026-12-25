@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import SignupForm from "@/components/signup-form";
+import { getCurrentUser } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +14,12 @@ export default async function SignupPage({
   searchParams: Promise<{ invite?: string }>;
 }) {
   const { invite } = await searchParams;
-  return (
-    <SignupForm
-      inviteToken={typeof invite === "string" ? invite : null}
-    />
-  );
+  const inviteToken = typeof invite === "string" ? invite : null;
+  const user = await getCurrentUser();
+  if (user) {
+    redirect(
+      inviteToken ? `/invite/${encodeURIComponent(inviteToken)}` : "/app",
+    );
+  }
+  return <SignupForm inviteToken={inviteToken} />;
 }

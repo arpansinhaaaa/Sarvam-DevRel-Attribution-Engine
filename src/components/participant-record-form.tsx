@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { maskEmail } from "@/lib/consent";
 
 export default function ParticipantRecordForm({
   eventId,
@@ -95,7 +96,7 @@ export default function ParticipantRecordForm({
             <option key={participant.id} value={participant.id}>
               {participant.displayName ?? "Unnamed participant"}
               {participant.emailProtected
-                ? ` (${participant.emailProtected})`
+                ? ` (${maskEmail(participant.emailProtected)})`
                 : ""}
             </option>
           ))}

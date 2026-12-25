@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createOrganisationForUser } from "@/db/services/organisations";
 import { getAuth } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "You must be signed in." },
       { status: 401 },
+    );
+  }
+
+  const limit = checkRateLimit(`org-create:${session.user.id}`, 10, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many organisation creation attempts. Wait a minute and try again." },
+      { status: 429 },
     );
   }
 

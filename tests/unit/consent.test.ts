@@ -4,6 +4,7 @@ import {
   AMBASSADOR_ONBOARDING_POLICY_VERSION,
   AMBASSADOR_PRIVACY_NOTICE,
   isOnboardingConsentAccepted,
+  maskEmail,
 } from "../../src/lib/consent";
 
 describe("ambassador onboarding consent", () => {
@@ -20,5 +21,12 @@ describe("ambassador onboarding consent", () => {
     expect(AMBASSADOR_ONBOARDING_POLICY_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(AMBASSADOR_PRIVACY_NOTICE).toContain("name, email");
     expect(AMBASSADOR_PRIVACY_NOTICE).toContain("ambassador programme");
+  });
+
+  it("masks emails for display", () => {
+    expect(maskEmail("asha@example.com")).toBe("a***@example.com");
+    expect(maskEmail("a@example.com")).toBe("a**@example.com");
+    expect(maskEmail("not-an-email")).toBe("hidden");
+    expect(maskEmail("@example.com")).toBe("hidden");
   });
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
 
 /**
  * Account creation. Without an invitation this creates a DevRel
@@ -20,6 +21,7 @@ export default function SignupForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [organisationName, setOrganisationName] = useState("");
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -45,18 +47,14 @@ export default function SignupForm({
       const response = await fetch("/api/ambassadors/invites/accept", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: inviteToken }),
+        body: JSON.stringify({ token: inviteToken, consentAccepted }),
       });
       setPending(false);
       if (!response.ok) {
-        const body = (await response
-          .json()
-          .catch(() => null)) as { error?: string } | null;
-        setError(
-          `Your account was created, but the invitation could not be accepted: ${
-            body?.error ?? "unknown error"
-          }`,
-        );
+        // The account exists. Send the user to the invite page so they can
+        // see why the invitation failed and retry if it is still valid.
+        router.push(`/invite/${encodeURIComponent(inviteToken)}`);
+        router.refresh();
         return;
       }
       router.push("/ambassador");
@@ -145,7 +143,30 @@ export default function SignupForm({
             className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
           />
         </div>
-        {invited ? null : (
+        {invited ? (
+          <div className="space-y-2 rounded-md border border-neutral-200 bg-neutral-50 p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+              Privacy notice
+            </p>
+            <p className="text-sm text-neutral-700">
+              {AMBASSADOR_PRIVACY_NOTICE}
+            </p>
+            <label className="flex items-start gap-2 text-sm text-neutral-700">
+              <input
+                type="checkbox"
+                checked={consentAccepted}
+                onChange={(event) =>
+                  setConsentAccepted(event.target.checked)
+                }
+                className="mt-0.5"
+              />
+              <span>
+                I have read the privacy notice and agree to my details being
+                used to manage the ambassador programme.
+              </span>
+            </label>
+          </div>
+        ) : (
           <div>
             <label
               htmlFor="organisation"
@@ -173,7 +194,7 @@ export default function SignupForm({
         ) : null}
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || (invited && !consentAccepted)}
           className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending

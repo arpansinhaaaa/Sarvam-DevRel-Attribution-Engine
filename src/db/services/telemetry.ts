@@ -11,6 +11,8 @@ import {
 } from "@/db/schema";
 import {
   canonicalEventInputSchema,
+  SOURCE_TYPES,
+  VERIFICATION_STATUSES,
   type CanonicalEventInput,
 } from "@/lib/telemetry";
 
@@ -20,18 +22,27 @@ type Tx = Parameters<
   Parameters<ReturnType<typeof getDb>["transaction"]>[0]
 >[0];
 
+export type EventReferences = {
+  participantId?: string | null;
+  ambassadorId?: string | null;
+  eventRecordId?: string | null;
+  campaignId?: string | null;
+  campaignSourceId?: string | null;
+};
+
 async function assertReferencesInOrganisation(
   tx: Tx,
   organisationId: string,
-  event: CanonicalEventInput,
+  refs: EventReferences,
+  integrationId?: string | null,
 ): Promise<{ campaignId: string | null }> {
-  if (event.participantId) {
+  if (refs.participantId) {
     const [row] = await tx
       .select({ id: participants.id })
       .from(participants)
       .where(
         and(
-          eq(participants.id, event.participantId),
+          eq(participants.id, refs.participantId),
           eq(participants.organisationId, organisationId),
         ),
       )
@@ -42,13 +53,13 @@ async function assertReferencesInOrganisation(
       );
     }
   }
-  if (event.ambassadorId) {
+  if (refs.ambassadorId) {
     const [row] = await tx
       .select({ id: ambassadors.id })
       .from(ambassadors)
       .where(
         and(
-          eq(ambassadors.id, event.ambassadorId),
+          eq(ambassadors.id, refs.ambassadorId),
           eq(ambassadors.organisationId, organisationId),
         ),
       )
@@ -59,13 +70,13 @@ async function assertReferencesInOrganisation(
       );
     }
   }
-  if (event.eventRecordId) {
+  if (refs.eventRecordId) {
     const [row] = await tx
       .select({ id: events.id })
       .from(events)
       .where(
         and(
-          eq(events.id, event.eventRecordId),
+          eq(events.id, refs.eventRecordId),
           eq(events.organisationId, organisationId),
         ),
       )
@@ -76,9 +87,26 @@ async function assertReferencesInOrganisation(
       );
     }
   }
+  if (integrationId) {
+    const [row] = await tx
+      .select({ id: integrations.id })
+      .from(integrations)
+      .where(
+        and(
+          eq(integrations.id, integrationId),
+          eq(integrations.organisationId, organisationId),
+        ),
+      )
+      .limit(1);
+    if (!row) {
+      throw new TelemetryValidationError(
+        "Integration not found in this organisation.",
+      );
+    }
+  }
 
-  let campaignId = event.campaignId ?? null;
-  if (event.campaignSourceId) {
+  let campaignId = refs.campaignId ?? null;
+  if (refs.campaignSourceId) {
     const [source] = await tx
       .select({
         id: campaignSources.id,
@@ -87,7 +115,7 @@ async function assertReferencesInOrganisation(
       .from(campaignSources)
       .where(
         and(
-          eq(campaignSources.id, event.campaignSourceId),
+          eq(campaignSources.id, refs.campaignSourceId),
           eq(campaignSources.organisationId, organisationId),
         ),
       )
@@ -124,6 +152,19 @@ async function assertReferencesInOrganisation(
   return { campaignId };
 }
 
+/**
+ * Validates that every referenced record belongs to the organisation.
+ * Used by callers such as the simulator before creating side records.
+ */
+export async function validateEventReferences(input: {
+  organisationId: string;
+} & EventReferences): Promise<void> {
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    await assertReferencesInOrganisation(tx, input.organisationId, input, null);
+  });
+}
+
 export type IngestEventInput = {
   organisationId: string;
   sourceType:
@@ -158,6 +199,14 @@ export async function ingestCanonicalEvent(
       parsed.error.issues[0]?.message ?? "Invalid canonical event.",
     );
   }
+  if (
+    (input.sourceType === "simulated") !==
+    (input.verificationStatus === "simulated")
+  ) {
+    throw new TelemetryValidationError(
+      "Simulated events must use simulated source and verification status.",
+    );
+  }
   const event = parsed.data;
   const db = getDb();
 
@@ -166,6 +215,7 @@ export async function ingestCanonicalEvent(
       tx,
       input.organisationId,
       event,
+      input.integrationId,
     );
 
     const [inserted] = await tx
@@ -197,19 +247,18 @@ export async function ingestCanonicalEvent(
       })
       .returning({ id: canonicalEvents.id });
 
-    if (input.integrationId) {
-      await tx
-        .update(integrations)
-        .set({ lastEventAt: new Date() })
-        .where(
-          and(
-            eq(integrations.id, input.integrationId),
-            eq(integrations.organisationId, input.organisationId),
-          ),
-        );
-    }
-
     if (inserted) {
+      if (input.integrationId) {
+        await tx
+          .update(integrations)
+          .set({ lastEventAt: new Date() })
+          .where(
+            and(
+              eq(integrations.id, input.integrationId),
+              eq(integrations.organisationId, input.organisationId),
+            ),
+          );
+      }
       return { id: inserted.id, created: true };
     }
     const [existing] = await tx
@@ -310,6 +359,13 @@ export async function listRecentEvents(input: {
     conditions.push(inArray(canonicalEvents.eventName, input.eventNames));
   }
   if (input.verificationStatus) {
+    if (
+      !(VERIFICATION_STATUSES as readonly string[]).includes(
+        input.verificationStatus,
+      )
+    ) {
+      throw new TelemetryValidationError("Invalid verification status filter.");
+    }
     conditions.push(
       eq(
         canonicalEvents.verificationStatus,
@@ -327,6 +383,9 @@ export async function listRecentEvents(input: {
     conditions.push(eq(canonicalEvents.integrationId, input.integrationId));
   }
   if (input.sourceType) {
+    if (!(SOURCE_TYPES as readonly string[]).includes(input.sourceType)) {
+      throw new TelemetryValidationError("Invalid source type filter.");
+    }
     conditions.push(
       eq(
         canonicalEvents.sourceType,

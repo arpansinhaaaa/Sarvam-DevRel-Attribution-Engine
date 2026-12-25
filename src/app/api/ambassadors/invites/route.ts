@@ -1,9 +1,10 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createAmbassadorInvite } from "@/db/services/ambassadors";
+import { createAmbassadorInvite, InviteError } from "@/db/services/ambassadors";
 import { getAuth } from "@/lib/auth";
 import { getServerEnv } from "@/lib/env";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { canManageAmbassadors } from "@/lib/rbac";
 import type { OrganisationRole } from "@/lib/rbac";
 import { requireOrganisationRole } from "@/lib/server/session";
@@ -24,6 +25,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "You must be signed in." },
       { status: 401 },
+    );
+  }
+
+  const limit = checkRateLimit(`invite-create:${session.user.id}`, 20, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many invitations. Wait a minute and try again." },
+      { status: 429 },
     );
   }
 
@@ -64,13 +73,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = await createAmbassadorInvite({
-    organisationId: parsed.data.organisationId,
-    invitedByUserId: session.user.id,
-    email: parsed.data.email,
-    displayName: parsed.data.displayName ?? null,
-    appUrl: getServerEnv().APP_URL,
-  });
-
-  return NextResponse.json(result, { status: 201 });
+  try {
+    const result = await createAmbassadorInvite({
+      organisationId: parsed.data.organisationId,
+      invitedByUserId: session.user.id,
+      email: parsed.data.email,
+      displayName: parsed.data.displayName ?? null,
+      appUrl: getServerEnv().APP_URL,
+    });
+    return NextResponse.json(result, { status: 201 });
+  } catch (error) {
+    if (error instanceof InviteError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+    throw error;
+  }
 }

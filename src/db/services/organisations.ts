@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { organisationMembers, organisations } from "@/db/schema";
+import { auditLogs, organisationMembers, organisations } from "@/db/schema";
 import { randomSlugSuffix, slugify } from "@/lib/slugs";
 
 export type CreatedOrganisation = {
@@ -51,6 +51,15 @@ export async function createOrganisationForUser(input: {
       organisationId: organisation.id,
       userId: input.userId,
       role: "organisation_owner",
+    });
+
+    await tx.insert(auditLogs).values({
+      organisationId: organisation.id,
+      actorUserId: input.userId,
+      action: "organisation.created",
+      resourceType: "organisation",
+      resourceId: organisation.id,
+      metadata: { name: input.name },
     });
 
     return organisation;

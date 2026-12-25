@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike } from "drizzle-orm";
+import { and, count, desc, eq, gt, ilike, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   ambassadors,
@@ -15,6 +15,7 @@ import {
   AMBASSADOR_ONBOARDING_CONSENT_TYPE,
   AMBASSADOR_ONBOARDING_POLICY_VERSION,
   isOnboardingConsentAccepted,
+  maskEmail,
 } from "@/lib/consent";
 import { hashToken } from "@/lib/crypto";
 import type { AmbassadorStatus } from "@/lib/rbac";
@@ -52,6 +53,25 @@ export async function createAmbassadorInvite(input: {
   );
   const displayName =
     input.displayName?.trim() || input.email.split("@")[0];
+  const normalisedEmail = input.email.trim().toLowerCase();
+
+  const [existingInvite] = await db
+    .select({ id: ambassadorInvites.id })
+    .from(ambassadorInvites)
+    .where(
+      and(
+        eq(ambassadorInvites.organisationId, input.organisationId),
+        eq(ambassadorInvites.status, "pending"),
+        gt(ambassadorInvites.expiresAt, new Date()),
+        sql`lower(${ambassadorInvites.email}) = ${normalisedEmail}`,
+      ),
+    )
+    .limit(1);
+  if (existingInvite) {
+    throw new InviteError(
+      "A pending invitation already exists for this email.",
+    );
+  }
 
   const ambassadorId = await db.transaction(async (tx) => {
     const [ambassador] = await tx
@@ -146,7 +166,7 @@ export async function lookupInvite(token: string): Promise<InviteLookup> {
   }
   return {
     state: "valid",
-    email: row.email ?? "",
+    email: row.email ? maskEmail(row.email) : "your email",
     displayName: row.displayName,
     organisationName: row.organisationName,
   };
@@ -191,11 +211,50 @@ export async function acceptInvite(input: {
       throw new InviteError("This invitation is incomplete.");
     }
 
+    const [existingAmbassador] = await tx
+      .select({ id: ambassadors.id })
+      .from(ambassadors)
+      .where(eq(ambassadors.userId, input.userId))
+      .limit(1);
+    if (existingAmbassador) {
+      throw new InviteError(
+        "This account is already linked to an ambassador profile.",
+      );
+    }
+
+    const [ambassadorRow] = await tx
+      .select({ id: ambassadors.id, userId: ambassadors.userId })
+      .from(ambassadors)
+      .where(
+        and(
+          eq(ambassadors.id, invite.ambassadorId),
+          eq(ambassadors.organisationId, invite.organisationId),
+        ),
+      )
+      .limit(1);
+    if (!ambassadorRow) {
+      throw new InviteError("This invitation is incomplete.");
+    }
+    if (ambassadorRow.userId && ambassadorRow.userId !== input.userId) {
+      throw new InviteError(
+        "This invitation has already been linked to another account.",
+      );
+    }
+
     const now = new Date();
-    await tx
+    const [accepted] = await tx
       .update(ambassadorInvites)
       .set({ status: "accepted", acceptedAt: now })
-      .where(eq(ambassadorInvites.id, invite.id));
+      .where(
+        and(
+          eq(ambassadorInvites.id, invite.id),
+          eq(ambassadorInvites.status, "pending"),
+        ),
+      )
+      .returning({ id: ambassadorInvites.id });
+    if (!accepted) {
+      throw new InviteError("This invitation is no longer valid.");
+    }
 
     await tx
       .update(ambassadors)
@@ -205,7 +264,12 @@ export async function acceptInvite(input: {
         joinDate: now,
         updatedAt: now,
       })
-      .where(eq(ambassadors.id, invite.ambassadorId));
+      .where(
+        and(
+          eq(ambassadors.id, invite.ambassadorId),
+          eq(ambassadors.organisationId, invite.organisationId),
+        ),
+      );
 
     await tx.insert(ambassadorStatusHistory).values({
       organisationId: invite.organisationId,

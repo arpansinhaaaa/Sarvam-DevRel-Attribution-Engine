@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { projectSubmissions } from "@/db/schema";
+import { auditLogs, projectSubmissions } from "@/db/schema";
 import { createParticipant } from "@/db/services/events";
-import { ingestCanonicalEvents } from "@/db/services/telemetry";
+import {
+  ingestCanonicalEvents,
+  TelemetryValidationError,
+  validateEventReferences,
+} from "@/db/services/telemetry";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { canManageProgramme } from "@/lib/rbac";
 import {
   getCurrentUser,
@@ -107,6 +112,30 @@ export async function POST(request: Request) {
     );
   }
 
+  const limit = checkRateLimit(`simulator:${user.id}`, 30, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many simulator runs. Wait a minute and try again." },
+      { status: 429 },
+    );
+  }
+
+  try {
+    await validateEventReferences({
+      organisationId: parsed.data.organisationId,
+      participantId: parsed.data.participantId ?? null,
+      ambassadorId: parsed.data.ambassadorId ?? null,
+      campaignId: parsed.data.campaignId ?? null,
+      campaignSourceId: parsed.data.campaignSourceId ?? null,
+      eventRecordId: parsed.data.eventRecordId ?? null,
+    });
+  } catch (error) {
+    if (error instanceof TelemetryValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
+  }
+
   let participantId = parsed.data.participantId;
   if (!participantId) {
     const created = await createParticipant({
@@ -159,9 +188,23 @@ export async function POST(request: Request) {
     events,
   });
 
+  const db = getDb();
+  await db.insert(auditLogs).values({
+    organisationId: parsed.data.organisationId,
+    actorUserId: user.id,
+    action: "simulator.events_ingested",
+    resourceType: "participant",
+    resourceId: participantId,
+    metadata: {
+      action: parsed.data.action,
+      accepted: result.accepted,
+      duplicates: result.duplicates,
+      rejected: result.rejected.length,
+    },
+  });
+
   let projectSubmissionId: string | null = null;
   if (parsed.data.action === "full_journey") {
-    const db = getDb();
     const [submission] = await db
       .insert(projectSubmissions)
       .values({
