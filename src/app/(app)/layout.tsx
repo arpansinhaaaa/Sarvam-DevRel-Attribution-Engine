@@ -15,10 +15,12 @@ const navigation: Array<{ label: string; href?: string }> = [
   { label: "Ambassadors", href: "/app/ambassadors" },
   { label: "Events", href: "/app/events" },
   { label: "Campaigns", href: "/app/campaigns" },
-  { label: "Leaderboards" },
-  { label: "Analytics / Reports" },
+  { label: "Leaderboards", href: "/app/leaderboards" },
+  { label: "Geography", href: "/app/geography" },
+  { label: "Analytics", href: "/app/analytics" },
+  { label: "Reports", href: "/app/reports" },
   { label: "Integrations", href: "/app/integrations" },
-  { label: "Settings" },
+  { label: "Settings", href: "/app/settings" },
 ];
 
 export default async function AppLayout({

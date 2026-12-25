@@ -172,6 +172,25 @@ export default async function IntegrationsPage() {
             {githubConnection ? "Manage GitHub" : "Set up GitHub"}
           </Link>
         </div>
+        <div className="rounded-lg border border-neutral-200 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-neutral-900">
+              Sarvam CoWork
+            </h2>
+            <ProvenanceBadge label="Agent workspace" tone="blue" />
+          </div>
+          <p className="mt-2 text-sm text-neutral-600">
+            Use CoWork for the weekly report agent. Copy a grounded prompt and
+            JSON payload, or let a CoWork or Managed Agent post results back
+            through a signed webhook.
+          </p>
+          <Link
+            href="/app/integrations/cowork"
+            className="mt-3 inline-block rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+          >
+            Set up CoWork
+          </Link>
+        </div>
       </section>
 
       <SectionCard

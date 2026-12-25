@@ -10,6 +10,7 @@ const PROVIDERS = [
   { value: "webhook", label: "Universal webhook" },
   { value: "custom", label: "Custom platform connector" },
   { value: "sdk", label: "Developer activity SDK" },
+  { value: "cowork", label: "Sarvam CoWork agent" },
   { value: "simulator", label: "Simulated developer platform" },
 ] as const;
 

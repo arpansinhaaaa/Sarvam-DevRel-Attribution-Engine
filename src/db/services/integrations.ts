@@ -16,6 +16,7 @@ export const INTEGRATION_PROVIDERS = [
   "custom",
   "sdk",
   "github",
+  "cowork",
   "simulator",
 ] as const;
 
