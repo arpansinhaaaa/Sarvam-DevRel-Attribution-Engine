@@ -11,7 +11,9 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "node scripts/seed-geography.mjs",
+    "db:seed-demo": "node scripts/seed-demo-ambassadors.mjs"
   },
   "dependencies": {
     "better-auth": "^1.2.0",
