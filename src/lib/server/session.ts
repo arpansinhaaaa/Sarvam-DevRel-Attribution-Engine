@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { cache } from "react";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/db";
 import {
@@ -118,3 +119,8 @@ export async function requireOrganisationRole(
   }
   return membership.role;
 }
+
+/**
+ * Per-request cached context so layouts and pages share a single lookup.
+ */
+export const getWorkspaceContextCached = cache(getWorkspaceContext);

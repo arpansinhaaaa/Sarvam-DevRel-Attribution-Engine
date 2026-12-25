@@ -1,0 +1,77 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+export default function CreateOrganisationForm() {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError(null);
+    const response = await fetch("/api/organisations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    setPending(false);
+    if (!response.ok) {
+      const body = (await response
+        .json()
+        .catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Could not create the organisation.");
+      return;
+    }
+    router.refresh();
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-lg border border-neutral-200 bg-white p-6 shadow-sm"
+    >
+      <div>
+        <h2 className="text-lg font-semibold text-neutral-900">
+          Create your organisation
+        </h2>
+        <p className="mt-1 text-sm text-neutral-600">
+          You become the organisation owner and can invite your DevRel team
+          and ambassadors afterwards.
+        </p>
+      </div>
+      <div>
+        <label
+          htmlFor="organisation-name"
+          className="block text-sm font-medium text-neutral-700"
+        >
+          Organisation name
+        </label>
+        <input
+          id="organisation-name"
+          type="text"
+          required
+          minLength={2}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+        />
+      </div>
+      {error ? (
+        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      ) : null}
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+      >
+        {pending ? "Creating..." : "Create organisation"}
+      </button>
+    </form>
+  );
+}
