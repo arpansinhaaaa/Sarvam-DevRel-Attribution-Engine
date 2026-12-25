@@ -1900,4 +1900,117 @@ export async function countVerifiedActivationEvents(
   return row?.total ?? 0;
 }
 
+export type RetentionCohort = {
+  windowDays: number;
+  cohortSize: number;
+  retained: number;
+  retentionRate: number | null;
+  incomplete: number;
+};
+
+/**
+ * Retention cohorts based on verified API activation and subsequent
+ * verified API usage. Incomplete observation windows are counted
+ * separately and never treated as inactivity. When no verified telemetry
+ * exists, connected=false is returned instead of zeros.
+ */
+export async function getRetentionCohorts(input: {
+  organisationId: string;
+  from?: Date | null;
+  to?: Date | null;
+}): Promise<{ connected: boolean; cohorts: RetentionCohort[] }> {
+  const db = getDb();
+  const verifiedConditions = [
+    eq(canonicalEvents.organisationId, input.organisationId),
+    inArray(canonicalEvents.verificationStatus, [
+      "integration_verified",
+      "admin_verified",
+    ]),
+    inArray(canonicalEvents.sourceType, ["integration", "admin"]),
+    isNotNull(canonicalEvents.participantId),
+  ];
+  const [activationRows, activityRows] = await Promise.all([
+    db
+      .select({
+        participantId: canonicalEvents.participantId,
+        occurredAt: canonicalEvents.occurredAt,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          ...verifiedConditions,
+          eq(canonicalEvents.eventName, "first_api_call_succeeded"),
+          ...(input.from
+            ? [gte(canonicalEvents.occurredAt, input.from)]
+            : []),
+          ...(input.to ? [lte(canonicalEvents.occurredAt, input.to)] : []),
+        ),
+      ),
+    db
+      .select({
+        participantId: canonicalEvents.participantId,
+        occurredAt: canonicalEvents.occurredAt,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          ...verifiedConditions,
+          inArray(canonicalEvents.eventName, [
+            "api_call_succeeded",
+            "repeated_api_usage",
+            "first_api_call_succeeded",
+          ]),
+        ),
+      ),
+  ]);
+
+  if (activationRows.length === 0) {
+    return { connected: false, cohorts: [] };
+  }
+
+  const activationByParticipant = new Map<string, Date>();
+  for (const row of activationRows) {
+    if (!row.participantId) continue;
+    const existing = activationByParticipant.get(row.participantId);
+    if (!existing || row.occurredAt < existing) {
+      activationByParticipant.set(row.participantId, row.occurredAt);
+    }
+  }
+  const activityByParticipant = new Map<string, Date[]>();
+  for (const row of activityRows) {
+    if (!row.participantId) continue;
+    const list = activityByParticipant.get(row.participantId) ?? [];
+    list.push(row.occurredAt);
+    activityByParticipant.set(row.participantId, list);
+  }
+
+  const now = Date.now();
+  const cohorts: RetentionCohort[] = [7, 30, 60, 90].map((windowDays) => {
+    let cohortSize = 0;
+    let retained = 0;
+    let incomplete = 0;
+    for (const [participantId, activationAt] of activationByParticipant) {
+      const threshold = activationAt.getTime() + windowDays * 86_400_000;
+      if (threshold > now) {
+        incomplete += 1;
+        continue;
+      }
+      cohortSize += 1;
+      const activities = activityByParticipant.get(participantId) ?? [];
+      if (activities.some((date) => date.getTime() >= threshold)) {
+        retained += 1;
+      }
+    }
+    return {
+      windowDays,
+      cohortSize,
+      retained,
+      retentionRate: cohortSize > 0 ? retained / cohortSize : null,
+      incomplete,
+    };
+  });
+
+  return { connected: true, cohorts };
+}
+
 export { SCORE_FACTOR_KEYS };
