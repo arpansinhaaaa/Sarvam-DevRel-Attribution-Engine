@@ -2,6 +2,9 @@
   "name": "devrel-attribution-engine",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -19,7 +22,6 @@
   },
   "dependencies": {
     "better-auth": "^1.2.0",
-    "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "next": "^15.1.6",
     "postgres": "^3.4.5",
@@ -27,7 +29,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^2.15.0",
-    "tailwind-merge": "^3.0.1",
     "zod": "^3.24.1"
   },
   "devDependencies": {

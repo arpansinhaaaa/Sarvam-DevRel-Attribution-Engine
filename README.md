@@ -474,7 +474,7 @@ Fill in at least `DATABASE_URL`, `AUTH_SECRET` and `APP_URL`. Empty values count
 npm run db:migrate
 ```
 
-> **Already ran migrations before?** Run `npm run db:migrate` again to apply migrations `0002` to `0005`.
+> **Already ran migrations before?** Run `npm run db:migrate` again to apply any new migrations in `drizzle/`.
 
 ### 4. Seed India geography
 
@@ -547,10 +547,19 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `SUPPORT_EMAIL` | No | Optional public support email shown on `/support` and `/contact` |
 | `SARVAM_API_KEY` | No | Sarvam API key. Server-side only. Never use `NEXT_PUBLIC_` |
 | `SARVAM_MODEL_105B` | No | Model ID for Sarvam 105B. Default `sarvam-105b` |
+| `SARVAM_MODEL_105B_CONVERSATIONS` | No | Model ID for Sarvam 105B Conversations. Default `sarvam-105b-conversations` |
 | `SARVAM_PRISM_MODEL` | No | Model ID for Sarvam Prism. Default `sarvam-prism` |
-| `SARVAM_DICTATE_MODEL` | No | Model ID for Dictate. Default `sarvam-dictate` |
-| `SARVAM_TOKEN_FACTORY_MODEL` | No | Primary Token Factory model for the assistant |
-| `SARVAM_TOKEN_FACTORY_FALLBACK_MODEL` | No | Fallback model when the primary model fails |
+| `SARVAM_DICTATE_MODEL` | No | Model ID for Dictate. Default `dictate-v1-2026-11-05` |
+| `SARVAM_STT_MODEL` | No | Speech to text model. Default `saaras:v4` |
+| `SARVAM_TTS_MODEL` | No | Text to speech model. Default `bulbul:v4-flash` |
+| `SARVAM_TRANSLATE_MODEL` | No | Short translation model. Default `mayura:v1` |
+| `SARVAM_TRANSLATE_LONG_MODEL` | No | Long translation model. Default `sarvam-translate:v1` |
+| `SARVAM_DOCUMENT_MODEL` | No | Document AI model. Default `sarvam-vision-v1` |
+| `SARVAM_EMBEDDING_MODEL` | No | Embedding model. Default `embeddinggemma-2` |
+| `SARVAM_TOKEN_FACTORY_MODEL` | No | Primary Token Factory model for the assistant. Default `glm5.3-flash` |
+| `SARVAM_TOKEN_FACTORY_FALLBACK_MODEL` | No | Fallback model when the primary model fails. Default `deepseekv4.1-flash-1017` |
+| `SARVAM_COWORK_AGENT_ID` | No | CoWork agent ID for the weekly report agent |
+| `SARVAM_MANAGED_AGENTS_BASE_URL` | No | Managed Agents base URL. Default `https://chat.sarvamclaw.sarvam.ai` |
 
 > **Security:** `SARVAM_API_KEY`, `ENCRYPTION_KEY` and OAuth secrets are server-side only. Never prefix them with `NEXT_PUBLIC_`.
 
@@ -629,6 +638,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Leaderboards | `/app/leaderboards` | Twelve ambassador leaderboards with provenance |
 | Geography | `/app/geography` | Schematic India tile map, states, cities, colleges |
 | Analytics | `/app/analytics` | Monthly, quarterly, product usage, retention cohorts, status changes |
+| AI Insights | `/app/insights` | DevRel Copilot plain-language questions with evidence and caveats |
+| Developer journey | `/app/journeys` | Chronological replay of stored events, registrations, attendance, GitHub and projects |
+| Evidence graph | `/app/evidence-graph` | Attribution evidence graph for a developer or campaign |
 | Weekly report | `/app/reports` | Grounded JSON and CoWork prompt |
 | Assistant | `/app/assistant` | ChatGPT-style assistant with CSV, image, PDF and Google Forms uploads, voice and translation |
 | Translate | `/app/translate` | Mayura and Sarvam Translate with Bulbul playback |
@@ -641,7 +653,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | GitHub | `/app/integrations/github` | OAuth, repository picker, demo mode |
 | CoWork | `/app/integrations/cowork` | Three connection paths and commands |
 | Simulator | `/app/simulator` | Generate a labelled demo developer journey |
-| Settings | `/app/settings` | Score weights and score snapshots |
+| Settings | `/app/settings` | Score weights, score snapshots and AI model settings |
+| Audit log | `/app/settings/audit` | Sensitive changes recorded for the organisation |
 | Activation settings | `/app/settings/activation` | Current Activation Blueprint, available evidence, missing integrations, create and preview |
 | Edit blueprint | `/app/settings/activation/[id]` | Edit a saved Activation Blueprint and preview its metrics |
 | Team settings | `/app/settings/team` | Members, roles, pending invitations and ownership transfer |
@@ -658,7 +671,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Support | `/support` | Help topics, FAQ and support channels |
 | Status | `/status` | Public database and scheduled job status |
 | Ambassador workspace | `/ambassador/events` | Ambassador events and reports |
-| Login and signup | `/login`, `/signup` | Authentication |
+| Ambassador event detail | `/ambassador/events/[id]` | Event overview, workflow and report |
+| Login and signup | `/login`, `/signup`, `/forgot-password`, `/reset-password` | Authentication and password reset |
 | Invite | `/invite/[token]` | Ambassador invite acceptance |
 | Tracking redirect | `/r/[slug]` | Public campaign link and visit event |
 | Public registration | `/register` | Developer registration with consent from a campaign link |
@@ -671,13 +685,14 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | --- | --- | --- |
 | `/api/auth/[...all]` | `GET`, `POST` | Better Auth session and sign-in handler |
 | `/api/organisations` | `POST` | Create an organisation |
-| `/api/ambassadors` | `GET`, `POST` | List and invite ambassadors |
+| `/api/organisations/active` | `POST` | Switch the active organisation for the signed-in user |
+| `/api/ambassadors` | `GET` | List ambassadors |
 | `/api/ambassadors/[id]/status` | `PATCH` | Change ambassador status with a reason |
 | `/api/ambassadors/invites` | `POST` | Create an invite |
 | `/api/ambassadors/invites/accept` | `POST` | Accept an invite |
 | `/api/campaigns` | `GET`, `POST` | List and create campaigns |
 | `/api/campaigns/[id]` | `GET`, `PATCH` | Read and update a campaign |
-| `/api/campaigns/[id]/sources` | `POST` | Add a campaign source |
+| `/api/campaigns/[id]/sources` | `GET`, `POST` | List and add campaign sources |
 | `/api/projects` | `GET`, `POST` | List and submit developer projects |
 | `/api/projects/[id]` | `GET` | Read a project submission with reviews |
 | `/api/projects/[id]/review` | `POST` | Record a human review decision |
@@ -686,16 +701,17 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/events/[id]/registrations` | `POST` | Add registrations |
 | `/api/events/[id]/attendance` | `POST` | Add attendance |
 | `/api/events/[id]/report` | `POST`, `PATCH` | Submit and review an event report |
-| `/api/attribution` | `GET` | Attribution results |
+| `/api/attribution` | `GET`, `POST` | Attribution results and on-demand calculation |
 | `/api/integrations` | `GET`, `POST` | List and create integrations |
-| `/api/integrations/[id]` | `GET`, `PATCH`, `DELETE` | Manage an integration |
+| `/api/integrations/[id]` | `GET`, `PATCH` | Read and update an integration |
 | `/api/integrations/[id]/events` | `POST` | Universal signed webhook |
 | `/api/integrations/[id]/test` | `POST` | Send a test event |
+| `/api/integrations/[id]/test-custom` | `POST` | Send a test event through the custom connector |
 | `/api/integrations/github/connect` | `GET` | Start GitHub OAuth |
 | `/api/integrations/github/callback` | `GET` | GitHub OAuth callback |
 | `/api/integrations/github/disconnect` | `POST` | Disconnect GitHub |
 | `/api/github/repositories` | `GET` | List repositories |
-| `/api/github/repositories/[repositoryId]/link` | `POST` | Link a repository |
+| `/api/github/repositories/[repositoryId]/link` | `POST`, `DELETE` | Link or unlink a repository |
 | `/api/github/repositories/[repositoryId]/sync` | `POST` | Sync repository activity |
 | `/api/github/demo` | `POST` | Enable labelled GitHub demo mode |
 | `/api/hub/overview` | `GET` | Hub overview data |
@@ -706,6 +722,10 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/activation-definitions` | `GET`, `POST` | List and create activation blueprints |
 | `/api/activation-definitions/[id]` | `PATCH` | Update an activation blueprint |
 | `/api/activation-definitions/preview` | `POST` | Preview metrics for a candidate blueprint without saving |
+| `/api/copilot` | `POST` | DevRel Copilot plain-language questions with evidence and caveats |
+| `/api/cowork/draft` | `POST` | Draft a weekly report prompt for CoWork |
+| `/api/evidence-graph` | `GET` | Attribution evidence graph for a developer or campaign |
+| `/api/settings/ai` | `POST` | Save the organisation primary and fallback chat model |
 | `/api/reports/weekly` | `GET` | Weekly report JSON for CoWork |
 | `/api/simulator` | `POST` | Generate simulated events |
 | `/api/tracking/[slug]/qr` | `GET` | QR image for a tracking link |
@@ -713,6 +733,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/translate` | `POST` | Translate text with Mayura or Sarvam Translate |
 | `/api/documents/parse` | `POST` | Parse CSV, image, PDF or text with Document AI (Sarvam Vision) |
 | `/api/voice/agent` | `POST` | Voice Agents loop: Saaras, Sarvam 105B, translation, Bulbul |
+| `/api/voice/dictate` | `POST` | Dictate voice notes with Sarvam Dictate |
+| `/api/voice/speak` | `POST` | Read text aloud with Sarvam Bulbul |
+| `/api/voice/transcribe` | `POST` | Speech to text with Sarvam Saaras |
 | `/api/content-studio` | `POST` | Draft content with Sarvam 105B and translate it |
 | `/api/chat` | `POST` | DevRel Assistant with CSV, image, PDF and Google Forms uploads |
 | `/api/integrations/[id]/custom-events` | `POST` | Custom platform connector ingestion with signature or bearer auth |
@@ -797,6 +820,36 @@ This is the heart of the project.
 - **Download all data.** Owners, admins, managers and analysts can download a JSON export of the organisation from Settings. Integration secrets, encrypted configuration and encrypted email fields are excluded.
 - **Retention policy.** Configurable windows delete old raw events, visitors, audit logs and import batches. Retention is manual and owner/admin-only, and every run is recorded.
 - **Deletion audit.** `deletion_audit_logs` has no foreign keys, so deletion records survive organisation deletion.
+
+---
+
+## Database migrations and backups
+
+### Migrations
+
+- **Schema source of truth.** `src/db/schema/index.ts` defines every table. The SQL files in `drizzle/` are generated from it and committed.
+- **Create a migration.** After changing the schema, run `npm run db:generate`. Review the generated SQL in `drizzle/`, then commit the new files.
+- **Apply migrations.** Run `npm run db:migrate` against the target database. It applies every pending migration in order and records them in Drizzle's migrations table.
+- **Check before deploy.** `npm run db:check` regenerates from the schema and fails if the result differs from the committed migrations. CI runs it on every push.
+- **Deploy order.** Apply migrations before deploying code that reads new columns or tables. Migrations are additive and forward-only: add nullable columns or new tables first, deploy the code, then clean up in a later migration.
+- **Rollback.** Drizzle does not generate down migrations. To undo a change, write a new forward migration that reverses it, or restore from a backup if data was lost.
+
+### Backups
+
+- **Neon automatic backups.** Neon keeps automatic backups and point-in-time restore according to your Neon plan. Check the retention window in the Neon console before relying on it.
+- **Manual backup before a risky migration.** Run `pg_dump "$DATABASE_URL" --format=custom --file=backup-$(date +%Y%m%d-%H%M).dump` before a migration that rewrites or drops data.
+- **Test on a branch.** Create a Neon branch, apply the migration there, and run the app against the branch before touching production.
+- **Restore.** Create a new Neon branch or database from the backup, point `DATABASE_URL` at it, run `npm run db:migrate` to confirm the schema is current, then check `/api/health` and `/status`.
+
+### Safe migration checklist
+
+1. Back up production or create a Neon branch.
+2. Run `npm run db:generate` and review the SQL.
+3. Run `npm run db:check`, `npm run typecheck`, `npm run lint` and `npm run test`.
+4. Apply the migration to the branch and test the app.
+5. Apply the migration to production with `npm run db:migrate`.
+6. Deploy the code that depends on it.
+7. Check `/api/health` and `/status` after deploy.
 
 ---
 
@@ -990,23 +1043,88 @@ npm run test:e2e
 
 The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
 
-Current test suite: **13 files, 87 tests**.
+Current test suite: **78 files, 683 tests**.
 
 | Test file | What it covers |
 | --- | --- |
-| `tests/unit/env.test.ts` | Empty environment placeholders count as unset |
-| `tests/unit/crypto.test.ts` | Token hashing, secret encryption, timing-safe compare |
-| `tests/unit/slugs.test.ts` | Slugs and opaque tokens |
-| `tests/unit/rbac.test.ts` | Role guards |
-| `tests/unit/events.test.ts` | Event workflow, telemetry truth, report review rubric |
-| `tests/unit/telemetry.test.ts` | Webhook signatures, metadata allow-list, canonical validation |
+| `tests/unit/accessibility.test.ts` | Table header scope, chart labels, skip links, lang attributes and contrast token |
+| `tests/unit/activation-blueprint.test.ts` | Blueprint normalization, activation evaluation, retention and builder evaluation |
+| `tests/unit/analytics-cache.test.ts` | Analytics cache keys and invalidation |
+| `tests/unit/api-copilot.test.ts` | Copilot, CoWork draft and AI settings routes |
+| `tests/unit/api-core.test.ts` | Campaigns, events and attribution routes |
+| `tests/unit/api-errors.test.ts` | Browser error reporting route |
+| `tests/unit/api-events-ambassadors.test.ts` | Registrations, attendance, event reports and ambassador routes |
+| `tests/unit/api-evidence-graph.test.ts` | Evidence graph route |
+| `tests/unit/api-github-callback.test.ts` | GitHub OAuth callback route |
+| `tests/unit/api-projects.test.ts` | Project list, submission and detail routes |
+| `tests/unit/api-register.test.ts` | Public registration route |
+| `tests/unit/api-remaining.test.ts` | Campaign sources, integrations, GitHub, imports, notifications, exports and team routes |
+| `tests/unit/api-reports.test.ts` | Weekly report and hub overview routes |
+| `tests/unit/api-team.test.ts` | Team list, invites and member routes |
+| `tests/unit/api-voice.test.ts` | Dictate, transcribe, speak and voice agent routes |
+| `tests/unit/api-webhook.test.ts` | Universal webhook and tracking QR routes |
 | `tests/unit/attribution.test.ts` | Attribution window, first touch and last touch |
-| `tests/unit/campaigns.test.ts` | Tracking URLs and redirect allow-list |
-| `tests/unit/github.test.ts` | OAuth helpers and demo activity |
-| `tests/unit/scoring.test.ts` | Weights, percentile, consistency, potential score, rising potential |
-| `tests/unit/india-map.test.ts` | 36 tiles, grid placement, heat levels |
-| `tests/unit/date-range.test.ts` | Asia/Kolkata date presets and query strings |
+| `tests/unit/audit.test.ts` | Audit page parsing and filter normalisation |
+| `tests/unit/auth-config.test.ts` | Trusted origins and Google auth configuration |
+| `tests/unit/campaigns.test.ts` | Tracking links and redirect allow-list |
+| `tests/unit/client-error.test.ts` | Client error reporting helper |
+| `tests/unit/consent.test.ts` | Ambassador onboarding consent |
+| `tests/unit/copilot.test.ts` | Copilot intent routing, evidence, caveats and deterministic answers |
+| `tests/unit/cowork-agent.test.ts` | CoWork Managed Agents response parsing |
 | `tests/unit/cowork.test.ts` | Weekly report grounding and CoWork prompt rules |
+| `tests/unit/cron-service.test.ts` | Score snapshot and retention cron services |
+| `tests/unit/cron.test.ts` | Cron authentication and cron routes |
+| `tests/unit/crypto.test.ts` | Token hashing, secret encryption, timing-safe compare |
+| `tests/unit/csv-import.test.ts` | CSV parser and import mapping |
+| `tests/unit/custom-connector.test.ts` | Generic custom connector adapter and configuration |
+| `tests/unit/data-controls.test.ts` | Organisation confirmation, export filenames and retention policy |
+| `tests/unit/date-range.test.ts` | Asia/Kolkata date presets and query strings |
+| `tests/unit/db-pool.test.ts` | Database pool configuration |
+| `tests/unit/email.test.ts` | Email configuration, sending and templates |
+| `tests/unit/env.test.ts` | Empty environment placeholders count as unset |
+| `tests/unit/error-boundaries.test.tsx` | Error boundary components |
+| `tests/unit/error-tracking.test.ts` | Sentry DSN parsing, stack frames and envelope building |
+| `tests/unit/events.test.ts` | Event workflow, telemetry truth, report review rubric |
+| `tests/unit/evidence-graph.test.ts` | Evidence graph builder |
+| `tests/unit/exports.test.ts` | CSV serialization, CSV export and scheduled export routes |
+| `tests/unit/figma-ui.test.tsx` | Breadcrumb, Figma labels, Overview ordering and shell wiring |
+| `tests/unit/github.test.ts` | OAuth helpers and demo activity |
+| `tests/unit/health.test.ts` | Health check route |
+| `tests/unit/hub.test.ts` | IST month keys |
+| `tests/unit/i18n.test.ts` | 11-locale UI dictionary and navigation labels |
+| `tests/unit/india-map.test.ts` | 36 tiles, grid placement, heat levels |
+| `tests/unit/integration-health.test.ts` | Integration health derivation and labels |
+| `tests/unit/journey.test.ts` | Developer journey timeline and summary |
+| `tests/unit/logger.test.ts` | Structured logger |
+| `tests/unit/middleware.test.ts` | Middleware request ID |
+| `tests/unit/notifications.test.ts` | Notification audience, links and list route |
+| `tests/unit/observability.test.ts` | Alerts, in-memory buffers and observability route |
+| `tests/unit/onboarding.test.ts` | Onboarding steps and ambassador profile route |
+| `tests/unit/organisation-isolation.test.ts` | Organisation isolation |
+| `tests/unit/pagination.test.ts` | Pagination parsing, metadata and page links |
+| `tests/unit/performance.test.ts` | Lazy loading, image formats and bundle helpers |
+| `tests/unit/product-events.test.ts` | Product event counts and repeated API users |
+| `tests/unit/projects.test.ts` | Project helpers |
+| `tests/unit/quality-lab.test.ts` | Quality Lab outcome metrics and helpers |
+| `tests/unit/query-timing.test.ts` | Slow query threshold and logging |
+| `tests/unit/rate-limit.test.ts` | Client IP, in-memory fallback and Upstash rate limits |
+| `tests/unit/readme-accuracy.test.ts` | README API routes and pages match the code |
+| `tests/unit/rbac.test.ts` | Role guards |
+| `tests/unit/request-id.test.ts` | Request ID generation |
+| `tests/unit/sarvam-client.test.ts` | Sarvam client configuration, chat completions and Prism decisions |
+| `tests/unit/sarvam-live.test.ts` | Live event review, Copilot and CoWork Managed Agents calls |
+| `tests/unit/sarvam.test.ts` | Sarvam model registry and Prism review flags |
+| `tests/unit/scoring.test.ts` | Weights, percentile, consistency, potential score, rising potential |
+| `tests/unit/sdk.test.ts` | SDK signing, webhook payload and DevRelClient |
+| `tests/unit/security-headers.test.ts` | Content Security Policy and security headers |
+| `tests/unit/seo.test.ts` | Page metadata, structured data and sitemap |
+| `tests/unit/session.test.ts` | Organisation access helpers |
+| `tests/unit/simulated-data.test.ts` | Simulated data detection for the Demo data badge |
+| `tests/unit/slugs.test.ts` | Slugs and opaque tokens |
+| `tests/unit/status.test.ts` | Public status snapshot and route |
+| `tests/unit/team.test.ts` | Team role helpers, RBAC and invite email |
+| `tests/unit/telemetry.test.ts` | Webhook signatures, metadata allow-list, canonical validation |
+| `tests/unit/token-factory.test.ts` | Token Factory chat adapter and fallback reporting |
 
 ---
 
