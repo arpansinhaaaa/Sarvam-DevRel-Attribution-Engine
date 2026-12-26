@@ -68,6 +68,36 @@ const ICONS: Record<string, ReactNode> = {
   insights: (
     <path d="M10 3l1.8 4.2L16 9l-4.2 1.8L10 15l-1.8-4.2L4 9l4.2-1.8z" />
   ),
+  assistant: (
+    <>
+      <path d="M4 5h12a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9l-3 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
+      <path d="M7 9h6M7 11.5h3" />
+    </>
+  ),
+  translate: (
+    <>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M3.5 10h13M10 3.5c2 2 2 11 0 13M10 3.5c-2 2-2 11 0 13" />
+    </>
+  ),
+  documents: (
+    <>
+      <path d="M6 3h5l3 3v11H6z" />
+      <path d="M11 3v3h3M8.5 10h3M8.5 13h3" />
+    </>
+  ),
+  voice: (
+    <>
+      <rect x="8" y="3" width="4" height="8" rx="2" />
+      <path d="M5.5 9.5a4.5 4.5 0 0 0 9 0M10 14v3M7.5 17h5" />
+    </>
+  ),
+  studio: (
+    <>
+      <path d="M4 16l1-4 8-8 3 3-8 8z" />
+      <path d="M12 5l3 3" />
+    </>
+  ),
   reports: (
     <>
       <path d="M6 3h6l3 3v11H6z" />

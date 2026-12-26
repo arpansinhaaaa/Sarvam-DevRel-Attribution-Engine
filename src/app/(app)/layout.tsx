@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import LanguageSwitcher from "@/components/language-switcher";
 import OrganisationSwitcher from "@/components/organisation-switcher";
 import ScrollRestoration from "@/components/scroll-restoration";
 import SignOutButton from "@/components/sign-out-button";
@@ -9,6 +11,11 @@ import {
   SidebarNav,
   type WorkspaceNavItem,
 } from "@/components/workspace-nav";
+import {
+  NAV_LABELS,
+  resolveUiLocale,
+  UI_LANGUAGE_COOKIE,
+} from "@/lib/i18n/dictionary";
 import {
   getActiveMembership,
   getWorkspaceContextCached,
@@ -22,24 +29,32 @@ export const metadata: Metadata = {
 
 /**
  * Main DevRel workspace navigation. Every linked section is finished;
- * planned sections are added here only when their page exists.
+ * planned sections are added here only when their page exists. Labels are
+ * translated from the UI language cookie.
  */
-const navigation: WorkspaceNavItem[] = [
-  { label: "Overview", href: "/app", icon: "overview" },
-  { label: "Ambassadors", href: "/app/ambassadors", icon: "ambassadors" },
-  { label: "Journeys", href: "/app/journeys", icon: "journeys" },
-  { label: "Evidence Graph", href: "/app/evidence-graph", icon: "graph" },
-  { label: "Events", href: "/app/events", icon: "events" },
-  { label: "Campaigns", href: "/app/campaigns", icon: "campaigns" },
-  { label: "Projects", href: "/app/projects", icon: "projects" },
-  { label: "Leaderboards", href: "/app/leaderboards", icon: "leaderboards" },
-  { label: "Geography", href: "/app/geography", icon: "geography" },
-  { label: "Analytics", href: "/app/analytics", icon: "analytics" },
-  { label: "AI Insights", href: "/app/insights", icon: "insights" },
-  { label: "Reports", href: "/app/reports", icon: "reports" },
-  { label: "Integrations", href: "/app/integrations", icon: "integrations" },
-  { label: "Settings", href: "/app/settings", icon: "settings" },
-];
+function buildNavigation(labels: Record<string, string>): WorkspaceNavItem[] {
+  return [
+    { label: labels.overview, href: "/app", icon: "overview" },
+    { label: labels.ambassadors, href: "/app/ambassadors", icon: "ambassadors" },
+    { label: labels.journeys, href: "/app/journeys", icon: "journeys" },
+    { label: labels.graph, href: "/app/evidence-graph", icon: "graph" },
+    { label: labels.events, href: "/app/events", icon: "events" },
+    { label: labels.campaigns, href: "/app/campaigns", icon: "campaigns" },
+    { label: labels.projects, href: "/app/projects", icon: "projects" },
+    { label: labels.leaderboards, href: "/app/leaderboards", icon: "leaderboards" },
+    { label: labels.geography, href: "/app/geography", icon: "geography" },
+    { label: labels.analytics, href: "/app/analytics", icon: "analytics" },
+    { label: labels.insights, href: "/app/insights", icon: "insights" },
+    { label: labels.assistant, href: "/app/assistant", icon: "assistant" },
+    { label: labels.translate, href: "/app/translate", icon: "translate" },
+    { label: labels.documents, href: "/app/documents", icon: "documents" },
+    { label: labels.voice, href: "/app/voice-agent", icon: "voice" },
+    { label: labels.studio, href: "/app/content-studio", icon: "studio" },
+    { label: labels.reports, href: "/app/reports", icon: "reports" },
+    { label: labels.integrations, href: "/app/integrations", icon: "integrations" },
+    { label: labels.settings, href: "/app/settings", icon: "settings" },
+  ];
+}
 
 function initialsFor(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -62,6 +77,9 @@ export default async function AppLayout({
   }
   const activeMembership = await getActiveMembership(context);
   const initials = initialsFor(context.user.name);
+  const cookieStore = await cookies();
+  const locale = resolveUiLocale(cookieStore.get(UI_LANGUAGE_COOKIE)?.value);
+  const navigation = buildNavigation(NAV_LABELS[locale]);
 
   return (
     <div className="flex min-h-screen bg-surface-muted">
@@ -102,6 +120,9 @@ export default async function AppLayout({
         <SidebarNav items={navigation} />
 
         <div className="mt-auto border-t border-neutral-200 pt-4">
+          <div className="mb-3">
+            <LanguageSwitcher current={locale} />
+          </div>
           <div className="flex items-center gap-2.5 px-2">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-700">
               {initials}
@@ -136,6 +157,9 @@ export default async function AppLayout({
             </span>
           </div>
           <div className="flex items-center gap-3">
+            <div className="hidden sm:block">
+              <LanguageSwitcher current={locale} />
+            </div>
             <span className="hidden text-sm text-neutral-600 sm:inline">
               {context.user.name}
             </span>

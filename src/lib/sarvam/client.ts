@@ -340,3 +340,180 @@ export async function sarvamDictateClip(input: {
     degraded: body.degraded ?? null,
   };
 }
+
+export type SarvamTranslateMode =
+  | "formal"
+  | "modern-colloquial"
+  | "classic-colloquial"
+  | "code-mixed";
+
+/**
+ * Translates text with Mayura (short and medium text) or Sarvam Translate
+ * (long-form text). Both use POST /v2/translate.
+ */
+export async function sarvamTranslate(input: {
+  text: string;
+  targetLanguage: string;
+  sourceLanguage?: string;
+  model?: string;
+  mode?: SarvamTranslateMode;
+}): Promise<{ translatedText: string; model: string }> {
+  const body = await sarvamRequest<{
+    translated_text?: string;
+    translation?: string;
+    output?: string;
+    model?: string;
+  }>("/v2/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      input: input.text,
+      source_language_code: input.sourceLanguage ?? "auto",
+      target_language_code: input.targetLanguage,
+      model: input.model ?? "mayura:v1",
+      mode: input.mode ?? "formal",
+    }),
+    timeoutMs: 60_000,
+  });
+
+  const translatedText =
+    body.translated_text ?? body.translation ?? body.output ?? "";
+  if (!translatedText) {
+    throw new SarvamError("Sarvam returned an empty translation.", {
+      status: 502,
+      code: "empty_translation",
+    });
+  }
+  return {
+    translatedText,
+    model: body.model ?? input.model ?? "mayura:v1",
+  };
+}
+
+export async function sarvamEmbeddings(input: {
+  texts: string[];
+  model?: string;
+}): Promise<{ model: string; embeddings: number[][] }> {
+  const body = await sarvamRequest<{
+    model?: string;
+    data?: Array<{ embedding?: number[] }>;
+    embeddings?: number[][];
+  }>("/v2/embeddings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      input: input.texts,
+      model: input.model ?? "embeddinggemma-2",
+    }),
+  });
+  const embeddings =
+    body.embeddings ??
+    body.data?.map((item) => item.embedding ?? []) ??
+    [];
+  return {
+    model: body.model ?? input.model ?? "embeddinggemma-2",
+    embeddings,
+  };
+}
+
+function collectDocumentText(value: unknown, parts: string[]): void {
+  if (typeof value === "string") return;
+  if (Array.isArray(value)) {
+    for (const item of value) collectDocumentText(item, parts);
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  const record = value as Record<string, unknown>;
+  for (const key of ["text", "content", "markdown", "md"]) {
+    const candidate = record[key];
+    if (typeof candidate === "string" && candidate.trim()) {
+      parts.push(candidate.trim());
+    }
+  }
+  for (const [key, child] of Object.entries(record)) {
+    if (["text", "content", "markdown", "md"].includes(key)) continue;
+    collectDocumentText(child, parts);
+  }
+}
+
+/**
+ * Document AI (Sarvam Vision) Parse job. Submits the file, polls the job
+ * until it reaches a terminal status, then reads the text blocks from the
+ * results JSON.
+ */
+export async function sarvamDocumentParse(input: {
+  file: Blob;
+  filename: string;
+  language?: string;
+  outputFormat?: "md" | "html" | "json";
+  model?: string;
+  pollIntervalMs?: number;
+  timeoutMs?: number;
+}): Promise<{
+  jobId: string;
+  status: string;
+  text: string;
+  model: string;
+}> {
+  const form = new FormData();
+  form.append("file", input.file, input.filename);
+  form.append("language", input.language ?? "en-IN");
+  form.append("output_format", input.outputFormat ?? "md");
+  form.append("model", input.model ?? "sarvam-vision-v1");
+
+  const job = await sarvamRequest<{ job_id?: string; status?: string }>(
+    "/doc-ai/v1/job/parse",
+    { method: "POST", body: form, timeoutMs: 60_000 },
+  );
+  const jobId = job.job_id;
+  if (!jobId) {
+    throw new SarvamError("Sarvam Document AI did not return a job id.", {
+      status: 502,
+      code: "missing_job_id",
+    });
+  }
+
+  const terminal = new Set([
+    "completed",
+    "partially_completed",
+    "failed",
+    "rejected",
+  ]);
+  let status = job.status ?? "pending";
+  const deadline = Date.now() + (input.timeoutMs ?? 90_000);
+  while (!terminal.has(status)) {
+    if (Date.now() > deadline) {
+      throw new SarvamError("Document AI job timed out.", {
+        status: 504,
+        code: "timeout",
+      });
+    }
+    await new Promise((resolve) =>
+      setTimeout(resolve, input.pollIntervalMs ?? 1500),
+    );
+    const poll = await sarvamRequest<{ status?: string }>(
+      `/doc-ai/v1/job/${jobId}/status`,
+      { method: "GET" },
+    );
+    status = poll.status ?? status;
+  }
+  if (status === "failed" || status === "rejected") {
+    throw new SarvamError(`Document AI job ${status}.`, {
+      status: 502,
+      code: status,
+    });
+  }
+
+  const results = await sarvamRequest<unknown>(
+    `/doc-ai/v1/job/${jobId}/results`,
+    { method: "GET" },
+  );
+  const parts: string[] = [];
+  collectDocumentText(results, parts);
+  return {
+    jobId,
+    status,
+    text: parts.join("\n\n").trim(),
+    model: input.model ?? "sarvam-vision-v1",
+  };
+}
