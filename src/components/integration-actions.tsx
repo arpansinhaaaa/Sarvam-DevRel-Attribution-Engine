@@ -123,7 +123,7 @@ export default function IntegrationActions({
 
   if (status !== "active") {
     return (
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-ink-muted">
         This integration is {status}. Create a new integration to resume
         receiving events.
       </p>
@@ -136,7 +136,7 @@ export default function IntegrationActions({
         <div>
           <label
             htmlFor="test-event-name"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Test event
           </label>
@@ -144,7 +144,7 @@ export default function IntegrationActions({
             id="test-event-name"
             value={eventName}
             onChange={(event) => setEventName(event.target.value)}
-            className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
           >
             {allowedEventNames.map((name) => (
               <option key={name} value={name}>
@@ -157,7 +157,7 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null}
           onClick={sendTest}
-          className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending === "test" ? "Sending..." : "Send test event"}
         </button>
@@ -165,7 +165,7 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null}
           onClick={rotateSecret}
-          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
         >
           {pending === "rotate" ? "Rotating..." : "Rotate secret"}
         </button>
@@ -173,18 +173,18 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null}
           onClick={revoke}
-          className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+          className="rounded-md border border-error/30 px-3 py-1.5 text-sm font-medium text-error hover:bg-error-bg disabled:opacity-60"
         >
           {pending === "revoke" ? "Revoking..." : "Revoke integration"}
         </button>
       </div>
       {newSecret ? (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-3">
-          <p className="text-sm font-medium text-amber-900">
+        <div className="rounded-md border border-warning/25 bg-warning-bg p-3">
+          <p className="text-sm font-medium text-warning">
             New secret generated. Copy it now; it is shown only once.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <code className="break-all rounded bg-white px-2 py-1 text-xs text-amber-900">
+            <code className="break-all rounded bg-surface px-2 py-1 text-xs text-warning">
               {newSecret}
             </code>
             <CopyButton value={newSecret} label="Copy key" />
@@ -192,12 +192,12 @@ export default function IntegrationActions({
         </div>
       ) : null}
       {message ? (
-        <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
+        <p className="rounded-md bg-success-bg px-3 py-2 text-sm text-success">
           {message}
         </p>
       ) : null}
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}

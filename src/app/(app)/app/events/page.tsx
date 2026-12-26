@@ -120,7 +120,7 @@ export default async function EventsPage({
         actions={
           <Link
             href="/app/events/performance"
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Event type performance
           </Link>
@@ -165,7 +165,7 @@ export default async function EventsPage({
           <div>
             <label
               htmlFor="event-search"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Search
             </label>
@@ -175,13 +175,13 @@ export default async function EventsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             />
           </div>
           <div>
             <label
               htmlFor="event-status-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Status
             </label>
@@ -189,7 +189,7 @@ export default async function EventsPage({
               id="event-status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {EVENT_STATUSES.map((value) => (
@@ -202,7 +202,7 @@ export default async function EventsPage({
           <div>
             <label
               htmlFor="event-type-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Type
             </label>
@@ -210,7 +210,7 @@ export default async function EventsPage({
               id="event-type-filter"
               name="eventType"
               defaultValue={eventType ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {EVENT_TYPES.map((type) => (
@@ -223,7 +223,7 @@ export default async function EventsPage({
           <div>
             <label
               htmlFor="event-state-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               State / UT
             </label>
@@ -231,7 +231,7 @@ export default async function EventsPage({
               id="event-state-filter"
               name="stateId"
               defaultValue={stateId ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {states.map((state) => (
@@ -244,7 +244,7 @@ export default async function EventsPage({
           <div>
             <label
               htmlFor="event-city-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               City
             </label>
@@ -252,7 +252,7 @@ export default async function EventsPage({
               id="event-city-filter"
               name="cityId"
               defaultValue={cityId ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {cityOptions.map((city) => (
@@ -265,7 +265,7 @@ export default async function EventsPage({
           <div>
             <label
               htmlFor="event-college-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               College
             </label>
@@ -273,7 +273,7 @@ export default async function EventsPage({
               id="event-college-filter"
               name="collegeId"
               defaultValue={collegeId ?? ""}
-              className="mt-1 max-w-56 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 max-w-56 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {collegeOptions.map((college) => (
@@ -287,7 +287,7 @@ export default async function EventsPage({
             <div>
               <label
                 htmlFor="event-campaign-filter"
-                className="block text-xs font-medium text-neutral-700"
+                className="block text-xs font-medium text-ink"
               >
                 Campaign
               </label>
@@ -295,7 +295,7 @@ export default async function EventsPage({
                 id="event-campaign-filter"
                 name="campaignId"
                 defaultValue={campaignId ?? ""}
-                className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+                className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
               >
                 <option value="">All</option>
                 {campaigns.map((campaign) => (
@@ -308,7 +308,7 @@ export default async function EventsPage({
           ) : null}
           <button
             type="submit"
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Apply filters
           </button>
@@ -333,7 +333,7 @@ export default async function EventsPage({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event</th>
                   <th className="py-2 pr-4 font-medium">Type</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
@@ -352,35 +352,35 @@ export default async function EventsPage({
                   return (
                     <tr
                       key={row.id}
-                      className="border-b border-neutral-100 align-top"
+                      className="border-b border-line align-top"
                     >
-                      <td className="py-3 pr-4 font-medium text-neutral-900">
+                      <td className="py-3 pr-4 font-medium text-ink">
                         <Link
                           href={`/app/events/${row.id}`}
-                          className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                          className="underline decoration-line underline-offset-2 hover:decoration-ink"
                         >
                           {row.name}
                         </Link>
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-muted">
                         {eventTypeLabel(row.eventType)}
                       </td>
                       <td className="py-3 pr-4">
                         <StatusBadge status={row.status} />
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-muted">
                         {formatDate(row.startsAt)}
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-muted">
                         {row.organiserName ?? "-"}
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-muted">
                         {location || "Not specified"}
                       </td>
-                      <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                      <td className="py-3 pr-4 text-right tabular-nums text-ink">
                         {row.registrations}
                       </td>
-                      <td className="py-3 text-right tabular-nums text-neutral-700">
+                      <td className="py-3 text-right tabular-nums text-ink">
                         {row.attendance}
                       </td>
                     </tr>

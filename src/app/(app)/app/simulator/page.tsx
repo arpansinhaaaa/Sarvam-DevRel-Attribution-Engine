@@ -76,7 +76,7 @@ export default async function SimulatorPage() {
             }))}
           />
         ) : (
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-ink-muted">
             Only organisation owners, admins and DevRel managers can run the
             simulator.
           </p>
@@ -96,7 +96,7 @@ export default async function SimulatorPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event</th>
                   <th className="py-2 pr-4 font-medium">Developer</th>
                   <th className="py-2 pr-4 font-medium">Campaign / source</th>
@@ -108,15 +108,15 @@ export default async function SimulatorPage() {
                 {simulatedEvents.map((event) => (
                   <tr
                     key={event.id}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-2 pr-4 font-medium text-neutral-900">
+                    <td className="py-2 pr-4 font-medium text-ink">
                       {event.eventName}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {event.participantName ?? "-"}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {[event.campaignName, event.sourceLabel]
                         .filter(Boolean)
                         .join(" / ") || "-"}
@@ -130,7 +130,7 @@ export default async function SimulatorPage() {
                         />
                       </div>
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-ink-muted">
                       {formatDateTime(event.occurredAt)}
                     </td>
                   </tr>

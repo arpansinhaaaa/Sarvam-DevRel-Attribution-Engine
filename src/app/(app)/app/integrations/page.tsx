@@ -69,7 +69,7 @@ export default async function IntegrationsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Name</th>
                   <th className="py-2 pr-4 font-medium">Type</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
@@ -82,27 +82,27 @@ export default async function IntegrationsPage() {
                 {integrations.map((integration) => (
                   <tr
                     key={integration.id}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-3 pr-4 font-medium text-neutral-900">
+                    <td className="py-3 pr-4 font-medium text-ink">
                       {integration.name}
                     </td>
-                    <td className="py-3 pr-4 text-neutral-600">
+                    <td className="py-3 pr-4 text-ink-muted">
                       {integration.provider.replaceAll("_", " ")}
                     </td>
                     <td className="py-3 pr-4">
                       <StatusBadge status={integration.status} />
                     </td>
-                    <td className="py-3 pr-4 text-neutral-600">
+                    <td className="py-3 pr-4 text-ink-muted">
                       {formatDateTime(integration.lastEventAt)}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {integration.eventCount}
                     </td>
                     <td className="py-3">
                       <Link
                         href={`/app/integrations/${integration.id}`}
-                        className="text-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                        className="text-sm font-medium text-ink underline decoration-border-strong underline-offset-2 hover:decoration-ink"
                       >
                         Open setup
                       </Link>
@@ -116,28 +116,28 @@ export default async function IntegrationsPage() {
       </SectionCard>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-neutral-900">
+            <h2 className="text-sm font-semibold text-ink">
               Simulated developer platform
             </h2>
             <ProvenanceBadge label="Demo data" tone="amber" />
           </div>
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-muted">
             Generate a complete developer journey through the canonical
             pipeline. Every event is labelled simulated and excluded from
             production reports.
           </p>
           <Link
             href="/app/simulator"
-            className="mt-3 inline-block rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="mt-3 inline-block rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Open simulator
           </Link>
         </div>
-        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-neutral-900">
+            <h2 className="text-sm font-semibold text-ink">
               GitHub integration
             </h2>
             <StatusBadge
@@ -150,7 +150,7 @@ export default async function IntegrationsPage() {
               }
             />
           </div>
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-muted">
             {githubConnection
               ? githubConnection.demo
                 ? "GitHub demo mode is connected with clearly labelled sample repositories and simulated activity."
@@ -161,26 +161,26 @@ export default async function IntegrationsPage() {
           </p>
           <Link
             href="/app/integrations/github"
-            className="mt-3 inline-block rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="mt-3 inline-block rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             {githubConnection ? "Manage GitHub" : "Set up GitHub"}
           </Link>
         </div>
-        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-neutral-900">
+            <h2 className="text-sm font-semibold text-ink">
               Sarvam CoWork
             </h2>
             <ProvenanceBadge label="Agent workspace" tone="blue" />
           </div>
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-muted">
             Use CoWork for the weekly report agent. Copy a grounded prompt and
             JSON payload, or let a CoWork or Managed Agent post results back
             through a signed webhook.
           </p>
           <Link
             href="/app/integrations/cowork"
-            className="mt-3 inline-block rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="mt-3 inline-block rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Set up CoWork
           </Link>
@@ -200,7 +200,7 @@ export default async function IntegrationsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event</th>
                   <th className="py-2 pr-4 font-medium">Developer</th>
                   <th className="py-2 pr-4 font-medium">Campaign / source</th>
@@ -213,20 +213,20 @@ export default async function IntegrationsPage() {
                 {recentEvents.map((event) => (
                   <tr
                     key={event.id}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-2 pr-4 font-medium text-neutral-900">
+                    <td className="py-2 pr-4 font-medium text-ink">
                       {event.eventName}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {event.participantName ?? "-"}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {[event.campaignName, event.sourceLabel]
                         .filter(Boolean)
                         .join(" / ") || "-"}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {event.integrationName ?? "-"}
                     </td>
                     <td className="py-2 pr-4">
@@ -244,7 +244,7 @@ export default async function IntegrationsPage() {
                         />
                       </div>
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-ink-muted">
                       {formatDateTime(event.occurredAt)}
                     </td>
                   </tr>

@@ -23,11 +23,11 @@ import {
 export const dynamic = "force-dynamic";
 
 const HEAT_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: "border-neutral-200 bg-neutral-50 text-neutral-500",
-  1: "border-amber-200 bg-amber-50 text-amber-900",
-  2: "border-amber-300 bg-amber-100 text-amber-900",
-  3: "border-orange-300 bg-orange-200 text-orange-950",
-  4: "border-orange-500 bg-orange-500 text-white",
+  0: "border-line bg-surface-subtle text-muted",
+  1: "border-warning/25 bg-warning-bg text-warning",
+  2: "border-warning/40 bg-warning-bg text-warning",
+  3: "border-chart/40 bg-chart-soft text-chart",
+  4: "border-chart bg-chart text-on-brand",
 };
 
 export default async function GeographyPage({
@@ -130,7 +130,7 @@ export default async function GeographyPage({
             })}
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-neutral-600">
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
           <span>Ambassadors:</span>
           {[0, 1, 2, 3, 4].map((level) => (
             <span
@@ -153,7 +153,7 @@ export default async function GeographyPage({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+              <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                 <th className="py-2 pr-4 font-medium">State / UT</th>
                 <th className="py-2 pr-4 text-right font-medium">Ambassadors</th>
                 <th className="py-2 pr-4 text-right font-medium">Events</th>
@@ -171,24 +171,24 @@ export default async function GeographyPage({
                 .map((state) => (
                   <tr
                     key={state.stateId}
-                    className="border-b border-neutral-100"
+                    className="border-b border-line"
                   >
-                    <td className="py-2 pr-4 text-neutral-900">
+                    <td className="py-2 pr-4 text-ink">
                       {state.stateName}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(state.ambassadors)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(state.events)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(state.registrations)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(state.attendance)}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 text-right tabular-nums text-ink">
                       {result.metrics.telemetryConnected
                         ? formatNumber(state.verifiedActivations)
                         : "Not connected"}
@@ -203,12 +203,12 @@ export default async function GeographyPage({
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard title="Cities" description="Cities with records in this filter.">
           {geography.cities.length === 0 ? (
-            <p className="text-sm text-neutral-600">No city records yet.</p>
+            <p className="text-sm text-muted">No city records yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                  <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                     <th className="py-2 pr-4 font-medium">City</th>
                     <th className="py-2 pr-4 font-medium">State</th>
                     <th className="py-2 pr-4 text-right font-medium">Events</th>
@@ -219,18 +219,18 @@ export default async function GeographyPage({
                   {geography.cities.map((city) => (
                     <tr
                       key={city.cityId ?? city.cityName}
-                      className="border-b border-neutral-100"
+                      className="border-b border-line"
                     >
-                      <td className="py-2 pr-4 text-neutral-900">
+                      <td className="py-2 pr-4 text-ink">
                         {city.cityName}
                       </td>
-                      <td className="py-2 pr-4 text-neutral-600">
+                      <td className="py-2 pr-4 text-muted">
                         {city.stateName ?? "-"}
                       </td>
-                      <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                      <td className="py-2 pr-4 text-right tabular-nums text-ink">
                         {formatNumber(city.events)}
                       </td>
-                      <td className="py-2 text-right tabular-nums text-neutral-700">
+                      <td className="py-2 text-right tabular-nums text-ink">
                         {formatNumber(city.registrations)}
                       </td>
                     </tr>
@@ -246,12 +246,12 @@ export default async function GeographyPage({
           description="Colleges with records in this filter."
         >
           {geography.colleges.length === 0 ? (
-            <p className="text-sm text-neutral-600">No college records yet.</p>
+            <p className="text-sm text-muted">No college records yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                  <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                     <th className="py-2 pr-4 font-medium">College</th>
                     <th className="py-2 pr-4 text-right font-medium">Events</th>
                     <th className="py-2 text-right font-medium">Registrations</th>
@@ -261,15 +261,15 @@ export default async function GeographyPage({
                   {geography.colleges.map((college) => (
                     <tr
                       key={college.collegeId ?? college.collegeName}
-                      className="border-b border-neutral-100"
+                      className="border-b border-line"
                     >
-                      <td className="py-2 pr-4 text-neutral-900">
+                      <td className="py-2 pr-4 text-ink">
                         {college.collegeName}
                       </td>
-                      <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                      <td className="py-2 pr-4 text-right tabular-nums text-ink">
                         {formatNumber(college.events)}
                       </td>
-                      <td className="py-2 text-right tabular-nums text-neutral-700">
+                      <td className="py-2 text-right tabular-nums text-ink">
                         {formatNumber(college.registrations)}
                       </td>
                     </tr>

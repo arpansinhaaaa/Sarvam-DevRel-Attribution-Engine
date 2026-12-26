@@ -1,6 +1,6 @@
 <div align="center">
 
-# Sarvam DevRel Attribution Engine
+# BuildTrail
 
 ### Measure what developer programmes actually produce.
 
@@ -46,7 +46,7 @@ We use **13 Sarvam products** across the product plan. The list is right here, a
 
 ## What is this project?
 
-**Sarvam DevRel Attribution Engine** is a web app for developer relations teams.
+**BuildTrail** is a web app for developer relations teams.
 
 It helps a team answer simple questions:
 

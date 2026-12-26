@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { buttonBase, buttonSecondary, Icon } from "@/components/ui";
 
 type RecorderState = "idle" | "recording" | "uploading";
 
@@ -24,6 +25,8 @@ function extensionForMimeType(mimeType: string): string {
       return "webm";
   }
 }
+
+const recordingButton = `${buttonBase} border border-error/25 bg-error-bg text-error enabled:hover:border-error/40`;
 
 /**
  * Records a short voice note with the browser microphone, sends it to
@@ -161,56 +164,56 @@ export default function VoiceNoteButton({
     }
   }
 
+  const recording = state === "recording";
+
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2">
-      {state === "recording" ? (
-        <button
-          type="button"
-          onClick={stopRecording}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
-        >
-          <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" />
-          Stop recording ({seconds}s)
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={startRecording}
-          disabled={state === "uploading"}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-3.5 w-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="9" y="2" width="6" height="12" rx="3" />
-            <path d="M5 10a7 7 0 0 0 14 0" />
-            <path d="M12 17v5" />
-          </svg>
-          {state === "uploading" ? "Transcribing..." : label}
-        </button>
-      )}
-      {state === "recording" ? (
-        <span className="text-xs text-neutral-500">
+      <button
+        type="button"
+        onClick={recording ? stopRecording : startRecording}
+        disabled={state === "uploading"}
+        aria-pressed={recording}
+        className={recording ? recordingButton : buttonSecondary}
+      >
+        {recording ? (
+          <>
+            <span
+              className="h-2 w-2 animate-pulse rounded-full bg-error"
+              aria-hidden="true"
+            />
+            Stop recording ({seconds}s)
+          </>
+        ) : (
+          <>
+            <Icon name="mic" size={16} tone="inherit" />
+            {state === "uploading" ? "Transcribing..." : label}
+          </>
+        )}
+      </button>
+      {recording ? (
+        <span role="status" className="text-xs text-muted">
           Speak for up to 30 seconds. Stop when done.
         </span>
       ) : null}
+      {state === "uploading" ? (
+        <span role="status" className="text-xs text-muted">
+          Transcribing your recording...
+        </span>
+      ) : null}
       {error ? (
-        <span className="flex flex-wrap items-center gap-2 text-xs text-red-700" role="alert">
+        <span
+          className="flex flex-wrap items-center gap-2 text-xs text-error"
+          role="alert"
+        >
           <span>{error}</span>
           {lastBlobRef.current && state === "idle" ? (
             <button
               type="button"
               onClick={() => {
-                if (lastBlobRef.current) void uploadRecording(lastBlobRef.current);
+                if (lastBlobRef.current)
+                  void uploadRecording(lastBlobRef.current);
               }}
-              className="rounded-control border border-red-300 bg-white px-2 py-0.5 text-xs font-medium text-red-700 hover:bg-red-50"
+              className={buttonSecondary}
             >
               Retry
             </button>

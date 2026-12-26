@@ -59,7 +59,7 @@ export default function AttributionPanel({
         <div>
           <label
             htmlFor="attribution-window"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Conversion window (days)
           </label>
@@ -70,14 +70,14 @@ export default function AttributionPanel({
             max={365}
             value={windowDays}
             onChange={(event) => setWindowDays(event.target.value)}
-            className="mt-1 w-28 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 w-28 rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
           />
         </div>
         <button
           type="button"
           disabled={pending !== null}
           onClick={() => calculate("first_touch")}
-          className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending === "first_touch"
             ? "Calculating..."
@@ -87,7 +87,7 @@ export default function AttributionPanel({
           type="button"
           disabled={pending !== null}
           onClick={() => calculate("last_touch")}
-          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
         >
           {pending === "last_touch"
             ? "Calculating..."
@@ -95,21 +95,21 @@ export default function AttributionPanel({
         </button>
       </div>
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}
       {summary ? (
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm">
-          <p className="font-medium text-neutral-900">
+        <div className="rounded-lg border border-border bg-surface-subtle p-4 text-sm">
+          <p className="font-medium text-ink">
             {summary.model === "first_touch" ? "First-touch" : "Last-touch"}{" "}
             attribution · {summary.conversionWindowDays}-day window
           </p>
-          <p className="mt-1 text-neutral-700">
+          <p className="mt-1 text-ink-muted">
             {summary.attributed} attributed, {summary.unattributed}{" "}
             unattributed, {summary.totalConversions} total conversions.
           </p>
-          <p className="mt-2 text-xs text-neutral-500">
+          <p className="mt-2 text-xs text-muted">
             Attribution is descriptive, not causal. Unattributed outcomes stay
             unattributed instead of being forced onto a source.
           </p>

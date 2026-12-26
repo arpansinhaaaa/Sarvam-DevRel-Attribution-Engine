@@ -33,7 +33,7 @@ export default async function VoiceAgentPage() {
         title="How the voice loop works"
         description="Four Sarvam products in one turn."
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
           <li>Saaras turns your speech into text.</li>
           <li>Sarvam 105B answers using the organisation snapshot.</li>
           <li>

@@ -28,7 +28,7 @@ export default function ActivationDefinitionForm({
 
   if (!canConfigure) {
     return (
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-ink-muted">
         Only organisation owners and admins can create activation definitions.
       </p>
     );
@@ -91,7 +91,7 @@ export default function ActivationDefinitionForm({
         <div>
           <label
             htmlFor="activation-name"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Name
           </label>
@@ -104,13 +104,13 @@ export default function ActivationDefinitionForm({
             placeholder="e.g. First API call within 30 days"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
           />
         </div>
         <div>
           <label
             htmlFor="activation-window"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Time window (days)
           </label>
@@ -123,19 +123,19 @@ export default function ActivationDefinitionForm({
             onChange={(event) =>
               setTimeWindowDays(Number(event.target.value))
             }
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm tabular-nums outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-border px-3 py-1.5 text-sm tabular-nums outline-none transition-colors focus:border-brand"
           />
         </div>
       </div>
       <fieldset>
-        <legend className="text-xs font-medium text-neutral-700">
+        <legend className="text-xs font-medium text-ink">
           Required events
         </legend>
         <div className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
           {eventNames.map((eventName) => (
             <label
               key={`required-${eventName}`}
-              className="flex items-center gap-2 text-sm text-neutral-700"
+              className="flex items-center gap-2 text-sm text-ink-muted"
             >
               <input
                 type="checkbox"
@@ -150,14 +150,14 @@ export default function ActivationDefinitionForm({
         </div>
       </fieldset>
       <fieldset>
-        <legend className="text-xs font-medium text-neutral-700">
+        <legend className="text-xs font-medium text-ink">
           Supporting events
         </legend>
         <div className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
           {eventNames.map((eventName) => (
             <label
               key={`supporting-${eventName}`}
-              className="flex items-center gap-2 text-sm text-neutral-700"
+              className="flex items-center gap-2 text-sm text-ink-muted"
             >
               <input
                 type="checkbox"
@@ -172,19 +172,19 @@ export default function ActivationDefinitionForm({
         </div>
       </fieldset>
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}
       {message ? (
-        <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">
+        <p className="rounded-md bg-success-bg px-3 py-2 text-sm text-success">
           {message}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={pending || requiredEvents.length === 0}
-        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
       >
         {pending ? "Creating..." : "Create activation definition"}
       </button>

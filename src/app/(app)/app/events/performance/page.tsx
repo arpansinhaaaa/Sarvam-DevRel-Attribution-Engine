@@ -128,7 +128,7 @@ export default async function EventPerformancePage({
       <div>
         <Link
           href="/app/events"
-          className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900"
+          className="text-sm text-muted underline decoration-line underline-offset-2 hover:text-ink"
         >
           Back to events
         </Link>
@@ -148,7 +148,7 @@ export default async function EventPerformancePage({
           <div>
             <label
               htmlFor="perf-from"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               From (IST)
             </label>
@@ -157,13 +157,13 @@ export default async function EventPerformancePage({
               name="from"
               type="date"
               defaultValue={from}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             />
           </div>
           <div>
             <label
               htmlFor="perf-to"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               To (IST)
             </label>
@@ -172,13 +172,13 @@ export default async function EventPerformancePage({
               name="to"
               type="date"
               defaultValue={to}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             />
           </div>
           <div>
             <label
               htmlFor="perf-state"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               State / UT
             </label>
@@ -186,7 +186,7 @@ export default async function EventPerformancePage({
               id="perf-state"
               name="stateId"
               defaultValue={stateId ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {states.map((state) => (
@@ -199,7 +199,7 @@ export default async function EventPerformancePage({
           <div>
             <label
               htmlFor="perf-city"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               City
             </label>
@@ -207,7 +207,7 @@ export default async function EventPerformancePage({
               id="perf-city"
               name="cityId"
               defaultValue={cityId ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {cityOptions.map((city) => (
@@ -220,7 +220,7 @@ export default async function EventPerformancePage({
           <div>
             <label
               htmlFor="perf-college"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               College
             </label>
@@ -228,7 +228,7 @@ export default async function EventPerformancePage({
               id="perf-college"
               name="collegeId"
               defaultValue={collegeId ?? ""}
-              className="mt-1 max-w-56 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 max-w-56 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {collegeOptions.map((college) => (
@@ -242,7 +242,7 @@ export default async function EventPerformancePage({
             <div>
               <label
                 htmlFor="perf-campaign"
-                className="block text-xs font-medium text-neutral-700"
+                className="block text-xs font-medium text-ink"
               >
                 Campaign
               </label>
@@ -250,7 +250,7 @@ export default async function EventPerformancePage({
                 id="perf-campaign"
                 name="campaignId"
                 defaultValue={campaignId ?? ""}
-                className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+                className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
               >
                 <option value="">All</option>
                 {campaigns.map((campaign) => (
@@ -264,7 +264,7 @@ export default async function EventPerformancePage({
           <div>
             <label
               htmlFor="perf-sort"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Quality view
             </label>
@@ -272,7 +272,7 @@ export default async function EventPerformancePage({
               id="perf-sort"
               name="sort"
               defaultValue={sort}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -283,7 +283,7 @@ export default async function EventPerformancePage({
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Apply
           </button>
@@ -303,7 +303,7 @@ export default async function EventPerformancePage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event type</th>
                   <th className="py-2 pr-4 text-right font-medium">Events</th>
                   <th className="py-2 pr-4 text-right font-medium">
@@ -345,54 +345,54 @@ export default async function EventPerformancePage({
                 {sorted.map((row) => (
                   <tr
                     key={row.eventType}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-3 pr-4 font-medium text-neutral-900">
+                    <td className="py-3 pr-4 font-medium text-ink">
                       {eventTypeLabel(row.eventType)}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.events}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.totalRegistrations} / {row.uniqueRegistrations}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.attendance}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {formatPercent(row.attendanceConversion)}
                       {row.attendanceConversion !== null ? (
-                        <span className="block text-[11px] text-neutral-500">
+                        <span className="block text-[11px] text-muted">
                           {row.attendance} / {row.uniqueRegistrations}
                         </span>
                       ) : null}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.newDevelopers}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.verifiedApiActivations}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-500">
+                    <td className="py-3 pr-4 text-right tabular-nums text-muted">
                       {row.reportedActivatedDevelopers}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.verifiedProjects} / {row.projectSubmissions}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.repeatParticipants}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(
                         Math.round(row.avgRegistrationsPerEvent * 10) / 10,
                       )}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(
                         Math.round(row.avgAttendancePerEvent * 10) / 10,
                       )}
                     </td>
-                    <td className="py-3 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 text-right tabular-nums text-ink">
                       {formatNumber(
                         Math.round(
                           row.avgVerifiedActivationsPerEvent * 10,
@@ -420,7 +420,7 @@ export default async function EventPerformancePage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event type</th>
                   <th className="py-2 pr-4 font-medium">Month</th>
                   <th className="py-2 pr-4 text-right font-medium">Events</th>
@@ -436,21 +436,21 @@ export default async function EventPerformancePage({
                     ? [
                         <tr
                           key={`${row.eventType}-none`}
-                          className="border-b border-neutral-100"
+                          className="border-b border-line"
                         >
-                          <td className="py-2 pr-4 text-neutral-900">
+                          <td className="py-2 pr-4 text-ink">
                             {eventTypeLabel(row.eventType)}
                           </td>
-                          <td className="py-2 pr-4 text-neutral-500">
+                          <td className="py-2 pr-4 text-muted">
                             No dated events
                           </td>
-                          <td className="py-2 pr-4 text-right text-neutral-500">
+                          <td className="py-2 pr-4 text-right text-muted">
                             -
                           </td>
-                          <td className="py-2 pr-4 text-right text-neutral-500">
+                          <td className="py-2 pr-4 text-right text-muted">
                             -
                           </td>
-                          <td className="py-2 text-right text-neutral-500">
+                          <td className="py-2 text-right text-muted">
                             -
                           </td>
                         </tr>,
@@ -458,21 +458,21 @@ export default async function EventPerformancePage({
                     : row.monthlyTrend.map((month) => (
                         <tr
                           key={`${row.eventType}-${month.month}`}
-                          className="border-b border-neutral-100"
+                          className="border-b border-line"
                         >
-                          <td className="py-2 pr-4 text-neutral-900">
+                          <td className="py-2 pr-4 text-ink">
                             {eventTypeLabel(row.eventType)}
                           </td>
-                          <td className="py-2 pr-4 tabular-nums text-neutral-600">
+                          <td className="py-2 pr-4 tabular-nums text-muted">
                             {month.month}
                           </td>
-                          <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                          <td className="py-2 pr-4 text-right tabular-nums text-ink">
                             {month.events}
                           </td>
-                          <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                          <td className="py-2 pr-4 text-right tabular-nums text-ink">
                             {month.registrations}
                           </td>
-                          <td className="py-2 text-right tabular-nums text-neutral-700">
+                          <td className="py-2 text-right tabular-nums text-ink">
                             {month.attendance}
                           </td>
                         </tr>

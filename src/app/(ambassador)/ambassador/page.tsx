@@ -47,12 +47,19 @@ export default async function AmbassadorHomePage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title={`Welcome, ${context.user.name}`}
-        description={`Your ambassador profile is ${
-          ambassador.status === "active" ? "active" : "pending onboarding"
-        }.`}
-      />
+      <div>
+        <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
+          BuildTrail ambassador workspace
+        </p>
+        <div className="mt-2">
+          <PageHeader
+            title={`Welcome, ${context.user.name}`}
+            description={`Your ambassador profile is ${
+              ambassador.status === "active" ? "active" : "pending onboarding"
+            }.`}
+          />
+        </div>
+      </div>
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Your events" value={events.length} />
         <StatCard label="Awaiting review" value={submitted} />

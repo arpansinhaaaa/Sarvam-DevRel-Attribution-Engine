@@ -158,8 +158,8 @@ export default function EventReportForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
-  const labelClass = "block text-xs font-medium text-neutral-700";
+    "mt-1 w-full rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand";
+  const labelClass = "block text-xs font-medium text-ink";
 
   return (
     <div className="space-y-4">
@@ -208,7 +208,7 @@ export default function EventReportForm({
               }
               className={inputClass}
             />
-            <p className="mt-1 text-[11px] text-neutral-500">
+            <p className="mt-1 text-[11px] text-muted">
               Verified API activations are counted only from verified
               integration events, never from this claim.
             </p>
@@ -292,11 +292,11 @@ export default function EventReportForm({
           </div>
         </div>
 
-        <fieldset className="rounded-lg border border-neutral-200 p-4">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-neutral-600">
+        <fieldset className="rounded-lg border border-border p-4">
+          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Supporting evidence
           </legend>
-          <p className="mb-3 text-xs text-neutral-500">
+          <p className="mb-3 text-xs text-muted">
             The review rubric checks agenda, attendance export, photos or
             recording, report text and project links. Only public links; never
             include secrets or private request data.
@@ -408,34 +408,34 @@ export default function EventReportForm({
         </fieldset>
 
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
             {error}
           </p>
         ) : null}
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Submitting report..." : "Submit event report"}
         </button>
       </form>
 
       {result ? (
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
-          <p className="text-sm font-semibold text-neutral-900">
+        <div className="rounded-lg border border-border bg-surface-subtle p-4">
+          <p className="text-sm font-semibold text-ink">
             Review agent draft: {result.recommendation.replaceAll("_", " ")}
           </p>
-          <p className="mt-1 text-xs text-neutral-600">
+          <p className="mt-1 text-xs text-ink-muted">
             Confidence {Math.round(result.confidence * 100)}% · model{" "}
             {result.modelId} ·{" "}
             {result.liveModelCall
               ? "live model call"
               : "deterministic fallback, no live model call"}
           </p>
-          <p className="mt-2 text-sm text-neutral-700">{result.summary}</p>
+          <p className="mt-2 text-sm text-ink-muted">{result.summary}</p>
           {result.flags && result.flags.length > 0 ? (
-            <ul className="mt-2 space-y-1 text-xs text-neutral-700">
+            <ul className="mt-2 space-y-1 text-xs text-ink-muted">
               {result.flags.map((flag) => (
                 <li key={flag.question}>
                   {flag.question}{" "}
@@ -445,7 +445,7 @@ export default function EventReportForm({
               ))}
             </ul>
           ) : null}
-          <p className="mt-2 text-xs text-neutral-500">
+          <p className="mt-2 text-xs text-muted">
             This is a draft recommendation only. A DevRel manager makes the
             final decision.
           </p>

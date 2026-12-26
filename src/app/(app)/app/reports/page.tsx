@@ -75,7 +75,7 @@ export default async function ReportsPage() {
         actions={
           <Link
             href="/app/integrations/cowork"
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             CoWork setup
           </Link>
@@ -96,14 +96,14 @@ export default async function ReportsPage() {
         description="Copy the prompt and paste it into your CoWork weekly report agent. The prompt includes the JSON data and tells the agent not to invent numbers."
       >
         <CopyWeeklyReport prompt={prompt} json={json} />
-        <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-neutral-700">
+        <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-ink">
           <li>
             Open{" "}
             <a
               href="https://indus.sarvam.ai/indus"
               target="_blank"
               rel="noreferrer"
-              className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+              className="font-medium text-ink underline decoration-border-strong underline-offset-2 hover:decoration-ink"
             >
               Sarvam CoWork
             </a>{" "}
@@ -152,7 +152,7 @@ export default async function ReportsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Ambassador</th>
                   <th className="py-2 pr-4 text-right font-medium">Score</th>
                   <th className="py-2 pr-4 text-right font-medium">Events</th>
@@ -166,21 +166,21 @@ export default async function ReportsPage() {
                 {report.topAmbassadors.map((ambassador) => (
                   <tr
                     key={ambassador.displayName}
-                    className="border-b border-neutral-100"
+                    className="border-b border-line"
                   >
-                    <td className="py-2 pr-4 font-medium text-neutral-900">
+                    <td className="py-2 pr-4 font-medium text-ink">
                       {ambassador.displayName}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-900">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {ambassador.score.toFixed(1)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(ambassador.events)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(ambassador.registrations)}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 text-right tabular-nums text-ink">
                       {formatNumber(ambassador.attendance)}
                     </td>
                   </tr>
@@ -210,7 +210,7 @@ export default async function ReportsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Window</th>
                   <th className="py-2 pr-4 text-right font-medium">Cohort</th>
                   <th className="py-2 pr-4 text-right font-medium">Retained</th>
@@ -222,21 +222,21 @@ export default async function ReportsPage() {
                 {retention.cohorts.map((cohort) => (
                   <tr
                     key={cohort.windowDays}
-                    className="border-b border-neutral-100"
+                    className="border-b border-line"
                   >
-                    <td className="py-2 pr-4 text-neutral-900">
+                    <td className="py-2 pr-4 text-ink">
                       {cohort.windowDays} days
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(cohort.cohortSize)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(cohort.retained)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatPercent(cohort.retentionRate)}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-neutral-600">
+                    <td className="py-2 text-right tabular-nums text-ink-muted">
                       {formatNumber(cohort.incomplete)}
                     </td>
                   </tr>
@@ -251,7 +251,7 @@ export default async function ReportsPage() {
         title="Report JSON"
         description="The exact data sent to CoWork. Also available from GET /api/reports/weekly."
       >
-        <pre className="max-h-96 overflow-auto rounded-xl bg-neutral-950 p-4 text-xs text-neutral-100">
+        <pre className="max-h-96 overflow-auto rounded-xl bg-ink p-4 text-xs text-surface">
           {json}
         </pre>
       </SectionCard>

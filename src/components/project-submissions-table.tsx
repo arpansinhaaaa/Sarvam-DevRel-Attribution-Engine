@@ -50,14 +50,14 @@ export default function ProjectSubmissionsTable({
           ariaLabel="Project submissions"
           renderItem={(row) => (
             <div
-              className={`grid h-14 ${GRID} items-center gap-4 border-b border-neutral-100 text-sm`}
+              className={`grid h-14 ${GRID} items-center gap-4 border-b border-line text-sm`}
             >
               <span className="truncate font-medium text-ink">
                 {row.participantName ?? "Unnamed developer"}
               </span>
               <Link
                 href={`/app/projects/${row.id}`}
-                className="truncate text-ink-muted underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                className="truncate text-ink-muted underline decoration-border underline-offset-2 hover:decoration-ink"
               >
                 {row.description?.slice(0, 80) ??
                   row.repositoryUrl ??

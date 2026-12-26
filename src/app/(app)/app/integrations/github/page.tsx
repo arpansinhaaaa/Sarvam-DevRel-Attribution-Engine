@@ -79,7 +79,7 @@ export default async function GitHubIntegrationPage({
       <div>
         <Link
           href="/app/integrations"
-          className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900"
+          className="text-sm text-ink-muted underline decoration-border-strong underline-offset-2 hover:text-ink"
         >
           Back to integrations
         </Link>
@@ -147,7 +147,7 @@ export default async function GitHubIntegrationPage({
             callbackUrl={callbackUrl}
           />
         ) : (
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-ink-muted">
             Only organisation owners and admins can connect or disconnect
             GitHub.
           </p>
@@ -177,7 +177,7 @@ export default async function GitHubIntegrationPage({
               }))}
             />
           ) : (
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-ink-muted">
               Only organisation owners and admins can link repositories.
             </p>
           )}
@@ -197,7 +197,7 @@ export default async function GitHubIntegrationPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Repository</th>
                   <th className="py-2 pr-4 font-medium">Provenance</th>
                   <th className="py-2 pr-4 font-medium">Linked</th>
@@ -208,7 +208,7 @@ export default async function GitHubIntegrationPage({
                 {linkedRepositories.map((repo) => (
                   <tr
                     key={repo.id}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
                     <td className="py-2 pr-4">
                       {repo.htmlUrl ? (
@@ -216,17 +216,17 @@ export default async function GitHubIntegrationPage({
                           href={repo.htmlUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                          className="font-medium text-ink underline decoration-border-strong underline-offset-2 hover:decoration-ink"
                         >
                           {repo.fullName}
                         </a>
                       ) : (
-                        <span className="font-medium text-neutral-900">
+                        <span className="font-medium text-ink">
                           {repo.fullName}
                         </span>
                       )}
                       {repo.description ? (
-                        <p className="mt-0.5 text-xs text-neutral-600">
+                        <p className="mt-0.5 text-xs text-ink-muted">
                           {repo.description}
                         </p>
                       ) : null}
@@ -237,10 +237,10 @@ export default async function GitHubIntegrationPage({
                         tone={repo.isDemo ? "amber" : "green"}
                       />
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {formatDateTime(repo.linkedAt)}
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-ink-muted">
                       {formatDateTime(repo.lastSyncedAt)}
                     </td>
                   </tr>
@@ -264,7 +264,7 @@ export default async function GitHubIntegrationPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event</th>
                   <th className="py-2 pr-4 font-medium">Repository</th>
                   <th className="py-2 pr-4 font-medium">Provenance</th>
@@ -275,12 +275,12 @@ export default async function GitHubIntegrationPage({
                 {githubEvents.map((event) => (
                   <tr
                     key={event.id}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-2 pr-4 font-medium text-neutral-900">
+                    <td className="py-2 pr-4 font-medium text-ink">
                       {event.eventName}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {typeof event.metadata.repository === "string"
                         ? event.metadata.repository
                         : "-"}
@@ -300,7 +300,7 @@ export default async function GitHubIntegrationPage({
                         />
                       </div>
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-ink-muted">
                       {formatDateTime(event.occurredAt)}
                     </td>
                   </tr>

@@ -68,7 +68,7 @@ export default async function CampaignDetailPage({
       <div>
         <Link
           href="/app/campaigns"
-          className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900"
+          className="text-sm text-muted underline decoration-line underline-offset-2 hover:text-ink"
         >
           Back to campaigns
         </Link>
@@ -112,63 +112,63 @@ export default async function CampaignDetailPage({
       <SectionCard title="Campaign overview">
         <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Starts
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {formatDateTime(campaign.startsAt)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Ends
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {formatDateTime(campaign.endsAt)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Target geography
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {campaign.targetGeography ?? "Not specified"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Conversion window
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {campaign.conversionWindowDays} days
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Budget
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {campaign.budgetAmount
                 ? `${campaign.budgetCurrency} ${campaign.budgetAmount}`
                 : "Not supplied"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Activation definition
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {campaign.activationDefinitionName ?? "Not configured"}
             </dd>
           </div>
         </dl>
         {campaign.description ? (
-          <p className="mt-4 whitespace-pre-wrap text-sm text-neutral-700">
+          <p className="mt-4 whitespace-pre-wrap text-sm text-ink">
             {campaign.description}
           </p>
         ) : null}
         {campaign.objective ? (
-          <p className="mt-2 whitespace-pre-wrap text-sm text-neutral-600">
+          <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
             Objective: {campaign.objective}
           </p>
         ) : null}
@@ -223,20 +223,20 @@ export default async function CampaignDetailPage({
               return (
                 <div
                   key={source.id}
-                  className="rounded-lg border border-neutral-200 p-4"
+                  className="rounded-lg border border-line p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-neutral-900">
+                      <p className="text-sm font-semibold text-ink">
                         {source.label}
                         {source.channel ? (
-                          <span className="ml-2 text-xs font-normal text-neutral-500">
+                          <span className="ml-2 text-xs font-normal text-muted">
                             {source.channel}
                           </span>
                         ) : null}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <code className="break-all rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-800">
+                        <code className="break-all rounded bg-surface-subtle px-2 py-1 text-xs text-ink">
                           {trackingUrl}
                         </code>
                         <CopyButton value={trackingUrl} label="Copy link" />
@@ -249,12 +249,12 @@ export default async function CampaignDetailPage({
                         alt={`QR code for ${source.label}`}
                         width={96}
                         height={96}
-                        className="rounded border border-neutral-200"
+                        className="rounded border border-line"
                       />
                       <a
                         href={`/api/tracking/${source.sourceSlug}/qr`}
                         download={`${source.sourceSlug}-qr.png`}
-                        className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
+                        className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
                       >
                         Download QR
                       </a>
@@ -262,39 +262,39 @@ export default async function CampaignDetailPage({
                   </div>
                   <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
                     <div>
-                      <dt className="text-xs text-neutral-500">Visits</dt>
-                      <dd className="tabular-nums text-neutral-900">
+                      <dt className="text-xs text-muted">Visits</dt>
+                      <dd className="tabular-nums text-ink">
                         {source.visits}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-neutral-500">
+                      <dt className="text-xs text-muted">
                         Registrations
                       </dt>
-                      <dd className="tabular-nums text-neutral-900">
+                      <dd className="tabular-nums text-ink">
                         {source.registrations} ({source.uniqueRegistrations}{" "}
                         unique)
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-neutral-500">Attendance</dt>
-                      <dd className="tabular-nums text-neutral-900">
+                      <dt className="text-xs text-muted">Attendance</dt>
+                      <dd className="tabular-nums text-ink">
                         {source.attendance}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-neutral-500">
+                      <dt className="text-xs text-muted">
                         Verified activations
                       </dt>
-                      <dd className="tabular-nums text-neutral-900">
+                      <dd className="tabular-nums text-ink">
                         {source.verifiedApiActivations}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-neutral-500">
+                      <dt className="text-xs text-muted">
                         Destination
                       </dt>
-                      <dd className="break-all text-xs text-neutral-700">
+                      <dd className="break-all text-xs text-ink">
                         {source.destinationPath ?? "/"}
                       </dd>
                     </div>

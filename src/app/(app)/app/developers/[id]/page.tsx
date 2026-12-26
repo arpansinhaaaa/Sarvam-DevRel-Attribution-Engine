@@ -55,7 +55,7 @@ export default async function DeveloperProfilePage({
       <div>
         <Link
           href="/app/journeys"
-          className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900"
+          className="text-sm text-muted underline decoration-line underline-offset-2 hover:text-ink"
         >
           Back to developers
         </Link>
@@ -68,19 +68,19 @@ export default async function DeveloperProfilePage({
           <span className="flex flex-wrap items-center gap-2">
             <Link
               href={`/app/journeys?participantId=${participant.id}`}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Journey replay
             </Link>
             <Link
               href={`/app/evidence-graph?participantId=${participant.id}`}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Evidence graph
             </Link>
             <Link
               href={`/app/projects?participantId=${participant.id}`}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Projects
             </Link>
@@ -111,50 +111,50 @@ export default async function DeveloperProfilePage({
       <SectionCard title="Identity and acquisition">
         <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Developer
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {participant.displayName ?? "Unnamed developer"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               First seen
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {formatDateTime(participant.createdAt)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               External subject id
             </dt>
-            <dd className="mt-1 break-all text-neutral-900">
+            <dd className="mt-1 break-all text-ink">
               {participant.externalSubjectId ?? "Not linked"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Acquisition campaign
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {acquisition.campaignName ?? "Not attributed"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Acquisition source
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {acquisition.sourceLabel ?? "Not attributed"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               First attributed touch
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {acquisition.firstSeenAt
                 ? formatDateTime(acquisition.firstSeenAt)
                 : "Not recorded"}
@@ -176,7 +176,7 @@ export default async function DeveloperProfilePage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event</th>
                   <th className="py-2 pr-4 font-medium">Campaign</th>
                   <th className="py-2 pr-4 font-medium">Source</th>
@@ -185,17 +185,17 @@ export default async function DeveloperProfilePage({
               </thead>
               <tbody>
                 {profile.registrations.map((row) => (
-                  <tr key={row.id} className="border-b border-neutral-100">
-                    <td className="py-2 pr-4 text-neutral-900">
+                  <tr key={row.id} className="border-b border-line">
+                    <td className="py-2 pr-4 text-ink">
                       {row.eventName ?? "Event removed"}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-700">
+                    <td className="py-2 pr-4 text-ink">
                       {row.campaignName ?? "None"}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-700">
+                    <td className="py-2 pr-4 text-ink">
                       {row.sourceLabel ?? "Unknown"}
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-muted">
                       {formatDateTime(row.registeredAt)}
                     </td>
                   </tr>
@@ -216,17 +216,17 @@ export default async function DeveloperProfilePage({
             description="Connect an integration or run the simulator to record events."
           />
         ) : (
-          <ol className="divide-y divide-neutral-100">
+          <ol className="divide-y divide-line">
             {profile.events.map((event) => (
               <li
                 key={event.id}
                 className="flex flex-wrap items-center justify-between gap-2 py-2"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-neutral-900">
+                  <p className="text-sm font-medium text-ink">
                     {event.eventName.replaceAll("_", " ")}
                   </p>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-muted">
                     {formatDateTime(event.occurredAt)}
                   </p>
                 </div>
@@ -263,7 +263,7 @@ export default async function DeveloperProfilePage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event</th>
                   <th className="py-2 pr-4 text-right font-medium">Count</th>
                   <th className="py-2 pr-4 font-medium">Verification</th>
@@ -272,11 +272,11 @@ export default async function DeveloperProfilePage({
               </thead>
               <tbody>
                 {profile.eventSummary.map((row) => (
-                  <tr key={row.eventName} className="border-b border-neutral-100">
-                    <td className="py-2 pr-4 text-neutral-900">
+                  <tr key={row.eventName} className="border-b border-line">
+                    <td className="py-2 pr-4 text-ink">
                       {row.eventName.replaceAll("_", " ")}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {row.count}
                     </td>
                     <td className="py-2 pr-4">
@@ -297,7 +297,7 @@ export default async function DeveloperProfilePage({
                         ))}
                       </span>
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-muted">
                       {formatDateTime(row.latestAt)}
                     </td>
                   </tr>
@@ -318,20 +318,20 @@ export default async function DeveloperProfilePage({
             description="Connect GitHub or use demo mode to link repository activity."
           />
         ) : (
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-line">
             {profile.githubRepositories.map((repo) => (
               <li
                 key={repo.id}
                 className="flex flex-wrap items-center justify-between gap-2 py-2"
               >
                 <div>
-                  <p className="text-sm font-medium text-neutral-900">
+                  <p className="text-sm font-medium text-ink">
                     {repo.htmlUrl ? (
                       <a
                         href={repo.htmlUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                        className="underline decoration-line underline-offset-2 hover:decoration-ink"
                       >
                         {repo.fullName}
                       </a>
@@ -339,7 +339,7 @@ export default async function DeveloperProfilePage({
                       repo.fullName
                     )}
                   </p>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-muted">
                     Linked {formatDateTime(repo.linkedAt)}
                   </p>
                 </div>
@@ -362,17 +362,17 @@ export default async function DeveloperProfilePage({
             description="Submit a project from the Projects page to record evidence."
           />
         ) : (
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-line">
             {profile.projectSubmissions.map((submission) => (
               <li
                 key={submission.id}
                 className="flex flex-wrap items-start justify-between gap-2 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-neutral-900">
+                  <p className="text-sm font-medium text-ink">
                     <Link
                       href={`/app/projects/${submission.id}`}
-                      className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                      className="underline decoration-line underline-offset-2 hover:decoration-ink"
                     >
                       {submission.description?.slice(0, 80) ??
                         submission.repositoryUrl ??
@@ -380,7 +380,7 @@ export default async function DeveloperProfilePage({
                         `Project ${submission.id.slice(0, 8)}`}
                     </Link>
                   </p>
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <p className="mt-1 text-xs text-muted">
                     Submitted {formatDateTime(submission.submittedAt)} ·{" "}
                     {projectStatusLabel(submission.status)}
                   </p>

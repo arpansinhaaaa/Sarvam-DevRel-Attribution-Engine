@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Alert, buttonPrimary, buttonSecondary } from "@/components/ui";
+import {
+  Alert,
+  buttonPrimary,
+  buttonSecondary,
+  fieldClass,
+} from "@/components/ui";
 import { SARVAM_LANGUAGES } from "@/lib/sarvam/languages";
 
 type TranslateResult = {
@@ -129,13 +134,13 @@ export default function TranslatePanel({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             From
           </span>
           <select
             value={sourceLanguage}
             onChange={(event) => setSourceLanguage(event.target.value)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           >
             <option value="auto">Detect language</option>
             {SARVAM_LANGUAGES.map((language) => (
@@ -146,13 +151,13 @@ export default function TranslatePanel({
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             To
           </span>
           <select
             value={targetLanguage}
             onChange={(event) => setTargetLanguage(event.target.value)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           >
             {SARVAM_LANGUAGES.map((language) => (
               <option key={language.code} value={language.code}>
@@ -162,13 +167,13 @@ export default function TranslatePanel({
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Model
           </span>
           <select
             value={model}
             onChange={(event) => setModel(event.target.value)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           >
             <option value="auto">Auto (Mayura / Sarvam Translate)</option>
             <option value="mayura:v1">Mayura (short and medium)</option>
@@ -180,7 +185,7 @@ export default function TranslatePanel({
       </div>
 
       <label className="block text-sm">
-        <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+        <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
           Text
         </span>
         <textarea
@@ -189,7 +194,7 @@ export default function TranslatePanel({
           rows={6}
           maxLength={20000}
           placeholder="Paste text to translate..."
-          className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm"
+          className={fieldClass}
         />
       </label>
 
@@ -202,7 +207,7 @@ export default function TranslatePanel({
         >
           {pending ? "Translating..." : "Translate"}
         </button>
-        <span className="text-xs text-ink-muted">
+        <span className="text-xs text-muted">
           {text.length.toLocaleString()} / 20,000 characters
         </span>
       </div>
@@ -211,9 +216,9 @@ export default function TranslatePanel({
       {audioError ? <Alert tone="warning">{audioError}</Alert> : null}
 
       {result ? (
-        <div className="rounded-card border border-border bg-surface-muted/60 p-4">
+        <div className="rounded-panel border border-line bg-page/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">
               {result.targetLanguageLabel} · {result.model}
             </p>
             <div className="flex items-center gap-2">

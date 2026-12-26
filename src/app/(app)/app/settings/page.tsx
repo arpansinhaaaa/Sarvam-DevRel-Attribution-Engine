@@ -44,7 +44,7 @@ export default async function SettingsPage() {
         actions={
           <Link
             href="/app/settings/activation"
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Activation definitions ({definitions.length})
           </Link>

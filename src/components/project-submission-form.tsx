@@ -79,12 +79,12 @@ export default function ProjectSubmissionForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
-  const labelClass = "block text-xs font-medium text-neutral-700";
+    "mt-1 w-full rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand";
+  const labelClass = "block text-xs font-medium text-ink";
 
   return (
-    <details className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
-      <summary className="cursor-pointer text-sm font-semibold text-neutral-900 hover:text-neutral-700">
+    <details className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+      <summary className="cursor-pointer text-sm font-semibold text-ink hover:text-ink-muted">
         Submit a project
       </summary>
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
@@ -186,24 +186,24 @@ export default function ProjectSubmissionForm({
             />
           </div>
         </div>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-muted">
           Add a repository URL or a live demo URL as evidence. A submission is
           not a verified project until a human reviewer approves it.
         </p>
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
             {error}
           </p>
         ) : null}
         {message ? (
-          <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">
+          <p className="rounded-md bg-success-bg px-3 py-2 text-sm text-success">
             {message}
           </p>
         ) : null}
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Submitting..." : "Submit project"}
         </button>

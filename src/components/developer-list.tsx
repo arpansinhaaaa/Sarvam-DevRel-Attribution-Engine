@@ -28,7 +28,7 @@ export default function DeveloperList({
       getKey={(participant) => participant.id}
       ariaLabel="Developers"
       renderItem={(participant) => (
-        <div className="flex h-[88px] flex-wrap items-center justify-between gap-2 border-b border-neutral-100 py-2">
+        <div className="flex h-[88px] flex-wrap items-center justify-between gap-2 border-b border-line py-2">
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-ink">
               {participant.displayName ?? "Unnamed developer"}

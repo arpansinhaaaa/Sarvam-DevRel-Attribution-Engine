@@ -35,13 +35,13 @@ export default async function CoWorkIntegrationPage() {
               href={COWORK_DASHBOARD_URL}
               target="_blank"
               rel="noreferrer"
-              className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+              className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
             >
               Open CoWork
             </a>
             <Link
               href="/app/integrations"
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Back to integrations
             </Link>
@@ -53,7 +53,7 @@ export default async function CoWorkIntegrationPage() {
         title="What CoWork is"
         description="CoWork is Sarvam's agent workspace at indus.sarvam.ai/indus. You can chat with it, build agents in plain English, add Connectors (Gmail, Slack, GitHub, Google Drive and more), and run agents on a schedule."
       >
-        <p className="text-sm text-neutral-700">
+        <p className="text-sm text-ink">
           CoWork is a workspace you use in the browser. The code-facing sibling
           is the Sarvam Managed Agents REST API, which lets this app create,
           deploy and talk to an agent from code. Both can send results back to
@@ -65,12 +65,12 @@ export default async function CoWorkIntegrationPage() {
         title="Option 1: Weekly report agent (no code)"
         description="Fastest path. Use the report page to copy a grounded prompt and JSON payload, then paste it into your CoWork weekly report agent."
       >
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-neutral-700">
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-ink">
           <li>
             Open the{" "}
             <Link
               href="/app/reports"
-              className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+              className="font-medium text-ink underline decoration-border-strong underline-offset-2 hover:decoration-ink"
             >
               Weekly report
             </Link>{" "}
@@ -88,60 +88,60 @@ export default async function CoWorkIntegrationPage() {
         title="Option 2: Signed webhook (code)"
         description="Let a CoWork or Managed Agent send structured results back into the canonical event pipeline."
       >
-        <ol className="list-decimal space-y-2 pl-5 text-sm text-neutral-700">
+        <ol className="list-decimal space-y-2 pl-5 text-sm text-ink">
           <li>
             On the{" "}
             <Link
               href="/app/integrations"
-              className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+              className="font-medium text-ink underline decoration-border-strong underline-offset-2 hover:decoration-ink"
             >
               Integrations
             </Link>{" "}
             page, create an integration with type{" "}
-            <span className="font-medium text-neutral-900">
+            <span className="font-medium text-ink">
               Sarvam CoWork agent
             </span>
             . Copy the integration ID and secret.
           </li>
           <li>
             Point the agent at{" "}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
               {webhookUrl}
             </code>
             .
           </li>
           <li>
             Sign every request with the integration secret. Send the headers{" "}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
               x-devrel-timestamp
             </code>{" "}
             (unix seconds) and{" "}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
               x-devrel-signature
             </code>{" "}
             (HMAC-SHA256 over{" "}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
               {"${timestamp}.${rawBody}"}
             </code>
             , prefixed with{" "}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
               sha256=
             </code>
             ).
           </li>
           <li>
             Send canonical events such as{" "}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
               contribution_made
             </code>{" "}
             or{" "}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
               project_submitted
             </code>
             . Duplicate event IDs are idempotent.
           </li>
         </ol>
-        <pre className="mt-4 overflow-auto rounded-md bg-neutral-950 p-4 text-xs text-neutral-100">
+        <pre className="mt-4 overflow-auto rounded-md bg-ink p-4 text-xs text-surface">
 {`curl -X POST "${webhookUrl}" \\
   -H "Content-Type: application/json" \\
   -H "x-devrel-timestamp: $(date +%s)" \\
@@ -160,22 +160,22 @@ export default async function CoWorkIntegrationPage() {
         title="Option 3: Managed Agents REST API (code)"
         description="Create and deploy an agent from code, then send it the weekly report data. Use the same SARVAM_API_KEY as the other Sarvam products."
       >
-        <p className="text-sm text-neutral-700">
+        <p className="text-sm text-ink">
           Base URL:{" "}
-          <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+          <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
             {MANAGED_AGENTS_BASE_URL}
           </code>
           . Send{" "}
-          <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+          <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
             Authorization: Bearer $SARVAM_API_KEY
           </code>{" "}
           and{" "}
-          <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+          <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
             {MANAGED_AGENTS_ORIGIN_HEADER}: {MANAGED_AGENTS_ORIGIN_VALUE}
           </code>
           .
         </p>
-        <pre className="mt-4 overflow-auto rounded-md bg-neutral-950 p-4 text-xs text-neutral-100">
+        <pre className="mt-4 overflow-auto rounded-md bg-ink p-4 text-xs text-surface">
 {`BASE=${MANAGED_AGENTS_BASE_URL}
 H=(-H "Authorization: Bearer $SARVAM_API_KEY" \\
    -H "${MANAGED_AGENTS_ORIGIN_HEADER}: ${MANAGED_AGENTS_ORIGIN_VALUE}" \\
@@ -199,7 +199,7 @@ curl -N -X POST "$BASE/v1/responses" "\${H[@]}" -d '{
   "message":{"id":"'$(uuidgen)'","role":"user","parts":[{"type":"text","text":"<paste CoWork prompt here>"}]}
 }'`}
         </pre>
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-muted">
           A new agent is a draft. Save a version and deploy it before sending a
           message. If you created the agent in the CoWork dashboard, copy its
           agent ID and use that instead of creating a new one.
@@ -210,14 +210,14 @@ curl -N -X POST "$BASE/v1/responses" "\${H[@]}" -d '{
         title="What we need from you to finish the live connection"
         description="The app already has the signed webhook and the weekly report export. To wire your existing CoWork agent end to end, share:"
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
           <li>The CoWork agent ID (from the agent in your dashboard).</li>
           <li>
             A Sarvam API key with access to Managed Agents, stored as{" "}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">
               SARVAM_API_KEY
             </code>{" "}
-            in <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">.env.local</code>.
+            in <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs">.env.local</code>.
           </li>
           <li>
             Whether the agent should post results back to the signed webhook,

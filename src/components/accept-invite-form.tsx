@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { Alert, buttonPrimary } from "@/components/ui";
 import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
 
 /** Accepts a single-use ambassador invitation and opens the workspace. */
@@ -45,20 +46,20 @@ export default function AcceptInviteForm({ token }: { token: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+      <div className="rounded-xl border border-border bg-surface-muted p-3">
+        <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
           Privacy notice
         </p>
-        <p className="mt-1 text-sm text-neutral-700">
+        <p className="mt-1 text-sm text-ink-muted">
           {AMBASSADOR_PRIVACY_NOTICE}
         </p>
       </div>
-      <label className="flex items-start gap-2 text-sm text-neutral-700">
+      <label className="flex items-start gap-2 text-sm text-ink-muted">
         <input
           type="checkbox"
           checked={consentAccepted}
           onChange={(event) => setConsentAccepted(event.target.checked)}
-          className="mt-0.5"
+          className="mt-0.5 size-4 accent-brand"
         />
         <span>
           I have read the privacy notice and agree to my details being used to
@@ -69,15 +70,11 @@ export default function AcceptInviteForm({ token }: { token: string }) {
         type="button"
         onClick={handleAccept}
         disabled={pending || !consentAccepted}
-        className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className={`${buttonPrimary} w-full`}
       >
         {pending ? "Accepting invitation..." : "Accept invitation"}
       </button>
-      {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Alert tone="danger">{error}</Alert> : null}
     </div>
   );
 }

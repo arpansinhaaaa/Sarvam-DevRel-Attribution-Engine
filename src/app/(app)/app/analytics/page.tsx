@@ -78,7 +78,7 @@ export default async function AnalyticsPage({
         actions={
           <Link
             href="/app/reports"
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Weekly report
           </Link>
@@ -123,7 +123,7 @@ export default async function AnalyticsPage({
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Product usage
         </h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -189,7 +189,7 @@ export default async function AnalyticsPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Quarter</th>
                   <th className="py-2 pr-4 text-right font-medium">Events</th>
                   <th className="py-2 pr-4 text-right font-medium">
@@ -203,20 +203,20 @@ export default async function AnalyticsPage({
               </thead>
               <tbody>
                 {overview.metrics.quarterly.map((row) => (
-                  <tr key={row.quarter} className="border-b border-neutral-100">
-                    <td className="py-2 pr-4 tabular-nums text-neutral-900">
+                  <tr key={row.quarter} className="border-b border-line">
+                    <td className="py-2 pr-4 tabular-nums text-ink">
                       {row.quarter}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(row.events)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(row.registrations)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(row.attendance)}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 text-right tabular-nums text-ink">
                       {telemetryConnected
                         ? formatNumber(row.verifiedActivations)
                         : "Not connected"}
@@ -248,7 +248,7 @@ export default async function AnalyticsPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Window</th>
                   <th className="py-2 pr-4 text-right font-medium">Cohort</th>
                   <th className="py-2 pr-4 text-right font-medium">Retained</th>
@@ -262,21 +262,21 @@ export default async function AnalyticsPage({
                 {retention.cohorts.map((cohort) => (
                   <tr
                     key={cohort.windowDays}
-                    className="border-b border-neutral-100"
+                    className="border-b border-line"
                   >
-                    <td className="py-2 pr-4 text-neutral-900">
+                    <td className="py-2 pr-4 text-ink">
                       {cohort.windowDays} days
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(cohort.cohortSize)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatNumber(cohort.retained)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {formatPercent(cohort.retentionRate)}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-neutral-600">
+                    <td className="py-2 text-right tabular-nums text-ink-muted">
                       {formatNumber(cohort.incomplete)}
                     </td>
                   </tr>
@@ -300,18 +300,18 @@ export default async function AnalyticsPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Month</th>
                   <th className="py-2 text-right font-medium">Changes</th>
                 </tr>
               </thead>
               <tbody>
                 {overview.metrics.statusChanges.map((row) => (
-                  <tr key={row.month} className="border-b border-neutral-100">
-                    <td className="py-2 pr-4 tabular-nums text-neutral-900">
+                  <tr key={row.month} className="border-b border-line">
+                    <td className="py-2 pr-4 tabular-nums text-ink">
                       {row.month}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 text-right tabular-nums text-ink">
                       {formatNumber(row.count)}
                     </td>
                   </tr>

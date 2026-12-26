@@ -99,8 +99,8 @@ export default function SimulatorPanel({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
-  const labelClass = "block text-xs font-medium text-neutral-700";
+    "mt-1 w-full rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand";
+  const labelClass = "block text-xs font-medium text-ink";
 
   return (
     <div className="space-y-4">
@@ -222,34 +222,34 @@ export default function SimulatorPanel({
           ) : null}
         </div>
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
             {error}
           </p>
         ) : null}
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Simulating..." : "Run simulation"}
         </button>
       </form>
 
       {result ? (
-        <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm">
-          <p className="font-medium text-neutral-900">
+        <div className="rounded-xl border border-border bg-surface-subtle p-4 text-sm">
+          <p className="font-medium text-ink">
             Simulation complete · participant {result.participantId}
           </p>
-          <p className="mt-1 text-neutral-700">
+          <p className="mt-1 text-ink-muted">
             {result.accepted} accepted, {result.duplicates} duplicates,{" "}
             {result.rejected.length} rejected.
           </p>
           {result.projectSubmissionId ? (
-            <p className="mt-1 text-neutral-700">
+            <p className="mt-1 text-ink-muted">
               Demo project submission created: {result.projectSubmissionId}
             </p>
           ) : null}
-          <ul className="mt-2 space-y-1 text-xs text-neutral-600">
+          <ul className="mt-2 space-y-1 text-xs text-ink-muted">
             {result.events.map((event) => (
               <li key={event.eventId}>
                 {event.eventName} · {event.occurredAt}

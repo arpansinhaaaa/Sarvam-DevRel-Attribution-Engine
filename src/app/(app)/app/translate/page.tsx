@@ -33,7 +33,7 @@ export default async function TranslatePage() {
         title="How translation works"
         description="Sarvam translation models run on the server."
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
           <li>Mayura covers 11 languages for short and medium text.</li>
           <li>Sarvam Translate covers 23 languages for long-form text.</li>
           <li>Use the Play button to hear the translation with Bulbul.</li>

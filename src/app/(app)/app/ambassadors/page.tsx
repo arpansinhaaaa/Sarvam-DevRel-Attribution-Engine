@@ -105,7 +105,7 @@ export default async function AmbassadorsPage({
           <div>
             <label
               htmlFor="q"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Search by name
             </label>
@@ -115,13 +115,13 @@ export default async function AmbassadorsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             />
           </div>
           <div>
             <label
               htmlFor="status-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Status
             </label>
@@ -129,7 +129,7 @@ export default async function AmbassadorsPage({
               id="status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {STATUS_VALUES.map((value) => (
@@ -141,7 +141,7 @@ export default async function AmbassadorsPage({
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand transition-colors hover:bg-brand-hover"
           >
             Apply filters
           </button>
@@ -166,7 +166,7 @@ export default async function AmbassadorsPage({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Name</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
                   <th className="py-2 pr-4 font-medium">Location</th>
@@ -185,21 +185,21 @@ export default async function AmbassadorsPage({
                   return (
                     <tr
                       key={row.id}
-                      className="border-b border-neutral-100 align-top"
+                      className="border-b border-line align-top"
                     >
-                      <td className="py-3 pr-4 font-medium text-neutral-900">
+                      <td className="py-3 pr-4 font-medium text-ink">
                         {row.displayName}
                       </td>
                       <td className="py-3 pr-4">
                         <StatusBadge status={row.status} />
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-muted">
                         {location || "Not set yet"}
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-muted">
                         {row.collegeName ?? "Not set yet"}
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-muted">
                         {formatDate(row.joinDate)}
                       </td>
                       {canManage ? (

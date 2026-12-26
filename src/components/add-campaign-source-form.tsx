@@ -65,18 +65,18 @@ export default function AddCampaignSourceForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
-  const labelClass = "block text-xs font-medium text-neutral-700";
+    "mt-1 w-full rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand";
+  const labelClass = "block text-xs font-medium text-ink";
 
   return (
     <div className="space-y-3">
       {trackingUrl ? (
-        <div className="rounded-md border border-green-200 bg-green-50 p-3">
-          <p className="text-sm font-medium text-green-900">
+        <div className="rounded-md border border-success/25 bg-success-bg p-3">
+          <p className="text-sm font-medium text-success">
             Source created. Tracking link:
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <code className="break-all rounded bg-white px-2 py-1 text-xs text-green-900">
+            <code className="break-all rounded bg-surface px-2 py-1 text-xs text-success">
               {trackingUrl}
             </code>
             <CopyButton value={trackingUrl} label="Copy link" />
@@ -132,14 +132,14 @@ export default function AddCampaignSourceForm({
           <button
             type="submit"
             disabled={pending}
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
           >
             {pending ? "Adding..." : "Add source"}
           </button>
         </div>
       </form>
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}

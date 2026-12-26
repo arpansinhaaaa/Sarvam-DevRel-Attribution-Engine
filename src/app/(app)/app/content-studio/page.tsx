@@ -33,7 +33,7 @@ export default async function ContentStudioPage() {
         title="How Content Studio stays honest"
         description="The draft is a starting point, not a published fact."
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
           <li>
             The model is told to leave placeholders instead of inventing
             numbers, names or quotes.

@@ -17,10 +17,7 @@ import {
   getEventDetail,
 } from "@/db/services/events";
 import { eventTypeLabel } from "@/lib/events";
-import {
-  formatDateTime,
-  formatPercent,
-} from "@/lib/format";
+import { formatDateTime, formatPercent } from "@/lib/format";
 import { ambassadorWorkspaceAccess } from "@/lib/rbac";
 import { getWorkspaceContextCached } from "@/lib/server/session";
 
@@ -93,7 +90,7 @@ export default async function AmbassadorEventDetailPage({
       <div>
         <Link
           href="/ambassador/events"
-          className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900"
+          className="text-sm text-ink-muted underline decoration-border underline-offset-2 hover:text-ink"
         >
           Back to your events
         </Link>
@@ -114,42 +111,38 @@ export default async function AmbassadorEventDetailPage({
       <SectionCard title="Event overview">
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium tracking-wide text-ink-muted uppercase">
               Starts
             </dt>
-            <dd className="mt-1 text-neutral-900">
-              {formatDateTime(event.startsAt)}
-            </dd>
+            <dd className="mt-1 text-ink">{formatDateTime(event.startsAt)}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium tracking-wide text-ink-muted uppercase">
               Ends
             </dt>
-            <dd className="mt-1 text-neutral-900">
-              {formatDateTime(event.endsAt)}
-            </dd>
+            <dd className="mt-1 text-ink">{formatDateTime(event.endsAt)}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium tracking-wide text-ink-muted uppercase">
               Location
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {[event.venue, event.cityName, event.stateName]
                 .filter(Boolean)
                 .join(", ") || "Not specified"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium tracking-wide text-ink-muted uppercase">
               College / institution
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {event.collegeName ?? "Not specified"}
             </dd>
           </div>
         </dl>
         {event.description ? (
-          <p className="mt-4 whitespace-pre-wrap text-sm text-neutral-700">
+          <p className="mt-4 text-sm whitespace-pre-wrap text-ink-muted">
             {event.description}
           </p>
         ) : null}
@@ -188,8 +181,8 @@ export default async function AmbassadorEventDetailPage({
           />
         </div>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-lg border border-neutral-200 p-4">
-            <h3 className="text-sm font-semibold text-neutral-900">
+          <div className="rounded-xl border border-border bg-surface-muted p-4">
+            <h3 className="text-sm font-semibold text-ink">
               Record registration
             </h3>
             <div className="mt-3">
@@ -201,8 +194,8 @@ export default async function AmbassadorEventDetailPage({
               />
             </div>
           </div>
-          <div className="rounded-lg border border-neutral-200 p-4">
-            <h3 className="text-sm font-semibold text-neutral-900">
+          <div className="rounded-xl border border-border bg-surface-muted p-4">
+            <h3 className="text-sm font-semibold text-ink">
               Record attendance
             </h3>
             <div className="mt-3">
@@ -226,7 +219,7 @@ export default async function AmbassadorEventDetailPage({
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={report.status} />
               {report.reviewedAt ? (
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-ink-muted">
                   Reviewed {formatDateTime(report.reviewedAt)}
                 </span>
               ) : null}
@@ -255,9 +248,9 @@ export default async function AmbassadorEventDetailPage({
               />
             </div>
             {report.agentReview ? (
-              <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+              <div className="rounded-xl border border-border bg-surface-muted p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-neutral-900">
+                  <p className="text-sm font-semibold text-ink">
                     Review agent draft:{" "}
                     {report.agentReview.recommendation.replaceAll("_", " ")}
                   </p>
@@ -272,10 +265,10 @@ export default async function AmbassadorEventDetailPage({
                     }
                   />
                 </div>
-                <p className="mt-2 text-sm text-neutral-700">
+                <p className="mt-2 text-sm text-ink-muted">
                   {report.agentReview.summary}
                 </p>
-                <p className="mt-2 text-xs text-neutral-500">
+                <p className="mt-2 text-xs text-ink-muted">
                   Draft recommendation only. A DevRel manager makes the final
                   decision.
                 </p>
@@ -290,8 +283,8 @@ export default async function AmbassadorEventDetailPage({
         )}
 
         {canSubmitReport ? (
-          <div className="mt-6 border-t border-neutral-200 pt-5">
-            <h3 className="text-sm font-semibold text-neutral-900">
+          <div className="mt-6 border-t border-border pt-5">
+            <h3 className="text-sm font-semibold text-ink">
               {report ? "Resubmit event report" : "Submit event report"}
             </h3>
             <div className="mt-3">

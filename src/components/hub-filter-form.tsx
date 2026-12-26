@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonPrimary, buttonSecondary } from "@/components/ui";
 import type {
   CampaignOption,
   CityOption,
@@ -54,19 +55,17 @@ export default function HubFilterForm({
   });
 
   const selectClass =
-    "mt-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
+    "mt-1 min-h-11 rounded-control border border-border bg-surface px-3 py-1.5 text-sm text-ink transition-colors focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  const fieldLabelClass = "block text-xs font-semibold text-ink";
 
   return (
     <form
       action={action}
       method="get"
-      className="flex flex-wrap items-end gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+      className="flex flex-wrap items-end gap-3 rounded-panel border border-line bg-surface p-4 shadow-panel"
     >
       <div>
-        <label
-          htmlFor="filter-preset"
-          className="block text-xs font-medium text-neutral-700"
-        >
+        <label htmlFor="filter-preset" className={fieldLabelClass}>
           Date range
         </label>
         <select
@@ -83,10 +82,7 @@ export default function HubFilterForm({
         </select>
       </div>
       <div>
-        <label
-          htmlFor="filter-from"
-          className="block text-xs font-medium text-neutral-700"
-        >
+        <label htmlFor="filter-from" className={fieldLabelClass}>
           From (IST)
         </label>
         <input
@@ -98,10 +94,7 @@ export default function HubFilterForm({
         />
       </div>
       <div>
-        <label
-          htmlFor="filter-to"
-          className="block text-xs font-medium text-neutral-700"
-        >
+        <label htmlFor="filter-to" className={fieldLabelClass}>
           To (IST)
         </label>
         <input
@@ -114,10 +107,7 @@ export default function HubFilterForm({
       </div>
       {states.length > 0 ? (
         <div>
-          <label
-            htmlFor="filter-state"
-            className="block text-xs font-medium text-neutral-700"
-          >
+          <label htmlFor="filter-state" className={fieldLabelClass}>
             State / UT
           </label>
           <select
@@ -137,10 +127,7 @@ export default function HubFilterForm({
       ) : null}
       {cities.length > 0 ? (
         <div>
-          <label
-            htmlFor="filter-city"
-            className="block text-xs font-medium text-neutral-700"
-          >
+          <label htmlFor="filter-city" className={fieldLabelClass}>
             City
           </label>
           <select
@@ -160,10 +147,7 @@ export default function HubFilterForm({
       ) : null}
       {colleges.length > 0 ? (
         <div>
-          <label
-            htmlFor="filter-college"
-            className="block text-xs font-medium text-neutral-700"
-          >
+          <label htmlFor="filter-college" className={fieldLabelClass}>
             College
           </label>
           <select
@@ -183,10 +167,7 @@ export default function HubFilterForm({
       ) : null}
       {showEventType ? (
         <div>
-          <label
-            htmlFor="filter-event-type"
-            className="block text-xs font-medium text-neutral-700"
-          >
+          <label htmlFor="filter-event-type" className={fieldLabelClass}>
             Event type
           </label>
           <select
@@ -206,10 +187,7 @@ export default function HubFilterForm({
       ) : null}
       {campaigns.length > 0 ? (
         <div>
-          <label
-            htmlFor="filter-campaign"
-            className="block text-xs font-medium text-neutral-700"
-          >
+          <label htmlFor="filter-campaign" className={fieldLabelClass}>
             Campaign
           </label>
           <select
@@ -229,10 +207,7 @@ export default function HubFilterForm({
       ) : null}
       {showStatus ? (
         <div>
-          <label
-            htmlFor="filter-status"
-            className="block text-xs font-medium text-neutral-700"
-          >
+          <label htmlFor="filter-status" className={fieldLabelClass}>
             Ambassador status
           </label>
           <select
@@ -250,16 +225,10 @@ export default function HubFilterForm({
           </select>
         </div>
       ) : null}
-      <button
-        type="submit"
-        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
-      >
+      <button type="submit" className={buttonPrimary}>
         Apply filters
       </button>
-      <Link
-        href={action}
-        className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-50"
-      >
+      <Link href={action} className={buttonSecondary}>
         Reset
       </Link>
     </form>

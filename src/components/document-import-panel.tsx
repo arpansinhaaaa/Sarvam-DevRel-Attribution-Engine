@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import {
   Alert,
   buttonPrimary,
+  fieldClass,
   ProvenanceBadge,
 } from "@/components/ui";
 import { SARVAM_LANGUAGES } from "@/lib/sarvam/languages";
@@ -72,24 +73,24 @@ export default function DocumentImportPanel({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             File
           </span>
           <input
             type="file"
             accept=".csv,.pdf,.png,.jpg,.jpeg,.webp,.txt,.md"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Document language
           </span>
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           >
             {SARVAM_LANGUAGES.map((item) => (
               <option key={item.code} value={item.code}>
@@ -109,7 +110,7 @@ export default function DocumentImportPanel({
         >
           {pending ? "Reading..." : "Read document"}
         </button>
-        <span className="text-xs text-ink-muted">
+        <span className="text-xs text-muted">
           CSV and text are read locally. Images and PDFs use Document AI
           (Sarvam Vision).
         </span>
@@ -118,7 +119,7 @@ export default function DocumentImportPanel({
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
       {result ? (
-        <div className="space-y-3 rounded-card border border-border bg-surface-muted/60 p-4">
+        <div className="space-y-3 rounded-panel border border-line bg-page/60 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium text-ink">{result.filename}</p>
             <ProvenanceBadge label={result.kind} tone="blue" />
@@ -132,7 +133,7 @@ export default function DocumentImportPanel({
           </div>
           {result.summary ? (
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted">
                 Summary
               </p>
               <p className="mt-1 whitespace-pre-wrap text-sm text-ink">
@@ -141,10 +142,10 @@ export default function DocumentImportPanel({
             </div>
           ) : null}
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">
               Extracted text
             </p>
-            <pre className="mt-1 max-h-80 overflow-auto whitespace-pre-wrap rounded-control border border-border bg-surface p-3 text-xs text-ink">
+            <pre className="mt-1 max-h-80 overflow-auto whitespace-pre-wrap rounded-control border border-line bg-surface p-3 text-xs text-ink">
               {result.text || "(no text extracted)"}
             </pre>
           </div>

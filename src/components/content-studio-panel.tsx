@@ -5,6 +5,7 @@ import {
   Alert,
   buttonPrimary,
   buttonSecondary,
+  fieldClass,
   ProvenanceBadge,
 } from "@/components/ui";
 import Markdown from "@/components/markdown";
@@ -97,7 +98,7 @@ export default function ContentStudioPanel({
   return (
     <div className="space-y-4">
       <label className="block text-sm">
-        <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+        <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
           Brief
         </span>
         <textarea
@@ -106,19 +107,19 @@ export default function ContentStudioPanel({
           rows={4}
           maxLength={4000}
           placeholder="What should the content say? Include the event, audience and call to action."
-          className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm"
+          className={fieldClass}
         />
       </label>
 
       <div className="grid gap-3 sm:grid-cols-4">
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Format
           </span>
           <select
             value={format}
             onChange={(event) => setFormat(event.target.value as ContentFormat)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           >
             {CONTENT_FORMATS.map((item) => (
               <option key={item.id} value={item.id}>
@@ -128,13 +129,13 @@ export default function ContentStudioPanel({
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Tone
           </span>
           <select
             value={tone}
             onChange={(event) => setTone(event.target.value as ContentTone)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           >
             {CONTENT_TONES.map((item) => (
               <option key={item.id} value={item.id}>
@@ -144,13 +145,13 @@ export default function ContentStudioPanel({
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Language
           </span>
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           >
             {SARVAM_LANGUAGES.map((item) => (
               <option key={item.code} value={item.code}>
@@ -160,7 +161,7 @@ export default function ContentStudioPanel({
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Audience
           </span>
           <input
@@ -168,7 +169,7 @@ export default function ContentStudioPanel({
             onChange={(event) => setAudience(event.target.value)}
             maxLength={200}
             placeholder="Developers, ambassadors..."
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           />
         </label>
       </div>
@@ -182,7 +183,7 @@ export default function ContentStudioPanel({
         >
           {pending ? "Drafting..." : "Draft content"}
         </button>
-        <span className="text-xs text-ink-muted">
+        <span className="text-xs text-muted">
           Drafts are AI-generated. A person reviews before publishing.
         </span>
       </div>
@@ -190,7 +191,7 @@ export default function ContentStudioPanel({
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
       {result ? (
-        <div className="space-y-3 rounded-card border border-border bg-surface-muted/60 p-4">
+        <div className="space-y-3 rounded-panel border border-line bg-page/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-semibold text-ink">{result.title}</p>
@@ -215,11 +216,11 @@ export default function ContentStudioPanel({
               Copy
             </button>
           </div>
-          <div className="max-h-96 overflow-auto rounded-control border border-border bg-surface p-3">
+          <div className="max-h-96 overflow-auto rounded-control border border-line bg-surface p-3">
             <Markdown text={result.draft} />
           </div>
           {result.caveats.length > 0 ? (
-            <ul className="list-disc space-y-1 pl-5 text-xs text-ink-muted">
+            <ul className="list-disc space-y-1 pl-5 text-xs text-muted">
               {result.caveats.map((caveat) => (
                 <li key={caveat}>{caveat}</li>
               ))}

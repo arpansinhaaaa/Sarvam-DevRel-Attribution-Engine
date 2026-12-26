@@ -57,7 +57,7 @@ export default async function AmbassadorDetailPage({
             <StatusBadge status={ambassador.status} />
             <Link
               href="/app/leaderboards"
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Back to leaderboards
             </Link>
@@ -108,7 +108,7 @@ export default async function AmbassadorDetailPage({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+              <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                 <th className="py-2 pr-4 font-medium">Factor</th>
                 <th className="py-2 pr-4 text-right font-medium">Score</th>
                 <th className="py-2 pr-4 text-right font-medium">Weight</th>
@@ -121,22 +121,22 @@ export default async function AmbassadorDetailPage({
                 const factor = score.factors[key];
                 if (!factor) return null;
                 return (
-                  <tr key={key} className="border-b border-neutral-100 align-top">
-                    <td className="py-2 pr-4 font-medium text-neutral-900">
+                  <tr key={key} className="border-b border-line align-top">
+                    <td className="py-2 pr-4 font-medium text-ink">
                       {factorLabel(key)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-900">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {factor.insufficientData
                         ? "Insufficient data"
                         : factor.score.toFixed(1)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-600">
+                    <td className="py-2 pr-4 text-right tabular-nums text-muted">
                       {factor.weight}%
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-muted">
                       {factor.sourceMetric}
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-muted">
                       {factor.explanation}
                     </td>
                   </tr>
@@ -145,7 +145,7 @@ export default async function AmbassadorDetailPage({
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-muted">
           This is a programme decision-support score, not an objective measure
           of a person&apos;s worth or ability.
         </p>
@@ -165,7 +165,7 @@ export default async function AmbassadorDetailPage({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                  <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                     <th className="py-2 pr-4 font-medium">Event</th>
                     <th className="py-2 pr-4 font-medium">Type</th>
                     <th className="py-2 pr-4 font-medium">Status</th>
@@ -174,22 +174,22 @@ export default async function AmbassadorDetailPage({
                 </thead>
                 <tbody>
                   {events.map((event) => (
-                    <tr key={event.id} className="border-b border-neutral-100">
-                      <td className="py-2 pr-4 font-medium text-neutral-900">
+                    <tr key={event.id} className="border-b border-line">
+                      <td className="py-2 pr-4 font-medium text-ink">
                         <Link
                           href={`/app/events/${event.id}`}
-                          className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                          className="underline decoration-line underline-offset-2 hover:decoration-ink"
                         >
                           {event.name}
                         </Link>
                       </td>
-                      <td className="py-2 pr-4 text-neutral-600">
+                      <td className="py-2 pr-4 text-muted">
                         {event.eventType.replaceAll("_", " ")}
                       </td>
                       <td className="py-2 pr-4">
                         <StatusBadge status={event.status} />
                       </td>
-                      <td className="py-2 text-neutral-600">
+                      <td className="py-2 text-muted">
                         {formatDate(event.startsAt)}
                       </td>
                     </tr>
@@ -210,19 +210,19 @@ export default async function AmbassadorDetailPage({
               description="Status changes appear here with their reason."
             />
           ) : (
-            <ul className="divide-y divide-neutral-100 text-sm">
+            <ul className="divide-y divide-line text-sm">
               {statusHistory.map((row) => (
                 <li key={row.id} className="py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-neutral-900">
+                    <span className="font-medium text-ink">
                       {row.fromStatus ?? "new"} → {row.toStatus}
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-muted">
                       {formatDateTime(row.createdAt)}
                     </span>
                   </div>
                   {row.reason ? (
-                    <p className="mt-0.5 text-xs text-neutral-600">
+                    <p className="mt-0.5 text-xs text-muted">
                       {row.reason}
                     </p>
                   ) : null}

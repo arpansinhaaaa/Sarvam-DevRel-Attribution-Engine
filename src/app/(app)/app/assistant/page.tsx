@@ -43,7 +43,7 @@ export default async function AssistantPage() {
         title="How the assistant stays honest"
         description="The same rules apply to every AI feature in this workspace."
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
           <li>
             Only aggregate counts are sent to the model. Raw names, emails and
             secrets are never sent.

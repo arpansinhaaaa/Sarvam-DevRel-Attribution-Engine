@@ -37,7 +37,7 @@ export default async function ActivationSettingsPage() {
         actions={
           <Link
             href="/app/settings"
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Back to settings
           </Link>
@@ -68,7 +68,7 @@ export default async function ActivationSettingsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Name</th>
                   <th className="py-2 pr-4 font-medium">Required events</th>
                   <th className="py-2 pr-4 font-medium">Supporting events</th>
@@ -80,23 +80,23 @@ export default async function ActivationSettingsPage() {
                 {definitions.map((definition) => (
                   <tr
                     key={definition.id}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-2 pr-4 font-medium text-neutral-900">
+                    <td className="py-2 pr-4 font-medium text-ink">
                       {definition.name}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {definition.requiredEvents.join(", ")}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-ink-muted">
                       {definition.supportingEvents.length > 0
                         ? definition.supportingEvents.join(", ")
                         : "-"}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {definition.timeWindowDays} days
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-ink-muted">
                       {formatDate(definition.createdAt)}
                     </td>
                   </tr>

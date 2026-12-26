@@ -59,7 +59,7 @@ export default async function EvidenceGraphPage({
             actions={
               <Link
                 href="/app/evidence-graph"
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 Back to picker
               </Link>
@@ -131,23 +131,23 @@ export default async function EvidenceGraphPage({
               description="Add participants through event registrations, imports or the simulator."
             />
           ) : (
-            <ul className="divide-y divide-neutral-100">
+            <ul className="divide-y divide-line">
               {participants.slice(0, 50).map((participant) => (
                 <li
                   key={participant.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
                   <div>
-                    <p className="text-sm font-medium text-neutral-900">
+                    <p className="text-sm font-medium text-ink">
                       {participant.displayName ?? "Unnamed developer"}
                     </p>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-muted">
                       Added {formatDateTime(participant.createdAt)}
                     </p>
                   </div>
                   <Link
                     href={`/app/evidence-graph?participantId=${participant.id}`}
-                    className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                    className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
                   >
                     View graph
                   </Link>
@@ -167,24 +167,24 @@ export default async function EvidenceGraphPage({
               description="Create a campaign to see its attribution evidence graph."
             />
           ) : (
-            <ul className="divide-y divide-neutral-100">
+            <ul className="divide-y divide-line">
               {campaigns.slice(0, 50).map((campaign) => (
                 <li
                   key={campaign.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
                   <div>
-                    <p className="text-sm font-medium text-neutral-900">
+                    <p className="text-sm font-medium text-ink">
                       {campaign.name}
                     </p>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-muted">
                       {campaign.status.replaceAll("_", " ")} ·{" "}
                       {campaign.registrations} registrations
                     </p>
                   </div>
                   <Link
                     href={`/app/evidence-graph?campaignId=${campaign.id}`}
-                    className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                    className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
                   >
                     View graph
                   </Link>

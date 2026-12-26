@@ -26,16 +26,16 @@ import {
 export const dynamic = "force-dynamic";
 
 const CATEGORY_TONES: Record<JourneyStepCategory, string> = {
-  discovery: "border-purple-200 bg-purple-50 text-purple-700",
-  registration: "border-blue-200 bg-blue-50 text-blue-700",
-  account: "border-cyan-200 bg-cyan-50 text-cyan-700",
-  api: "border-green-200 bg-green-50 text-green-700",
-  usage: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  github: "border-neutral-200 bg-neutral-100 text-neutral-700",
-  project: "border-amber-200 bg-amber-50 text-amber-700",
-  verification: "border-green-200 bg-green-50 text-green-700",
-  attendance: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  retention: "border-orange-200 bg-orange-50 text-orange-700",
+  discovery: "border-chart/25 bg-chart-soft text-chart",
+  registration: "border-brand/25 bg-brand-soft text-brand",
+  account: "border-brand/25 bg-brand-soft text-brand",
+  api: "border-success/25 bg-success-bg text-success",
+  usage: "border-success/25 bg-success-bg text-success",
+  github: "border-line bg-surface-subtle text-ink-muted",
+  project: "border-warning/25 bg-warning-bg text-warning",
+  verification: "border-success/25 bg-success-bg text-success",
+  attendance: "border-brand/25 bg-brand-soft text-brand",
+  retention: "border-warning/25 bg-warning-bg text-warning",
 };
 
 function JourneyView({ journey }: { journey: DeveloperJourney }) {
@@ -49,19 +49,19 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
           <span className="flex flex-wrap items-center gap-2">
             <Link
               href={`/app/developers/${participant.id}`}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Profile
             </Link>
             <Link
               href={`/app/projects?participantId=${participant.id}`}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Projects
             </Link>
             <Link
               href="/app/journeys"
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               All developers
             </Link>
@@ -108,7 +108,7 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Model</th>
                   <th className="py-2 pr-4 font-medium">Campaign</th>
                   <th className="py-2 pr-4 font-medium">Source</th>
@@ -118,22 +118,22 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
               </thead>
               <tbody>
                 {attribution.map((row) => (
-                  <tr key={row.id} className="border-b border-neutral-100">
-                    <td className="py-2 pr-4 text-neutral-900">
+                  <tr key={row.id} className="border-b border-line">
+                    <td className="py-2 pr-4 text-ink">
                       {row.model.replaceAll("_", " ")}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-700">
+                    <td className="py-2 pr-4 text-ink">
                       {row.campaignName ?? "Unattributed"}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-700">
+                    <td className="py-2 pr-4 text-ink">
                       {row.sourceLabel ?? "Unknown source"}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-700">
+                    <td className="py-2 pr-4 text-ink">
                       {row.conversionEventName
                         ? row.conversionEventName.replaceAll("_", " ")
                         : "n/a"}
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-muted">
                       {formatDateTime(row.calculatedAt)}
                     </td>
                   </tr>
@@ -154,24 +154,24 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
             description="Once this developer registers, uses the API, links GitHub or submits a project, their journey appears here."
           />
         ) : (
-          <ol className="relative space-y-5 border-l border-neutral-200 pl-5">
+          <ol className="relative space-y-5 border-l border-line pl-5">
             {steps.map((step) => (
               <li key={step.id} className="relative">
-                <span className="absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-neutral-400" />
+                <span className="absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-muted" />
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`inline-block rounded-full border px-2 py-0.5 text-xs ${CATEGORY_TONES[step.category]}`}
                   >
                     {step.category}
                   </span>
-                  <p className="text-sm font-semibold text-neutral-900">
+                  <p className="text-sm font-semibold text-ink">
                     {step.title}
                   </p>
-                  <span className="text-xs text-neutral-500">
+                  <span className="text-xs text-muted">
                     {formatDateTime(step.occurredAt)}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-neutral-700">
+                <p className="mt-1 text-sm text-ink">
                   {step.description}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -187,14 +187,14 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
                           : "neutral"
                     }
                   />
-                  <span className="text-xs text-neutral-500">
+                  <span className="text-xs text-muted">
                     source: {step.provenance.sourceType.replaceAll("_", " ")}
                   </span>
                   {step.simulated ? (
                     <ProvenanceBadge label="Simulated" tone="amber" />
                   ) : null}
                 </div>
-                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
+                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                   {step.evidence.campaignName ? (
                     <div>
                       <dt className="inline font-medium">Campaign: </dt>
@@ -231,7 +231,7 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
                           href={step.evidence.link}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                          className="text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
                         >
                           Open
                         </a>
@@ -314,7 +314,7 @@ export default async function JourneysPage({
           <div className="min-w-56 flex-1">
             <label
               htmlFor="journey-search"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Developer name
             </label>
@@ -323,12 +323,12 @@ export default async function JourneysPage({
               name="q"
               defaultValue={rawQuery}
               placeholder="Search developers..."
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 w-full rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             />
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Search
           </button>
@@ -350,7 +350,7 @@ export default async function JourneysPage({
             />
           )}
           {filtered.length > 100 ? (
-            <p className="mt-2 text-xs text-neutral-500">
+            <p className="mt-2 text-xs text-muted">
               Showing the first 100 developers. Search by name to narrow the
               list.
             </p>

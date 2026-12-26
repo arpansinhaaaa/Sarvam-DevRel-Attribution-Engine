@@ -106,7 +106,7 @@ export default async function EventDetailPage({
       <div>
         <Link
           href="/app/events"
-          className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900"
+          className="text-sm text-muted underline decoration-line underline-offset-2 hover:text-ink"
         >
           Back to events
         </Link>
@@ -127,60 +127,60 @@ export default async function EventDetailPage({
       <SectionCard title="Event overview">
         <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Starts
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {formatDateTime(event.startsAt)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Ends
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {formatDateTime(event.endsAt)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Location
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {[event.venue, event.cityName, event.stateName]
                 .filter(Boolean)
                 .join(", ") || "Not specified"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               College / institution
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {event.collegeName ?? "Not specified"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Campaign
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {event.campaignName ?? "No campaign"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Capacity
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {event.capacity ?? "Not set"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Organisers
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {event.organisers.length === 0
                 ? "Not recorded"
                 : event.organisers
@@ -192,16 +192,16 @@ export default async function EventDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Registration URL
             </dt>
-            <dd className="mt-1 break-all text-neutral-900">
+            <dd className="mt-1 break-all text-ink">
               {event.registrationUrl ? (
                 <a
                   href={event.registrationUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                  className="underline decoration-line underline-offset-2 hover:decoration-ink"
                 >
                   {event.registrationUrl}
                 </a>
@@ -213,20 +213,20 @@ export default async function EventDetailPage({
         </dl>
         {event.description ? (
           <div className="mt-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">
               Description
             </p>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-700">
+            <p className="mt-1 whitespace-pre-wrap text-sm text-ink">
               {event.description}
             </p>
           </div>
         ) : null}
         {event.objectives ? (
           <div className="mt-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">
               Objectives
             </p>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-700">
+            <p className="mt-1 whitespace-pre-wrap text-sm text-ink">
               {event.objectives}
             </p>
           </div>
@@ -278,8 +278,8 @@ export default async function EventDetailPage({
 
         {canManage ? (
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <div className="rounded-lg border border-neutral-200 p-4">
-              <h3 className="text-sm font-semibold text-neutral-900">
+            <div className="rounded-lg border border-line p-4">
+              <h3 className="text-sm font-semibold text-ink">
                 Record registration
               </h3>
               <div className="mt-3">
@@ -291,8 +291,8 @@ export default async function EventDetailPage({
                 />
               </div>
             </div>
-            <div className="rounded-lg border border-neutral-200 p-4">
-              <h3 className="text-sm font-semibold text-neutral-900">
+            <div className="rounded-lg border border-line p-4">
+              <h3 className="text-sm font-semibold text-ink">
                 Record attendance
               </h3>
               <div className="mt-3">
@@ -309,24 +309,24 @@ export default async function EventDetailPage({
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div>
-            <h3 className="text-sm font-semibold text-neutral-900">
+            <h3 className="text-sm font-semibold text-ink">
               Registrations
             </h3>
             {event.registrationRows.length === 0 ? (
-              <p className="mt-2 text-sm text-neutral-600">
+              <p className="mt-2 text-sm text-muted">
                 No registrations recorded yet.
               </p>
             ) : (
-              <ul className="mt-2 divide-y divide-neutral-100 text-sm">
+              <ul className="mt-2 divide-y divide-line text-sm">
                 {event.registrationRows.map((row) => (
                   <li
                     key={row.id}
                     className="flex items-center justify-between gap-3 py-2"
                   >
-                    <span className="text-neutral-900">
+                    <span className="text-ink">
                       {row.participantName ?? "Unnamed participant"}
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-muted">
                       {formatDateTime(row.registeredAt)}
                     </span>
                   </li>
@@ -335,24 +335,24 @@ export default async function EventDetailPage({
             )}
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-neutral-900">
+            <h3 className="text-sm font-semibold text-ink">
               Attendance
             </h3>
             {event.attendanceRows.length === 0 ? (
-              <p className="mt-2 text-sm text-neutral-600">
+              <p className="mt-2 text-sm text-muted">
                 No check-ins recorded yet.
               </p>
             ) : (
-              <ul className="mt-2 divide-y divide-neutral-100 text-sm">
+              <ul className="mt-2 divide-y divide-line text-sm">
                 {event.attendanceRows.map((row) => (
                   <li
                     key={row.id}
                     className="flex items-center justify-between gap-3 py-2"
                   >
-                    <span className="text-neutral-900">
+                    <span className="text-ink">
                       {row.participantName ?? "Unnamed participant"}
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-muted">
                       {formatDateTime(row.checkedInAt)}
                       {row.method ? ` · ${row.method}` : ""}
                     </span>
@@ -373,7 +373,7 @@ export default async function EventDetailPage({
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={report.status} />
               {report.reviewedAt ? (
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-muted">
                   Reviewed {formatDateTime(report.reviewedAt)}
                 </span>
               ) : null}
@@ -405,31 +405,31 @@ export default async function EventDetailPage({
 
             {report.reportText ? (
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">
                   Report
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-700">
+                <p className="mt-1 whitespace-pre-wrap text-sm text-ink">
                   {report.reportText}
                 </p>
               </div>
             ) : null}
             {report.lessonsLearned ? (
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">
                   Lessons learned
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-700">
+                <p className="mt-1 whitespace-pre-wrap text-sm text-ink">
                   {report.lessonsLearned}
                 </p>
               </div>
             ) : null}
 
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">
                 Supporting evidence
               </p>
               {links.length === 0 ? (
-                <p className="mt-1 text-sm text-neutral-600">
+                <p className="mt-1 text-sm text-muted">
                   No evidence links supplied.
                 </p>
               ) : (
@@ -440,7 +440,7 @@ export default async function EventDetailPage({
                         href={link.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-block rounded border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-50"
+                        className="inline-block rounded border border-line px-2 py-1 text-xs text-ink hover:bg-surface-subtle"
                       >
                         {link.label}
                       </a>
@@ -451,9 +451,9 @@ export default async function EventDetailPage({
             </div>
 
             {report.agentReview ? (
-              <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+              <div className="rounded-lg border border-line bg-surface-subtle p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-neutral-900">
+                  <p className="text-sm font-semibold text-ink">
                     Review agent draft:{" "}
                     {report.agentReview.recommendation.replaceAll("_", " ")}
                   </p>
@@ -468,7 +468,7 @@ export default async function EventDetailPage({
                     }
                   />
                 </div>
-                <p className="mt-1 text-xs text-neutral-600">
+                <p className="mt-1 text-xs text-muted">
                   Confidence{" "}
                   {Math.round(report.agentReview.confidence * 100)}% · model{" "}
                   {report.agentReview.modelId}
@@ -477,15 +477,15 @@ export default async function EventDetailPage({
                     : ""}{" "}
                   · rubric {report.agentReview.rubricVersion}
                 </p>
-                <p className="mt-2 text-sm text-neutral-700">
+                <p className="mt-2 text-sm text-ink">
                   {report.agentReview.summary}
                 </p>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted">
                       Rubric
                     </p>
-                    <ul className="mt-1 space-y-1 text-xs text-neutral-700">
+                    <ul className="mt-1 space-y-1 text-xs text-ink">
                       {report.agentReview.rubric.map((item) => (
                         <li key={item.key}>
                           {item.present ? "Present" : "Missing"} · {item.label}{" "}
@@ -495,10 +495,10 @@ export default async function EventDetailPage({
                     </ul>
                   </div>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted">
                       Cross-checks
                     </p>
-                    <ul className="mt-1 space-y-1 text-xs text-neutral-700">
+                    <ul className="mt-1 space-y-1 text-xs text-ink">
                       {report.agentReview.crossChecks.map((check) => (
                         <li key={check.key}>
                           {check.consistent ? "Consistent" : "Flagged"} ·{" "}
@@ -512,10 +512,10 @@ export default async function EventDetailPage({
                 {report.agentReview.flags &&
                 report.agentReview.flags.length > 0 ? (
                   <div className="mt-3">
-                    <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted">
                       Needs-attention flags
                     </p>
-                    <ul className="mt-1 space-y-1 text-xs text-neutral-700">
+                    <ul className="mt-1 space-y-1 text-xs text-ink">
                       {report.agentReview.flags.map((flag) => (
                         <li key={flag.question}>
                           {flag.question}{" "}
@@ -526,7 +526,7 @@ export default async function EventDetailPage({
                     </ul>
                   </div>
                 ) : null}
-                <p className="mt-3 text-xs text-neutral-500">
+                <p className="mt-3 text-xs text-muted">
                   Draft recommendation only. A DevRel manager makes the final
                   decision.
                 </p>
@@ -534,8 +534,8 @@ export default async function EventDetailPage({
             ) : null}
 
             {canApprove && report.status === "submitted" ? (
-              <div className="rounded-lg border border-neutral-200 p-4">
-                <h3 className="text-sm font-semibold text-neutral-900">
+              <div className="rounded-lg border border-line p-4">
+                <h3 className="text-sm font-semibold text-ink">
                   Review this report
                 </h3>
                 <div className="mt-3">
@@ -555,8 +555,8 @@ export default async function EventDetailPage({
         )}
 
         {canSubmitReport ? (
-          <div className="mt-6 border-t border-neutral-200 pt-5">
-            <h3 className="text-sm font-semibold text-neutral-900">
+          <div className="mt-6 border-t border-line pt-5">
+            <h3 className="text-sm font-semibold text-ink">
               {report ? "Resubmit event report" : "Submit event report"}
             </h3>
             <div className="mt-3">

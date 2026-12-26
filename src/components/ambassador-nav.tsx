@@ -25,10 +25,10 @@ export default function AmbassadorNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-xl px-3 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
               active
-                ? "bg-neutral-900 text-white"
-                : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                ? "bg-brand text-brand-contrast"
+                : "text-ink-muted hover:bg-surface-muted hover:text-ink"
             }`}
           >
             {item.label}

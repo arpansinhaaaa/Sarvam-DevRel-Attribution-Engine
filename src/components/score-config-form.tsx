@@ -29,7 +29,7 @@ export default function ScoreConfigForm({
 
   if (!canConfigure) {
     return (
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-ink-muted">
         Only organisation owners and admins can change score weights.
       </p>
     );
@@ -77,7 +77,7 @@ export default function ScoreConfigForm({
       <div className="max-w-sm">
         <label
           htmlFor="score-config-name"
-          className="block text-xs font-medium text-neutral-700"
+          className="block text-xs font-medium text-ink"
         >
           Configuration name
         </label>
@@ -87,13 +87,13 @@ export default function ScoreConfigForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           maxLength={100}
-          className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+          className="mt-1 w-full rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
         />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+            <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
               <th className="py-2 pr-4 font-medium">Factor</th>
               <th className="py-2 pr-4 font-medium">What it measures</th>
               <th className="py-2 text-right font-medium">Weight</th>
@@ -101,11 +101,11 @@ export default function ScoreConfigForm({
           </thead>
           <tbody>
             {SCORE_FACTOR_DEFINITIONS.map((factor) => (
-              <tr key={factor.key} className="border-b border-neutral-100">
-                <td className="py-2 pr-4 font-medium text-neutral-900">
+              <tr key={factor.key} className="border-b border-line">
+                <td className="py-2 pr-4 font-medium text-ink">
                   {factor.label}
                 </td>
-                <td className="py-2 pr-4 text-neutral-600">
+                <td className="py-2 pr-4 text-ink-muted">
                   {factor.description}
                 </td>
                 <td className="py-2 text-right">
@@ -122,7 +122,7 @@ export default function ScoreConfigForm({
                         [factor.key]: Number(event.target.value),
                       }))
                     }
-                    className="w-20 rounded-lg border border-neutral-300 px-2 py-1 text-right text-sm tabular-nums outline-none transition-colors focus:border-neutral-900"
+                    className="w-20 rounded-lg border border-border px-2 py-1 text-right text-sm tabular-nums outline-none transition-colors focus:border-brand"
                   />
                 </td>
               </tr>
@@ -130,23 +130,23 @@ export default function ScoreConfigForm({
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-muted">
         Current total: {total}. Weights are normalised to 100 when saved.
       </p>
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}
       {message ? (
-        <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">
+        <p className="rounded-md bg-success-bg px-3 py-2 text-sm text-success">
           {message}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
       >
         {pending ? "Saving..." : "Save weights"}
       </button>

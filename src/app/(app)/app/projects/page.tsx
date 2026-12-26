@@ -115,7 +115,7 @@ export default async function ProjectsPage({
           }))}
         />
       ) : (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-muted">
           Your role can view projects but cannot submit or review them.
         </p>
       )}
@@ -132,7 +132,7 @@ export default async function ProjectsPage({
           <div>
             <label
               htmlFor="project-search"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Search
             </label>
@@ -142,13 +142,13 @@ export default async function ProjectsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             />
           </div>
           <div>
             <label
               htmlFor="project-status-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Status
             </label>
@@ -156,7 +156,7 @@ export default async function ProjectsPage({
               id="project-status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {PROJECT_SUBMISSION_STATUSES.map((value) => (
@@ -168,7 +168,7 @@ export default async function ProjectsPage({
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Apply filters
           </button>

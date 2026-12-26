@@ -5,6 +5,7 @@ import {
   Alert,
   buttonPrimary,
   buttonSecondary,
+  fieldClass,
   ProvenanceBadge,
 } from "@/components/ui";
 import Markdown from "@/components/markdown";
@@ -157,13 +158,13 @@ export default function ChatAgent({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Reply language
           </span>
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className="rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className="min-h-11 rounded-control border border-line bg-surface px-2 py-1.5 text-sm text-ink"
           >
             {SARVAM_LANGUAGES.map((item) => (
               <option key={item.code} value={item.code}>
@@ -183,11 +184,11 @@ export default function ChatAgent({
       </div>
 
       {messages.length === 0 ? (
-        <div className="rounded-card border border-dashed border-border-strong bg-surface-muted/60 p-4">
+        <div className="rounded-panel border border-dashed border-line bg-page/60 p-4">
           <p className="text-sm font-medium text-ink">
             Ask anything about the product or upload data
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
+          <p className="mt-1 text-xs text-muted">
             Upload a CSV, image or PDF. Images and PDFs use Document AI
             (Sarvam Vision).
           </p>
@@ -205,18 +206,20 @@ export default function ChatAgent({
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div
+          role="log"
+          aria-label="Assistant conversation"
+          className="space-y-3"
+        >
           {messages.map((message, index) => (
             <div
               key={index}
-              className={`rounded-card border p-3 ${
-                message.role === "user"
-                  ? "border-border bg-surface-muted/60"
-                  : "border-border bg-surface"
+              className={`rounded-panel border border-line p-3 ${
+                message.role === "user" ? "bg-brand-soft" : "bg-page"
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted">
                   {message.role === "user" ? "You" : "Assistant"}
                 </span>
                 {message.role === "assistant" ? (
@@ -251,7 +254,7 @@ export default function ChatAgent({
                 <Markdown text={message.content} />
               </div>
               {message.meta?.caveats && message.meta.caveats.length > 0 ? (
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-ink-muted">
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted">
                   {message.meta.caveats.map((caveat) => (
                     <li key={caveat}>{caveat}</li>
                   ))}
@@ -265,10 +268,10 @@ export default function ChatAgent({
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {audioError ? <Alert tone="warning">{audioError}</Alert> : null}
 
-      <div className="space-y-2 rounded-card border border-border bg-surface p-3">
+      <div className="space-y-2 rounded-panel border border-line bg-surface p-3">
         <div className="flex flex-wrap items-end gap-2">
           <label className="min-w-0 flex-1 text-sm">
-            <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+            <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
               Message
             </span>
             <input
@@ -276,7 +279,7 @@ export default function ChatAgent({
               onChange={(event) => setInput(event.target.value)}
               maxLength={4000}
               placeholder="Ask anything..."
-              className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm"
+              className={fieldClass}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
@@ -288,21 +291,21 @@ export default function ChatAgent({
           <button
             type="button"
             onClick={() => void send(input)}
-            disabled={pending}
+            disabled={pending || (!input.trim() && !file)}
             className={buttonPrimary}
           >
             {pending ? "Thinking..." : "Send"}
           </button>
         </div>
         <label className="block text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Attach CSV, image, PDF or text
           </span>
           <input
             type="file"
             accept=".csv,.pdf,.png,.jpg,.jpeg,.webp,.txt,.md"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={`${fieldClass} py-2 file:mr-3 file:cursor-pointer file:font-semibold file:text-indigo`}
           />
         </label>
       </div>

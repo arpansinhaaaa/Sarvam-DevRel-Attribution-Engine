@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Alert } from "@/components/ui";
+import { PublicCard } from "@/components/public-shell";
+import { Alert, buttonPrimary } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
 
@@ -91,24 +92,21 @@ export default function SignupForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-900";
+    "mt-1 block min-h-11 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:bg-(--ds-neutral-bg) disabled:text-ink-muted";
 
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-8 shadow-sm">
-      <h1 className="text-xl font-semibold tracking-tight text-neutral-900">
+    <PublicCard>
+      <h1 className="[font-family:var(--ds-font-heading)] text-[24px] leading-[1.2] font-semibold tracking-tight text-ink">
         {invited ? "Create your account" : "Create your workspace"}
       </h1>
-      <p className="mt-1 text-sm text-neutral-600">
+      <p className="mt-1 text-sm text-ink-muted">
         {invited
           ? "You are joining as an ambassador through a programme invitation."
-          : "One account for your DevRel team, with the Ambassador Intelligence Hub inside."}
+          : "One BuildTrail account for your DevRel team, with the Ambassador Intelligence Hub inside."}
       </p>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label
-            htmlFor="name"
-            className="block text-sm font-medium text-neutral-700"
-          >
+          <label htmlFor="name" className="block text-sm font-semibold text-ink">
             Your name
           </label>
           <input
@@ -125,7 +123,7 @@ export default function SignupForm({
         <div>
           <label
             htmlFor="email"
-            className="block text-sm font-medium text-neutral-700"
+            className="block text-sm font-semibold text-ink"
           >
             Email
           </label>
@@ -142,7 +140,7 @@ export default function SignupForm({
         <div>
           <label
             htmlFor="password"
-            className="block text-sm font-medium text-neutral-700"
+            className="block text-sm font-semibold text-ink"
           >
             Password
           </label>
@@ -156,24 +154,24 @@ export default function SignupForm({
             onChange={(event) => setPassword(event.target.value)}
             className={inputClass}
           />
-          <p className="mt-1 text-xs text-neutral-500">At least 8 characters.</p>
+          <p className="mt-1 text-xs text-ink-muted">At least 8 characters.</p>
         </div>
         {invited ? (
-          <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+          <div className="space-y-2 rounded-xl border border-border bg-surface-muted p-3">
+            <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
               Privacy notice
             </p>
-            <p className="text-sm text-neutral-700">
+            <p className="text-sm text-ink-muted">
               {AMBASSADOR_PRIVACY_NOTICE}
             </p>
-            <label className="flex items-start gap-2 text-sm text-neutral-700">
+            <label className="flex items-start gap-2 text-sm text-ink-muted">
               <input
                 type="checkbox"
                 checked={consentAccepted}
                 onChange={(event) =>
                   setConsentAccepted(event.target.checked)
                 }
-                className="mt-0.5"
+                className="mt-0.5 size-4 accent-brand"
               />
               <span>
                 I have read the privacy notice and agree to my details being
@@ -185,7 +183,7 @@ export default function SignupForm({
           <div>
             <label
               htmlFor="organisation"
-              className="block text-sm font-medium text-neutral-700"
+              className="block text-sm font-semibold text-ink"
             >
               Organisation name
             </label>
@@ -195,9 +193,7 @@ export default function SignupForm({
               required
               minLength={2}
               value={organisationName}
-              onChange={(event) =>
-                setOrganisationName(event.target.value)
-              }
+              onChange={(event) => setOrganisationName(event.target.value)}
               className={inputClass}
             />
           </div>
@@ -206,7 +202,7 @@ export default function SignupForm({
         <button
           type="submit"
           disabled={pending || (invited && !consentAccepted)}
-          className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
+          className={`${buttonPrimary} w-full`}
         >
           {pending
             ? "Creating account..."
@@ -215,15 +211,15 @@ export default function SignupForm({
               : "Create workspace"}
         </button>
       </form>
-      <p className="mt-5 text-sm text-neutral-600">
+      <p className="mt-5 text-sm text-ink-muted">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+          className="font-semibold text-(--accent-1) underline decoration-border underline-offset-2 hover:decoration-brand"
         >
           Sign in
         </Link>
       </p>
-    </div>
+    </PublicCard>
   );
 }

@@ -38,3 +38,6 @@ tests/
 /DevRel_Attribution_Engine_Updated_Commit_Instructions.md
 /devrel_attribution_engine_ambassador_intelligence_hub_specification.md
 /devrel_attribution_engine_feature_overview.md
+
+# design system reference folder - never commit (Owner Standing Instructions)
+/Design_System_reference/

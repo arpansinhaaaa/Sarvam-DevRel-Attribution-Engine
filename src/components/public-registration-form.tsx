@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Alert } from "@/components/ui";
+import { Alert, buttonPrimary } from "@/components/ui";
 
 export default function PublicRegistrationForm({
   campaignId,
@@ -58,11 +58,11 @@ export default function PublicRegistrationForm({
 
   if (done) {
     return (
-      <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-        <p className="text-sm font-semibold text-green-900">
+      <div className="rounded-xl border border-border bg-(--ds-success-bg) p-4">
+        <p className="text-sm font-semibold text-(--ds-success)">
           You are registered.
         </p>
-        <p className="mt-1 text-sm text-green-800">
+        <p className="mt-1 text-sm text-(--ds-success)">
           Your registration is recorded against this campaign. The programme
           team can now connect your later developer activity to this source.
         </p>
@@ -71,14 +71,14 @@ export default function PublicRegistrationForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-900";
+    "mt-1 block min-h-11 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:bg-(--ds-neutral-bg) disabled:text-ink-muted";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label
           htmlFor="register-name"
-          className="block text-sm font-medium text-neutral-700"
+          className="block text-sm font-semibold text-ink"
         >
           Your name
         </label>
@@ -97,7 +97,7 @@ export default function PublicRegistrationForm({
       <div>
         <label
           htmlFor="register-email"
-          className="block text-sm font-medium text-neutral-700"
+          className="block text-sm font-semibold text-ink"
         >
           Email
         </label>
@@ -112,17 +112,17 @@ export default function PublicRegistrationForm({
           className={inputClass}
         />
       </div>
-      <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+      <div className="space-y-2 rounded-xl border border-border bg-surface-muted p-3">
+        <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
           Privacy notice
         </p>
-        <p className="text-sm text-neutral-700">{privacyNotice}</p>
-        <label className="flex items-start gap-2 text-sm text-neutral-700">
+        <p className="text-sm text-ink-muted">{privacyNotice}</p>
+        <label className="flex items-start gap-2 text-sm text-ink-muted">
           <input
             type="checkbox"
             checked={consentAccepted}
             onChange={(event) => setConsentAccepted(event.target.checked)}
-            className="mt-0.5"
+            className="mt-0.5 size-4 accent-brand"
           />
           <span>
             I have read the privacy notice and agree to my details being used
@@ -134,7 +134,7 @@ export default function PublicRegistrationForm({
       <button
         type="submit"
         disabled={pending || !consentAccepted}
-        className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
+        className={`${buttonPrimary} w-full`}
       >
         {pending ? "Registering..." : "Register"}
       </button>

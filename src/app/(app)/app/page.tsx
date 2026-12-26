@@ -5,6 +5,7 @@ import MonthlyTrendChart from "@/components/monthly-trend-chart";
 import {
   Alert,
   EmptyState,
+  Funnel,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -41,6 +42,14 @@ import {
 } from "@/lib/server/hub-filters";
 
 export const dynamic = "force-dynamic";
+
+const FUNNEL_STAGES = [
+  "Registered",
+  "Attended",
+  "Verified API activation",
+  "Project submitted",
+  "Verified project",
+] as const;
 
 export default async function AppOverviewPage({
   searchParams,
@@ -108,33 +117,13 @@ export default async function AppOverviewPage({
   const telemetryConnected = overview.metrics.telemetryConnected;
   const simulatedCount = verificationCounts.simulated ?? 0;
 
-  const funnel = [
-    {
-      label: "Registered",
-      value: totals.uniqueRegistrations,
-      available: true,
-    },
-    { label: "Attended", value: totals.attendance, available: true },
-    {
-      label: "Verified API activation",
-      value: totals.verifiedApiActivations,
-      available: telemetryConnected,
-    },
-    {
-      label: "Project submitted",
-      value: totals.projectSubmissions,
-      available: true,
-    },
-    {
-      label: "Verified project",
-      value: totals.verifiedProjects,
-      available: true,
-    },
+  const funnelValues: (number | null)[] = [
+    totals.uniqueRegistrations,
+    totals.attendance,
+    telemetryConnected ? totals.verifiedApiActivations : null,
+    totals.projectSubmissions,
+    totals.verifiedProjects,
   ];
-  const maxFunnel = Math.max(
-    1,
-    ...funnel.filter((stage) => stage.available).map((stage) => stage.value),
-  );
 
   const topStates = overview.metrics.geography.states
     .filter((state) => state.stateId !== null)
@@ -191,7 +180,7 @@ export default async function AppOverviewPage({
       />
 
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Ambassador programme
         </h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -215,7 +204,7 @@ export default async function AppOverviewPage({
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Developer outcomes
         </h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -253,7 +242,7 @@ export default async function AppOverviewPage({
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Product usage
         </h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -299,35 +288,14 @@ export default async function AppOverviewPage({
         </div>
       </section>
 
-      <SectionCard
-        title="Developer outcome funnel"
-        description="Registrations and attendance are tracked separately. A registration, API key or click is never counted as a successful API call."
-      >
-        <div className="space-y-3">
-          {funnel.map((stage) => (
-            <div key={stage.label}>
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-neutral-800">
-                  {stage.label}
-                </span>
-                <span className="tabular-nums text-neutral-600">
-                  {stage.available ? formatNumber(stage.value) : "Not connected"}
-                </span>
-              </div>
-              <div className="mt-1 h-2 w-full rounded bg-neutral-100">
-                {stage.available ? (
-                  <div
-                    className="h-2 rounded bg-neutral-900"
-                    style={{
-                      width: `${Math.round((stage.value / maxFunnel) * 100)}%`,
-                    }}
-                  />
-                ) : null}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+      <div className="space-y-3">
+        <Funnel
+          stages={FUNNEL_STAGES}
+          values={funnelValues}
+          title="Developer outcome funnel"
+          subtitle="Registrations and attendance are tracked separately. A registration, API key or click is never counted as a successful API call."
+        />
+        <div className="flex flex-wrap gap-2">
           <ProvenanceBadge
             label="Verified activations require a verified integration"
             tone="green"
@@ -336,7 +304,7 @@ export default async function AppOverviewPage({
             label="Missing telemetry is not shown as zero"
           />
         </div>
-      </SectionCard>
+      </div>
 
       <SectionCard
         title="Monthly performance"
@@ -351,7 +319,7 @@ export default async function AppOverviewPage({
         actions={
           <Link
             href="/app/leaderboards"
-            className="text-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+            className="text-sm font-medium text-ink underline decoration-border underline-offset-2 hover:decoration-ink"
           >
             All leaderboards
           </Link>
@@ -366,7 +334,7 @@ export default async function AppOverviewPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Ambassador</th>
                   <th className="py-2 pr-4 font-medium">Location</th>
                   <th className="py-2 pr-4 text-right font-medium">Score</th>
@@ -389,37 +357,37 @@ export default async function AppOverviewPage({
                 {overview.topAmbassadors.map((ambassador) => (
                   <tr
                     key={ambassador.ambassadorId}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-2 pr-4 font-medium text-neutral-900">
+                    <td className="py-2 pr-4 font-medium text-ink">
                       <Link
                         href={`/app/ambassadors/${ambassador.ambassadorId}`}
-                        className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                        className="underline decoration-border underline-offset-2 hover:decoration-ink"
                       >
                         {ambassador.displayName}
                       </Link>
                     </td>
-                    <td className="py-2 pr-4 text-neutral-600">
+                    <td className="py-2 pr-4 text-muted">
                       {[ambassador.cityName, ambassador.stateName]
                         .filter(Boolean)
                         .join(", ") || "Not provided"}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-900">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {ambassador.score}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-600">
+                    <td className="py-2 pr-4 text-right tabular-nums text-muted">
                       {ambassador.evidenceCoverage}%
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {ambassador.events}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {ambassador.registrations}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {ambassador.attendance}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 text-right tabular-nums text-ink">
                       {telemetryConnected
                         ? ambassador.verifiedApiActivations
                         : "Not connected"}
@@ -439,7 +407,7 @@ export default async function AppOverviewPage({
           actions={
             <Link
               href="/app/geography"
-              className="text-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+              className="text-sm font-medium text-ink underline decoration-border underline-offset-2 hover:decoration-ink"
             >
               Open geography explorer
             </Link>
@@ -453,7 +421,7 @@ export default async function AppOverviewPage({
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">State / UT</th>
                   <th className="py-2 pr-4 text-right font-medium">
                     Ambassadors
@@ -464,17 +432,17 @@ export default async function AppOverviewPage({
               </thead>
               <tbody>
                 {topStates.map((state) => (
-                  <tr key={state.stateId} className="border-b border-neutral-100">
-                    <td className="py-2 pr-4 text-neutral-900">
+                  <tr key={state.stateId} className="border-b border-line">
+                    <td className="py-2 pr-4 text-ink">
                       {state.stateName}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {state.ambassadors}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {state.events}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-neutral-700">
+                    <td className="py-2 text-right tabular-nums text-ink">
                       {state.registrations}
                     </td>
                   </tr>
@@ -482,7 +450,7 @@ export default async function AppOverviewPage({
               </tbody>
             </table>
           )}
-          <p className="mt-3 text-xs text-neutral-500">
+          <p className="mt-3 text-xs text-muted">
             Location not provided: {overview.metrics.geography.unknown.ambassadors}{" "}
             ambassador(s), {overview.metrics.geography.unknown.events} event(s).
           </p>
@@ -494,7 +462,7 @@ export default async function AppOverviewPage({
           actions={
             <Link
               href="/app/integrations"
-              className="text-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+              className="text-sm font-medium text-ink underline decoration-border underline-offset-2 hover:decoration-ink"
             >
               Manage integrations
             </Link>
@@ -506,7 +474,7 @@ export default async function AppOverviewPage({
               description="Connect a signed webhook, SDK or API usage connector to observe verified API adoption."
             />
           ) : (
-            <ul className="divide-y divide-neutral-100 text-sm">
+            <ul className="divide-y divide-line text-sm">
               {integrations.map((integration) => (
                 <li
                   key={integration.id}
@@ -515,11 +483,11 @@ export default async function AppOverviewPage({
                   <div>
                     <Link
                       href={`/app/integrations/${integration.id}`}
-                      className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                      className="font-medium text-ink underline decoration-border underline-offset-2 hover:decoration-ink"
                     >
                       {integration.name}
                     </Link>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-muted">
                       {integration.provider.replaceAll("_", " ")} ·{" "}
                       {integration.eventCount} events · last{" "}
                       {formatDateTime(integration.lastEventAt)}
@@ -540,7 +508,7 @@ export default async function AppOverviewPage({
           actions={
             <Link
               href="/app/integrations"
-              className="text-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+              className="text-sm font-medium text-ink underline decoration-border underline-offset-2 hover:decoration-ink"
             >
               View all
             </Link>
@@ -552,14 +520,14 @@ export default async function AppOverviewPage({
               description="Send a test event or run the simulator to see activity."
             />
           ) : (
-            <ul className="divide-y divide-neutral-100 text-sm">
+            <ul className="divide-y divide-line text-sm">
               {recentEvents.map((event) => (
                 <li key={event.id} className="py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-neutral-900">
+                    <span className="font-medium text-ink">
                       {event.eventName}
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-muted">
                       {formatDateTime(event.occurredAt)}
                     </span>
                   </div>
@@ -576,7 +544,7 @@ export default async function AppOverviewPage({
                       }
                     />
                     {event.participantName ? (
-                      <span className="text-xs text-neutral-600">
+                      <span className="text-xs text-muted">
                         {event.participantName}
                       </span>
                     ) : null}
@@ -597,18 +565,18 @@ export default async function AppOverviewPage({
               description="Status changes appear here with their reason."
             />
           ) : (
-            <ul className="divide-y divide-neutral-100 text-sm">
+            <ul className="divide-y divide-line text-sm">
               {statusHistory.map((row) => (
                 <li key={row.id} className="py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-neutral-900">
+                    <span className="font-medium text-ink">
                       {row.displayName ?? "Ambassador"}
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-muted">
                       {formatDateTime(row.createdAt)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-neutral-600">
+                  <p className="mt-0.5 text-xs text-muted">
                     {row.fromStatus ?? "new"} → {row.toStatus}
                     {row.reason ? ` · ${row.reason}` : ""}
                   </p>

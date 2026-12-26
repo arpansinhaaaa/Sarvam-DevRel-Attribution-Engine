@@ -98,7 +98,7 @@ export default async function CampaignsPage({
           }))}
         />
       ) : (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-muted">
           Your role can view campaigns but cannot create or edit them.
         </p>
       )}
@@ -115,7 +115,7 @@ export default async function CampaignsPage({
           <div>
             <label
               htmlFor="campaign-search"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Search
             </label>
@@ -125,13 +125,13 @@ export default async function CampaignsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             />
           </div>
           <div>
             <label
               htmlFor="campaign-status-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Status
             </label>
@@ -139,7 +139,7 @@ export default async function CampaignsPage({
               id="campaign-status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {CAMPAIGN_STATUSES.map((value) => (
@@ -152,7 +152,7 @@ export default async function CampaignsPage({
           <div>
             <label
               htmlFor="campaign-type-filter"
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Type
             </label>
@@ -160,7 +160,7 @@ export default async function CampaignsPage({
               id="campaign-type-filter"
               name="campaignType"
               defaultValue={campaignType ?? ""}
-              className="mt-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
             >
               <option value="">All</option>
               {CAMPAIGN_TYPES.map((type) => (
@@ -172,7 +172,7 @@ export default async function CampaignsPage({
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Apply filters
           </button>
@@ -189,7 +189,7 @@ export default async function CampaignsPage({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Campaign</th>
                   <th className="py-2 pr-4 font-medium">Type</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
@@ -209,38 +209,38 @@ export default async function CampaignsPage({
                 {rows.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-3 pr-4 font-medium text-neutral-900">
+                    <td className="py-3 pr-4 font-medium text-ink">
                       <Link
                         href={`/app/campaigns/${row.id}`}
-                        className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                        className="underline decoration-line underline-offset-2 hover:decoration-ink"
                       >
                         {row.name}
                       </Link>
                     </td>
-                    <td className="py-3 pr-4 text-neutral-600">
+                    <td className="py-3 pr-4 text-muted">
                       {campaignTypeLabel(row.campaignType)}
                     </td>
                     <td className="py-3 pr-4">
                       <StatusBadge status={row.status} />
                     </td>
-                    <td className="py-3 pr-4 text-neutral-600">
+                    <td className="py-3 pr-4 text-muted">
                       {formatDate(row.startsAt)} – {formatDate(row.endsAt)}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.sources}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.registrations}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.attendance}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 pr-4 text-right tabular-nums text-ink">
                       {row.verifiedApiActivations}
                     </td>
-                    <td className="py-3 text-right tabular-nums text-neutral-700">
+                    <td className="py-3 text-right tabular-nums text-ink">
                       {row.verifiedProjects}
                     </td>
                   </tr>

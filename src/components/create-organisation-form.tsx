@@ -44,13 +44,13 @@ export default function CreateOrganisationForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-neutral-200 bg-white p-6 shadow-sm"
+      className="space-y-4 rounded-xl border border-border bg-surface p-6 shadow-sm"
     >
       <div>
-        <h2 className="text-lg font-semibold text-neutral-900">
+        <h2 className="text-lg font-semibold text-ink">
           Create your organisation
         </h2>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-ink-muted">
           You become the organisation owner and can invite your DevRel team
           and ambassadors afterwards.
         </p>
@@ -58,7 +58,7 @@ export default function CreateOrganisationForm() {
       <div>
         <label
           htmlFor="organisation-name"
-          className="block text-sm font-medium text-neutral-700"
+          className="block text-sm font-medium text-ink"
         >
           Organisation name
         </label>
@@ -69,18 +69,18 @@ export default function CreateOrganisationForm() {
           minLength={2}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900"
+          className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none transition-colors focus:border-brand"
         />
       </div>
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
       >
         {pending ? "Creating..." : "Create organisation"}
       </button>

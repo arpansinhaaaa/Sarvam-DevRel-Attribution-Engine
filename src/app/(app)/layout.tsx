@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Main DevRel workspace navigation. Every linked section is finished;
+ * Main BuildTrail workspace navigation. Every linked section is finished;
  * planned sections are added here only when their page exists. Labels are
  * translated from the UI language cookie.
  */
@@ -86,21 +87,28 @@ export default async function AppLayout({
       <ScrollRestoration />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-neutral-900 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-surface"
       >
         Skip to content
       </a>
 
-      <aside className="hidden w-64 shrink-0 border-r border-neutral-200 bg-white px-4 py-5 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:overflow-y-auto">
-        <Link href="/app" className="flex items-center gap-2.5 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-sm font-semibold text-white">
-            D
-          </span>
+      <aside className="hidden w-64 shrink-0 border-r border-border bg-surface px-4 py-5 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:overflow-y-auto">
+        <Link
+          href="/app"
+          className="flex min-h-11 items-center gap-2.5 rounded-control px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <img
+            src="/favicon.png"
+            alt=""
+            width={32}
+            height={32}
+            className="size-8 shrink-0 rounded-lg"
+          />
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold tracking-tight text-neutral-900">
-              DevRel Attribution
+            <span className="block truncate font-heading text-[17px] leading-tight font-bold tracking-[-0.04em] text-ink">
+              BuildTrail
             </span>
-            <span className="block text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+            <span className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Workspace
             </span>
           </span>
@@ -119,19 +127,19 @@ export default async function AppLayout({
 
         <SidebarNav items={navigation} />
 
-        <div className="mt-auto border-t border-neutral-200 pt-4">
+        <div className="mt-auto border-t border-border pt-4">
           <div className="mb-3">
             <LanguageSwitcher current={locale} />
           </div>
           <div className="flex items-center gap-2.5 px-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-700">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-xs font-semibold text-ink">
               {initials}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-medium text-neutral-900">
+              <span className="block truncate text-sm font-medium text-ink">
                 {context.user.name}
               </span>
-              <span className="block truncate text-xs text-neutral-500">
+              <span className="block truncate text-xs text-ink-muted">
                 {context.user.email}
               </span>
             </span>
@@ -140,27 +148,31 @@ export default async function AppLayout({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-neutral-200 bg-white/85 px-4 py-3 backdrop-blur sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface/85 px-4 py-3 backdrop-blur sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
             <MobileNav items={navigation} />
             <Link
               href="/app"
-              className="flex items-center gap-2 text-sm font-semibold tracking-tight text-neutral-900 md:hidden"
+              className="flex min-h-11 items-center gap-2 rounded-control text-sm font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-900 text-xs font-semibold text-white">
-                D
-              </span>
-              DevRel Attribution
+              <img
+                src="/favicon.png"
+                alt=""
+                width={28}
+                height={28}
+                className="size-7 shrink-0 rounded-lg"
+              />
+              BuildTrail
             </Link>
-            <span className="hidden text-sm font-medium text-neutral-500 md:inline">
-              {activeMembership?.organisationName ?? "DevRel workspace"}
+            <span className="hidden truncate text-sm font-medium text-ink-muted md:inline">
+              {activeMembership?.organisationName ?? "BuildTrail workspace"}
             </span>
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden sm:block">
               <LanguageSwitcher current={locale} />
             </div>
-            <span className="hidden text-sm text-neutral-600 sm:inline">
+            <span className="hidden text-sm text-ink-muted sm:inline">
               {context.user.name}
             </span>
             <SignOutButton />

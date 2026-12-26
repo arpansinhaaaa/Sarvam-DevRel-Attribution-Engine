@@ -2,138 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Icon } from "./ui-icons";
+import { buttonSecondary, fieldClass, panelClass } from "./ui-styles";
 
 export type WorkspaceNavItem = {
   label: string;
   href: string;
   icon: string;
 };
-
-const ICONS: Record<string, ReactNode> = {
-  overview: (
-    <path d="M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z" />
-  ),
-  ambassadors: (
-    <>
-      <circle cx="7" cy="7" r="2.5" />
-      <path d="M2.5 16a4.5 4.5 0 0 1 9 0" />
-      <circle cx="14" cy="8" r="2" />
-      <path d="M12.5 16a3.5 3.5 0 0 1 5 0" />
-    </>
-  ),
-  journeys: (
-    <>
-      <circle cx="5" cy="5" r="1.5" />
-      <circle cx="15" cy="15" r="1.5" />
-      <path d="M6.5 5H11a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h4.5" />
-    </>
-  ),
-  graph: (
-    <>
-      <circle cx="5" cy="5" r="2" />
-      <circle cx="15" cy="5" r="2" />
-      <circle cx="10" cy="15" r="2" />
-      <path d="M6.5 6.5 9 13M13.5 6.5 11 13M7 5h6" />
-    </>
-  ),
-  events: (
-    <>
-      <rect x="3" y="5" width="14" height="12" rx="2" />
-      <path d="M3 9h14M7 3v4M13 3v4" />
-    </>
-  ),
-  campaigns: (
-    <>
-      <path d="M4 5h12l-2 4 2 4H4z" />
-      <path d="M4 5v12" />
-    </>
-  ),
-  projects: (
-    <path d="M3 6a1 1 0 0 1 1-1h4l1.5 2H16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
-  ),
-  leaderboards: <path d="M4 16V9M10 16V4M16 16v-5" />,
-  geography: (
-    <>
-      <path d="M10 17s5-4.5 5-9a5 5 0 0 0-10 0c0 4.5 5 9 5 9z" />
-      <circle cx="10" cy="8" r="1.8" />
-    </>
-  ),
-  analytics: (
-    <>
-      <path d="M3 16h14" />
-      <path d="M5 13l3-4 3 2 4-6" />
-    </>
-  ),
-  insights: (
-    <path d="M10 3l1.8 4.2L16 9l-4.2 1.8L10 15l-1.8-4.2L4 9l4.2-1.8z" />
-  ),
-  assistant: (
-    <>
-      <path d="M4 5h12a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9l-3 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
-      <path d="M7 9h6M7 11.5h3" />
-    </>
-  ),
-  translate: (
-    <>
-      <circle cx="10" cy="10" r="6.5" />
-      <path d="M3.5 10h13M10 3.5c2 2 2 11 0 13M10 3.5c-2 2-2 11 0 13" />
-    </>
-  ),
-  documents: (
-    <>
-      <path d="M6 3h5l3 3v11H6z" />
-      <path d="M11 3v3h3M8.5 10h3M8.5 13h3" />
-    </>
-  ),
-  voice: (
-    <>
-      <rect x="8" y="3" width="4" height="8" rx="2" />
-      <path d="M5.5 9.5a4.5 4.5 0 0 0 9 0M10 14v3M7.5 17h5" />
-    </>
-  ),
-  studio: (
-    <>
-      <path d="M4 16l1-4 8-8 3 3-8 8z" />
-      <path d="M12 5l3 3" />
-    </>
-  ),
-  reports: (
-    <>
-      <path d="M6 3h6l3 3v11H6z" />
-      <path d="M9 10h4M9 13h4" />
-    </>
-  ),
-  integrations: (
-    <>
-      <path d="M8 4v4M12 4v4M6 8h8v3a4 4 0 0 1-8 0z" />
-      <path d="M10 15v2" />
-    </>
-  ),
-  settings: (
-    <>
-      <circle cx="10" cy="10" r="2.5" />
-      <path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.5 1.5M13.5 13.5 15 15M15 5l-1.5 1.5M6.5 13.5 5 15" />
-    </>
-  ),
-};
-
-function NavIcon({ name }: { name: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className="h-4 w-4 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {ICONS[name] ?? ICONS.overview}
-    </svg>
-  );
-}
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/app") return pathname === "/app";
@@ -158,13 +35,13 @@ function NavLinks({
             href={item.href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+            className={`flex min-h-11 items-center gap-2.5 rounded-control px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
               active
-                ? "bg-neutral-900 text-white shadow-sm"
-                : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
+                ? "bg-brand text-on-brand shadow-[0_5px_12px_color-mix(in_srgb,var(--accent-1)_24%,transparent)]"
+                : "text-ink hover:bg-brand-soft"
             }`}
           >
-            <NavIcon name={item.icon} />
+            <Icon name={item.icon} size={20} tone={active ? "filled" : undefined} />
             {item.label}
           </Link>
         );
@@ -173,9 +50,128 @@ function NavLinks({
   );
 }
 
+export function WorkspaceSearch({ items }: { items: WorkspaceNavItem[] }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+      inputRef.current?.focus();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    setQuery("");
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
+    triggerRef.current?.focus();
+  }
+
+  const normalized = query.trim().toLowerCase();
+  const matches = normalized
+    ? items.filter(
+        (item) =>
+          item.label.toLowerCase().includes(normalized) ||
+          item.href.toLowerCase().includes(normalized),
+      )
+    : items;
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => {
+          setQuery("");
+          setOpen(true);
+        }}
+        className={`${buttonSecondary} w-full justify-start`}
+      >
+        <Icon name="search" size={20} />
+        Search workspace
+      </button>
+      <dialog
+        ref={dialogRef}
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
+        onClose={() => {
+          setOpen(false);
+          setQuery("");
+          triggerRef.current?.focus();
+        }}
+        aria-labelledby={titleId}
+        className={`${panelClass} fixed inset-0 m-auto max-h-[min(90vh,640px)] w-[min(92vw,520px)] overflow-y-auto p-6 text-ink shadow-overlay backdrop:bg-ink/35`}
+      >
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 id={titleId} className="font-heading text-xl font-semibold">
+            Search workspace
+          </h2>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close search"
+            className={buttonSecondary}
+          >
+            <Icon name="error" />
+          </button>
+        </div>
+        <label className="block">
+          <span className="sr-only">Search pages</span>
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search pages"
+            className={fieldClass}
+          />
+        </label>
+        {matches.length > 0 ? (
+          <ul className="mt-4 space-y-1">
+            {matches.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={close}
+                  className="flex min-h-11 items-center gap-2.5 rounded-control px-3 text-sm font-medium text-ink hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  <Icon name={item.icon} size={20} />
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-ink-muted">No matches found.</p>
+        )}
+      </dialog>
+    </>
+  );
+}
+
 export function SidebarNav({ items }: { items: WorkspaceNavItem[] }) {
   return (
     <div className="mt-4">
+      <WorkspaceSearch items={items} />
+      <p className="mb-2 mt-5 flex items-center gap-2 px-3 text-sm font-semibold text-muted">
+        <span
+          aria-hidden="true"
+          className="h-1 w-6 rounded-full bg-linear-to-r from-chart to-highlight"
+        />
+        Workspace
+      </p>
       <NavLinks items={items} />
     </div>
   );
@@ -238,19 +234,9 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
         aria-label="Open navigation"
         aria-expanded={open}
         aria-controls="mobile-navigation"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-border-strong bg-surface text-ink-muted hover:bg-surface-subtle"
+        className="inline-flex size-11 items-center justify-center rounded-control border border-border-strong bg-surface text-ink-muted hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 20 20"
-          className="h-5 w-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        >
-          <path d="M3 5h14M3 10h14M3 15h14" />
-        </svg>
+        <Icon name="menu" size={20} />
       </button>
 
       {open ? (
@@ -259,7 +245,7 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
             type="button"
             aria-label="Close navigation"
             onClick={closeNav}
-            className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink/35 backdrop-blur-sm"
           />
           <div
             ref={drawerRef}
@@ -270,27 +256,17 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
             className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface p-4 shadow-overlay"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                DevRel workspace
+              <span className="font-heading text-sm font-semibold text-ink">
+                BuildTrail
               </span>
               <button
                 ref={closeButtonRef}
                 type="button"
                 onClick={closeNav}
                 aria-label="Close navigation"
-                className="rounded-md p-1 text-ink-muted hover:bg-surface-subtle"
+                className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                >
-                  <path d="M5 5l10 10M15 5 5 15" />
-                </svg>
+                <Icon name="close" size={20} />
               </button>
             </div>
             <div className="mt-4 flex-1 overflow-y-auto">

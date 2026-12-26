@@ -1,7 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Alert, ProvenanceBadge } from "@/components/ui";
+import {
+  Alert,
+  buttonPrimary,
+  buttonSecondary,
+  fieldClass,
+  ProvenanceBadge,
+} from "@/components/ui";
 import VoiceNoteButton from "@/components/voice-note-button";
 
 export type CopilotEvidence = {
@@ -139,7 +145,7 @@ export default function CopilotChat({
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+        <p className="text-xs font-medium uppercase tracking-wider text-muted">
           Suggested questions
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -149,7 +155,7 @@ export default function CopilotChat({
               type="button"
               onClick={() => void ask(item)}
               disabled={pending}
-              className="rounded-full border border-neutral-300 bg-white px-3 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:bg-neutral-50 disabled:opacity-60"
+              className="min-h-11 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors enabled:hover:border-brand enabled:hover:bg-brand-soft enabled:hover:text-indigo disabled:opacity-60"
             >
               {item}
             </button>
@@ -174,13 +180,13 @@ export default function CopilotChat({
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Ask about ambassadors, sources, campaigns, retention or geography..."
-          className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-900"
+          className={`${fieldClass} py-2.5`}
         />
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="submit"
-            disabled={pending}
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
+            disabled={pending || !question.trim()}
+            className={buttonPrimary}
           >
             {pending ? "Thinking..." : "Ask Copilot"}
           </button>
@@ -204,7 +210,7 @@ export default function CopilotChat({
             <button
               type="button"
               onClick={() => void ask(lastQuestion)}
-              className="rounded-control border border-border-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
+              className={buttonSecondary}
             >
               Retry
             </button>
@@ -214,22 +220,22 @@ export default function CopilotChat({
       {audioError ? <Alert tone="warning">{audioError}</Alert> : null}
 
       {pending ? (
-        <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-500 shadow-sm">
+        <div className="flex items-center gap-2 rounded-panel border border-line bg-surface p-4 text-sm text-muted shadow-panel">
           <span className="flex gap-1" aria-hidden="true">
-            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.2s]" />
-            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.1s]" />
-            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted [animation-delay:-0.2s]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted [animation-delay:-0.1s]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted" />
           </span>
           Checking stored aggregates...
         </div>
       ) : null}
 
       {answers.length === 0 && !pending ? (
-        <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50/60 p-6 text-center">
-          <p className="text-sm font-medium text-neutral-900">
+        <div className="rounded-panel border border-dashed border-line bg-page/60 p-6 text-center">
+          <p className="text-sm font-medium text-ink">
             Ask a question to get started
           </p>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-muted">
             Answers use stored aggregates only, and every answer shows its
             evidence and caveats.
           </p>
@@ -239,16 +245,16 @@ export default function CopilotChat({
           {answers.map((answer, index) => (
             <li
               key={`${answer.question}-${index}`}
-              className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+              className="rounded-panel border border-line bg-surface p-4 shadow-panel"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <p className="text-sm font-semibold text-neutral-900">
+                <p className="text-sm font-semibold text-ink">
                   {answer.question}
                 </p>
                 <button
                   type="button"
                   onClick={() => void listen(answer, index)}
-                  className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
+                  className={buttonSecondary}
                 >
                   {speakingIndex === index ? "Stop audio" : "Listen"}
                 </button>
@@ -262,28 +268,28 @@ export default function CopilotChat({
                   }
                   tone={answer.liveModelCall ? "blue" : "neutral"}
                 />
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-muted">
                   model {answer.modelId} · {answer.periodLabel}
                 </span>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-neutral-800">
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">
                 {answer.answer}
               </p>
 
               {answer.evidence.length > 0 ? (
                 <div className="mt-4">
-                  <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted">
                     Evidence
                   </p>
                   <ul className="mt-1.5 flex flex-wrap gap-2">
                     {answer.evidence.map((item) => (
                       <li
                         key={item.key}
-                        className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1 text-xs text-neutral-700"
+                        className="rounded-control border border-line bg-page px-2 py-1 text-xs text-ink"
                       >
                         <span className="font-medium">{item.label}:</span>{" "}
                         {item.value}{" "}
-                        <span className="text-neutral-500">
+                        <span className="text-muted">
                           (
                           {PROVENANCE_LABEL[item.provenance] ??
                             item.provenance}
@@ -297,10 +303,10 @@ export default function CopilotChat({
 
               {answer.caveats.length > 0 ? (
                 <div className="mt-4">
-                  <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted">
                     Caveats
                   </p>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-neutral-600">
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-muted">
                     {answer.caveats.map((caveat) => (
                       <li key={caveat}>{caveat}</li>
                     ))}

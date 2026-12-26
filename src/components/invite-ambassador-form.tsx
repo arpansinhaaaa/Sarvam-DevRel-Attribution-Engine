@@ -59,21 +59,21 @@ export default function InviteAmbassadorForm({
   }
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold tracking-tight text-neutral-900">
+    <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+      <h2 className="text-base font-semibold tracking-tight text-ink">
         Invite an ambassador
       </h2>
-      <p className="mt-1 text-sm text-neutral-600">
+      <p className="mt-1 text-sm text-ink-muted">
         Creates a pending ambassador record and a secure link that expires
         after 14 days and works only once.
       </p>
       {inviteUrl ? (
-        <div className="mt-4 rounded-md border border-green-200 bg-green-50 p-3">
-          <p className="text-sm font-medium text-green-900">
+        <div className="mt-4 rounded-md border border-success/25 bg-success-bg p-3">
+          <p className="text-sm font-medium text-success">
             Invitation created. Copy this one-time link and send it to the
             ambassador now; it cannot be shown again.
           </p>
-          <p className="mt-2 break-all rounded bg-white px-2 py-1 font-mono text-xs text-green-900">
+          <p className="mt-2 break-all rounded bg-surface px-2 py-1 font-mono text-xs text-success">
             {inviteUrl}
           </p>
         </div>
@@ -82,7 +82,7 @@ export default function InviteAmbassadorForm({
         <div>
           <label
             htmlFor="invite-email"
-            className="block text-sm font-medium text-neutral-700"
+            className="block text-sm font-medium text-ink"
           >
             Ambassador email
           </label>
@@ -93,13 +93,13 @@ export default function InviteAmbassadorForm({
             maxLength={200}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none transition-colors focus:border-brand"
           />
         </div>
         <div>
           <label
             htmlFor="invite-name"
-            className="block text-sm font-medium text-neutral-700"
+            className="block text-sm font-medium text-ink"
           >
             Display name (optional)
           </label>
@@ -109,18 +109,18 @@ export default function InviteAmbassadorForm({
             maxLength={100}
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none transition-colors focus:border-brand"
           />
         </div>
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
             {error}
           </p>
         ) : null}
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Creating invitation..." : "Create invitation"}
         </button>

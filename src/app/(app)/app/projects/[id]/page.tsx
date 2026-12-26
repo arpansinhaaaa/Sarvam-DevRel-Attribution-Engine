@@ -55,7 +55,7 @@ export default async function ProjectDetailPage({
       <div>
         <Link
           href="/app/projects"
-          className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900"
+          className="text-sm text-muted underline decoration-line underline-offset-2 hover:text-ink"
         >
           Back to projects
         </Link>
@@ -75,53 +75,53 @@ export default async function ProjectDetailPage({
       <SectionCard title="Submission details">
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Developer
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               <Link
                 href={`/app/journeys?participantId=${submission.participantId}`}
-                className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                className="underline decoration-line underline-offset-2 hover:decoration-ink"
               >
                 {submission.participantName ?? "Unnamed developer"}
               </Link>
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Submitted
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {formatDateTime(submission.submittedAt)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Campaign
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {submission.campaignName ?? "Not linked"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Event
             </dt>
-            <dd className="mt-1 text-neutral-900">
+            <dd className="mt-1 text-ink">
               {submission.eventName ?? "Not linked"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Repository
             </dt>
-            <dd className="mt-1 break-all text-neutral-900">
+            <dd className="mt-1 break-all text-ink">
               {submission.repositoryUrl ? (
                 <a
                   href={submission.repositoryUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                  className="underline decoration-line underline-offset-2 hover:decoration-ink"
                 >
                   {submission.repositoryUrl}
                 </a>
@@ -131,16 +131,16 @@ export default async function ProjectDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Live demo
             </dt>
-            <dd className="mt-1 break-all text-neutral-900">
+            <dd className="mt-1 break-all text-ink">
               {submission.demoUrl ? (
                 <a
                   href={submission.demoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                  className="underline decoration-line underline-offset-2 hover:decoration-ink"
                 >
                   {submission.demoUrl}
                 </a>
@@ -151,7 +151,7 @@ export default async function ProjectDetailPage({
           </div>
         </dl>
         {submission.description ? (
-          <p className="mt-4 whitespace-pre-wrap text-sm text-neutral-700">
+          <p className="mt-4 whitespace-pre-wrap text-sm text-ink">
             {submission.description}
           </p>
         ) : null}
@@ -177,7 +177,7 @@ export default async function ProjectDetailPage({
           />
         </SectionCard>
       ) : (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-muted">
           Your role can view this project but cannot review it.
         </p>
       )}
@@ -187,12 +187,12 @@ export default async function ProjectDetailPage({
         description="Every decision is stored with the reviewer and reason."
       >
         {submission.reviews.length === 0 ? (
-          <p className="text-sm text-neutral-600">No reviews recorded yet.</p>
+          <p className="text-sm text-muted">No reviews recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Decision</th>
                   <th className="py-2 pr-4 font-medium">Reviewer</th>
                   <th className="py-2 pr-4 font-medium">Reason</th>
@@ -201,17 +201,17 @@ export default async function ProjectDetailPage({
               </thead>
               <tbody>
                 {submission.reviews.map((review) => (
-                  <tr key={review.id} className="border-b border-neutral-100">
-                    <td className="py-2 pr-4 text-neutral-900">
+                  <tr key={review.id} className="border-b border-line">
+                    <td className="py-2 pr-4 text-ink">
                       {review.decision.replaceAll("_", " ")}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-700">
+                    <td className="py-2 pr-4 text-ink">
                       {review.reviewerName ?? "Unknown reviewer"}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-700">
+                    <td className="py-2 pr-4 text-ink">
                       {review.reason ?? "No reason supplied"}
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-muted">
                       {formatDateTime(review.createdAt)}
                     </td>
                   </tr>
@@ -220,7 +220,7 @@ export default async function ProjectDetailPage({
             </table>
           </div>
         )}
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-muted">
           Current status: {projectStatusLabel(submission.status)}.
         </p>
       </SectionCard>

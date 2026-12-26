@@ -6,11 +6,11 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   title: {
-    default: "DevRel Attribution Engine",
-    template: "%s · DevRel Attribution Engine",
+    default: "BuildTrail",
+    template: "%s · BuildTrail",
   },
   description: DESCRIPTION,
-  applicationName: "DevRel Attribution Engine",
+  applicationName: "BuildTrail",
   keywords: [
     "DevRel",
     "developer relations",
@@ -20,15 +20,15 @@ export const metadata: Metadata = {
     "Sarvam AI",
   ],
   openGraph: {
-    title: "DevRel Attribution Engine",
+    title: "BuildTrail",
     description: DESCRIPTION,
     type: "website",
-    siteName: "DevRel Attribution Engine",
+    siteName: "BuildTrail",
     locale: "en_IN",
   },
   twitter: {
     card: "summary_large_image",
-    title: "DevRel Attribution Engine",
+    title: "BuildTrail",
     description: DESCRIPTION,
   },
   robots: {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#171717",
+  themeColor: "#EEF0F7",
 };
 
 export default function RootLayout({

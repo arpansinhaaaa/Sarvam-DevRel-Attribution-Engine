@@ -31,7 +31,7 @@ export type ChatAgentResult = {
   caveats: string[];
 };
 
-const PRODUCT_KNOWLEDGE = `You are the DevRel Assistant inside the DevRel Attribution Engine, a workspace for developer relations teams.
+const PRODUCT_KNOWLEDGE = `You are the DevRel Assistant inside BuildTrail, a workspace for developer relations teams.
 
 What the product does:
 - Tracks ambassadors, events, campaigns, projects, journeys, geography, leaderboards and analytics.

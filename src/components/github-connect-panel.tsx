@@ -84,15 +84,15 @@ export default function GitHubConnectPanel({
   return (
     <div className="space-y-4">
       {connection ? (
-        <div className="rounded-lg border border-neutral-200 p-4">
+        <div className="rounded-lg border border-border p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-neutral-900">
+              <p className="text-sm font-semibold text-ink">
                 {connection.demo
                   ? "GitHub demo mode connected"
                   : `Connected as ${connection.githubLogin ?? "GitHub user"}`}
               </p>
-              <p className="mt-1 text-xs text-neutral-600">
+              <p className="mt-1 text-xs text-ink-muted">
                 {connection.demo
                   ? "Demo repositories and simulated activity are clearly labelled. No live GitHub call is made."
                   : `Scopes: ${connection.scopes.join(", ") || "read:user"}`}
@@ -102,7 +102,7 @@ export default function GitHubConnectPanel({
               type="button"
               disabled={pending !== null}
               onClick={disconnect}
-              className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+              className="rounded-md border border-error/30 px-3 py-1.5 text-sm font-medium text-error hover:bg-error-bg disabled:opacity-60"
             >
               {pending === "disconnect" ? "Disconnecting..." : "Disconnect"}
             </button>
@@ -113,25 +113,25 @@ export default function GitHubConnectPanel({
           {configured ? (
             <a
               href={`/api/integrations/github/connect?organisationId=${organisationId}`}
-              className="inline-block rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white"
+              className="inline-block rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand"
             >
               Connect GitHub
             </a>
           ) : (
-            <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <div className="rounded-md border border-warning/25 bg-warning-bg p-4 text-sm text-warning">
               <p className="font-medium">GitHub OAuth is not configured yet.</p>
               <p className="mt-1">
                 Add these to <code>.env.local</code>, then restart{" "}
                 <code>npm run dev</code>:
               </p>
-              <pre className="mt-2 overflow-x-auto rounded bg-white p-2 text-xs">
+              <pre className="mt-2 overflow-x-auto rounded bg-surface p-2 text-xs">
                 {`GITHUB_CLIENT_ID=your_client_id
 GITHUB_CLIENT_SECRET=your_client_secret`}
               </pre>
               <p className="mt-2">
                 In the GitHub OAuth App, set the Authorization callback URL to:
               </p>
-              <code className="mt-1 block break-all rounded bg-white px-2 py-1 text-xs">
+              <code className="mt-1 block break-all rounded bg-surface px-2 py-1 text-xs">
                 {callbackUrl}
               </code>
             </div>
@@ -141,7 +141,7 @@ GITHUB_CLIENT_SECRET=your_client_secret`}
               type="button"
               disabled={pending !== null}
               onClick={enableDemo}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
             >
               {pending === "demo"
                 ? "Enabling demo mode..."
@@ -151,7 +151,7 @@ GITHUB_CLIENT_SECRET=your_client_secret`}
         </div>
       )}
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}

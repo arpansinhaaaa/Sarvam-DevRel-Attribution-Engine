@@ -34,7 +34,7 @@ export default function CreateIntegrationForm({
 
   if (!canManage) {
     return (
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-ink-muted">
         Only organisation owners and admins can create integrations.
       </p>
     );
@@ -77,20 +77,20 @@ export default function CreateIntegrationForm({
   return (
     <div className="space-y-3">
       {created ? (
-        <div className="rounded-md border border-green-200 bg-green-50 p-3">
-          <p className="text-sm font-medium text-green-900">
+        <div className="rounded-md border border-success/25 bg-success-bg p-3">
+          <p className="text-sm font-medium text-success">
             Integration created. Copy the integration key now; it is shown
             only once.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <code className="break-all rounded bg-white px-2 py-1 text-xs text-green-900">
+            <code className="break-all rounded bg-surface px-2 py-1 text-xs text-success">
               {created.secret}
             </code>
             <CopyButton value={created.secret} label="Copy key" />
           </div>
           <Link
             href={`/app/integrations/${created.id}`}
-            className="mt-2 inline-block text-sm font-medium text-green-900 underline"
+            className="mt-2 inline-block text-sm font-medium text-success underline"
           >
             Open integration setup
           </Link>
@@ -100,7 +100,7 @@ export default function CreateIntegrationForm({
         <div>
           <label
             htmlFor="integration-provider"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Integration type
           </label>
@@ -108,7 +108,7 @@ export default function CreateIntegrationForm({
             id="integration-provider"
             value={provider}
             onChange={(event) => setProvider(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
           >
             {PROVIDERS.map((item) => (
               <option key={item.value} value={item.value}>
@@ -120,7 +120,7 @@ export default function CreateIntegrationForm({
         <div>
           <label
             htmlFor="integration-name"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Name
           </label>
@@ -133,21 +133,21 @@ export default function CreateIntegrationForm({
             placeholder="e.g. Production API gateway"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
           />
         </div>
         <div className="flex items-end">
           <button
             type="submit"
             disabled={pending}
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
           >
             {pending ? "Creating..." : "Create integration"}
           </button>
         </div>
       </form>
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}

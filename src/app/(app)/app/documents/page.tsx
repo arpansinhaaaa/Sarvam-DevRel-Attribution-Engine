@@ -33,7 +33,7 @@ export default async function DocumentsPage() {
         title="What happens to the file"
         description="Files are processed for this request only."
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
           <li>
             Images and PDFs are sent to Document AI (Sarvam Vision) and parsed
             into text.

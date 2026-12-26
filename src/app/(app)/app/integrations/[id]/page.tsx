@@ -90,7 +90,7 @@ curl -X POST "${endpoint}" \\
       <div>
         <Link
           href="/app/integrations"
-          className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900"
+          className="text-sm text-ink-muted underline decoration-border-strong underline-offset-2 hover:text-ink"
         >
           Back to integrations
         </Link>
@@ -128,7 +128,7 @@ curl -X POST "${endpoint}" \\
         description="Send signed events to this URL. The signature is HMAC-SHA256 over `${timestamp}.${rawBody}` using the integration key."
       >
         <div className="flex flex-wrap items-center gap-2">
-          <code className="break-all rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-800">
+          <code className="break-all rounded bg-surface-subtle px-2 py-1 text-xs text-ink">
             {endpoint}
           </code>
           <CopyButton value={endpoint} label="Copy endpoint" />
@@ -162,7 +162,7 @@ curl -X POST "${endpoint}" \\
           />
         </SectionCard>
       ) : (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-ink-muted">
           Only organisation owners and admins can test, rotate or revoke this
           integration.
         </p>
@@ -170,7 +170,7 @@ curl -X POST "${endpoint}" \\
 
       <SectionCard title="Example payload">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <pre className="flex-1 overflow-x-auto rounded-lg bg-neutral-950 p-3 text-xs text-neutral-100">
+          <pre className="flex-1 overflow-x-auto rounded-lg bg-ink p-3 text-xs text-surface">
             {examplePayload}
           </pre>
           <CopyButton value={examplePayload} label="Copy payload" />
@@ -182,7 +182,7 @@ curl -X POST "${endpoint}" \\
         description="Replace INTEGRATION_SECRET with the key you saved when creating or rotating the integration."
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <pre className="flex-1 overflow-x-auto rounded-lg bg-neutral-950 p-3 text-xs text-neutral-100">
+          <pre className="flex-1 overflow-x-auto rounded-lg bg-ink p-3 text-xs text-surface">
             {exampleCurl}
           </pre>
           <CopyButton value={exampleCurl} label="Copy cURL" />
@@ -202,7 +202,7 @@ curl -X POST "${endpoint}" \\
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th className="py-2 pr-4 font-medium">Event</th>
                   <th className="py-2 pr-4 font-medium">External id</th>
                   <th className="py-2 pr-4 font-medium">Provenance</th>
@@ -213,12 +213,12 @@ curl -X POST "${endpoint}" \\
                 {recentEvents.map((event) => (
                   <tr
                     key={event.id}
-                    className="border-b border-neutral-100 align-top"
+                    className="border-b border-line align-top"
                   >
-                    <td className="py-2 pr-4 font-medium text-neutral-900">
+                    <td className="py-2 pr-4 font-medium text-ink">
                       {event.eventName}
                     </td>
-                    <td className="py-2 pr-4 break-all text-xs text-neutral-600">
+                    <td className="py-2 pr-4 break-all text-xs text-ink-muted">
                       {event.externalEventId}
                     </td>
                     <td className="py-2 pr-4">
@@ -234,7 +234,7 @@ curl -X POST "${endpoint}" \\
                         />
                       </div>
                     </td>
-                    <td className="py-2 text-neutral-600">
+                    <td className="py-2 text-ink-muted">
                       {formatDateTime(event.occurredAt)}
                     </td>
                   </tr>

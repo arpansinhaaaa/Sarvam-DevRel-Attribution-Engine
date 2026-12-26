@@ -36,7 +36,7 @@ export default async function InsightsPage() {
         actions={
           <Link
             href="/app/settings"
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             AI model settings
           </Link>
@@ -59,7 +59,7 @@ export default async function InsightsPage() {
         title="How the Copilot stays honest"
         description="The same rules apply to every AI feature in this workspace."
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
           <li>
             Only allow-listed metric intents run: top ambassadors, sources,
             campaign funnels, retention, geography and the programme overview.
@@ -81,7 +81,7 @@ export default async function InsightsPage() {
             clearly labelled as a deterministic fallback.
           </li>
         </ul>
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-muted">
           Primary chat model: {aiSettings.primaryChatModel} · fallback:{" "}
           {aiSettings.fallbackChatModel} · voice input: {DEFAULT_STT_MODEL_ID}{" "}
           · audio summary: {DEFAULT_TTS_MODEL_ID}

@@ -77,7 +77,7 @@ export default async function AmbassadorEventsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-border text-xs tracking-wide text-ink-muted uppercase">
                   <th className="py-2 pr-4 font-medium">Event</th>
                   <th className="py-2 pr-4 font-medium">Type</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
@@ -87,40 +87,37 @@ export default async function AmbassadorEventsPage() {
                   <th className="py-2 text-right font-medium">Attended</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border">
                 {rows.map((row) => {
                   const location = [row.cityName, row.stateName]
                     .filter(Boolean)
                     .join(", ");
                   return (
-                    <tr
-                      key={row.id}
-                      className="border-b border-neutral-100 align-top"
-                    >
-                      <td className="py-3 pr-4 font-medium text-neutral-900">
+                    <tr key={row.id} className="align-top">
+                      <td className="py-3 pr-4 font-medium text-ink">
                         <Link
                           href={`/ambassador/events/${row.id}`}
-                          className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                          className="underline decoration-border underline-offset-2 hover:decoration-brand"
                         >
                           {row.name}
                         </Link>
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-ink-muted">
                         {eventTypeLabel(row.eventType)}
                       </td>
                       <td className="py-3 pr-4">
                         <StatusBadge status={row.status} />
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-ink-muted">
                         {formatDate(row.startsAt)}
                       </td>
-                      <td className="py-3 pr-4 text-neutral-600">
+                      <td className="py-3 pr-4 text-ink-muted">
                         {location || "Not specified"}
                       </td>
-                      <td className="py-3 pr-4 text-right tabular-nums text-neutral-700">
+                      <td className="py-3 pr-4 text-right tabular-nums text-ink">
                         {row.registrations}
                       </td>
-                      <td className="py-3 text-right tabular-nums text-neutral-700">
+                      <td className="py-3 text-right tabular-nums text-ink">
                         {row.attendance}
                       </td>
                     </tr>

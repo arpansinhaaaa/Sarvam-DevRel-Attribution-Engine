@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { buttonPrimary, fieldClass } from "@/components/ui";
 
 export type AiModelOption = {
   id: string;
@@ -33,10 +34,10 @@ export default function AiModelPicker({
 
   if (!canConfigure) {
     return (
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-muted">
         Only organisation owners and admins can change AI models. Current
-        primary: <span className="font-medium text-neutral-900">{initialPrimary}</span>.
-        Fallback: <span className="font-medium text-neutral-900">{initialFallback}</span>.
+        primary: <span className="font-medium text-ink">{initialPrimary}</span>.
+        Fallback: <span className="font-medium text-ink">{initialFallback}</span>.
       </p>
     );
   }
@@ -77,8 +78,7 @@ export default function AiModelPicker({
     }
   }
 
-  const selectClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
+  const selectClass = `mt-1 ${fieldClass}`;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -86,7 +86,7 @@ export default function AiModelPicker({
         <div>
           <label
             htmlFor="ai-primary-model"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Primary chat model
           </label>
@@ -103,14 +103,14 @@ export default function AiModelPicker({
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-muted">
             {models.find((model) => model.id === primary)?.notes}
           </p>
         </div>
         <div>
           <label
             htmlFor="ai-fallback-model"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Fallback chat model
           </label>
@@ -127,25 +127,31 @@ export default function AiModelPicker({
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-muted">
             Used when the primary model fails or is slow.
           </p>
         </div>
       </div>
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-control border border-error/25 bg-error-bg px-3 py-2 text-sm text-error"
+        >
           {error}
         </p>
       ) : null}
       {message ? (
-        <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">
+        <p
+          role="status"
+          className="rounded-control border border-success/25 bg-success-bg px-3 py-2 text-sm text-success"
+        >
           {message}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className={buttonPrimary}
       >
         {pending ? "Saving..." : "Save AI models"}
       </button>

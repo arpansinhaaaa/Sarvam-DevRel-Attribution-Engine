@@ -85,14 +85,14 @@ export default function ParticipantRecordForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
+    "mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm outline-none transition-colors focus:border-brand";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div>
         <label
           htmlFor={`${kind}-participant`}
-          className="block text-xs font-medium text-neutral-700"
+          className="block text-xs font-medium text-ink"
         >
           Existing participant
         </label>
@@ -118,7 +118,7 @@ export default function ParticipantRecordForm({
           <div>
             <label
               htmlFor={`${kind}-name`}
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Participant name
             </label>
@@ -134,7 +134,7 @@ export default function ParticipantRecordForm({
           <div>
             <label
               htmlFor={`${kind}-email`}
-              className="block text-xs font-medium text-neutral-700"
+              className="block text-xs font-medium text-ink"
             >
               Email (optional, stored protected)
             </label>
@@ -149,14 +149,14 @@ export default function ParticipantRecordForm({
           </div>
         </>
       ) : null}
-      {error ? <p className="text-xs text-red-700">{error}</p> : null}
+      {error ? <p className="text-xs text-error">{error}</p> : null}
       {message ? (
-        <p className="text-xs text-green-700">{message}</p>
+        <p className="text-xs text-success">{message}</p>
       ) : null}
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
       >
         {pending
           ? "Recording..."

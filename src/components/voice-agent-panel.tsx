@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import {
   Alert,
   buttonPrimary,
+  fieldClass,
   ProvenanceBadge,
 } from "@/components/ui";
 import Markdown from "@/components/markdown";
@@ -91,13 +92,13 @@ export default function VoiceAgentPanel({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Language
           </span>
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+            className={fieldClass}
           >
             {SARVAM_LANGUAGES.map((item) => (
               <option key={item.code} value={item.code}>
@@ -118,7 +119,7 @@ export default function VoiceAgentPanel({
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="min-w-0 flex-1 text-sm">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">
             Or type a message
           </span>
           <input
@@ -126,13 +127,13 @@ export default function VoiceAgentPanel({
             onChange={(event) => setText(event.target.value)}
             maxLength={2000}
             placeholder="Ask the voice agent..."
-            className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm"
+            className={fieldClass}
           />
         </label>
         <button
           type="button"
           onClick={() => void send(text)}
-          disabled={pending}
+          disabled={pending || !text.trim()}
           className={buttonPrimary}
         >
           {pending ? "Thinking..." : "Send"}
@@ -142,7 +143,7 @@ export default function VoiceAgentPanel({
       {error ? <Alert tone="danger">{error}</Alert> : null}
 
       {result ? (
-        <div className="space-y-3 rounded-card border border-border bg-surface-muted/60 p-4">
+        <div className="space-y-3 rounded-panel border border-line bg-page/60 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <ProvenanceBadge
               label={
@@ -158,13 +159,13 @@ export default function VoiceAgentPanel({
             ) : null}
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">
               You said
             </p>
             <p className="mt-1 text-sm text-ink">{result.transcript}</p>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">
               Agent reply
             </p>
             <div className="mt-1">
@@ -179,7 +180,7 @@ export default function VoiceAgentPanel({
             />
           ) : null}
           {result.caveats.length > 0 ? (
-            <ul className="list-disc space-y-1 pl-5 text-xs text-ink-muted">
+            <ul className="list-disc space-y-1 pl-5 text-xs text-muted">
               {result.caveats.map((caveat) => (
                 <li key={caveat}>{caveat}</li>
               ))}

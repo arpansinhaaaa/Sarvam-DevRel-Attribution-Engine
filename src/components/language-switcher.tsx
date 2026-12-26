@@ -29,14 +29,14 @@ export default function LanguageSwitcher({
   }
 
   return (
-    <label className="flex items-center justify-between gap-2 px-2 text-xs text-neutral-500">
+    <label className="flex items-center justify-between gap-2 px-2 text-xs text-ink-muted">
       <span>Language</span>
       <select
         value={current}
         onChange={(event) => change(event.target.value)}
         disabled={pending}
         aria-label="Workspace language"
-        className="rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-xs text-neutral-700"
+        className="min-h-11 rounded-control border border-border bg-surface px-2 text-xs text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
       >
         {UI_LOCALES.map((locale) => (
           <option key={locale.code} value={locale.code}>

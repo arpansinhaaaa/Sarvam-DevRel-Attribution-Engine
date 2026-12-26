@@ -162,7 +162,7 @@ export default function GitHubRepositoryPicker({
   return (
     <div className="space-y-4">
       {demo ? (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="rounded-md border border-warning/25 bg-warning-bg px-3 py-2 text-sm text-warning">
           Demo mode: these sample repositories and their activity are clearly
           labelled simulated data.
         </p>
@@ -171,7 +171,7 @@ export default function GitHubRepositoryPicker({
         <div>
           <label
             htmlFor="github-participant"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Link selected repositories to a developer (optional)
           </label>
@@ -179,7 +179,7 @@ export default function GitHubRepositoryPicker({
             id="github-participant"
             value={participantId}
             onChange={(event) => setParticipantId(event.target.value)}
-            className="mt-1 w-full max-w-sm rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
+            className="mt-1 w-full max-w-sm rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
           >
             <option value="">No developer link</option>
             {participants.map((participant) => (
@@ -194,14 +194,14 @@ export default function GitHubRepositoryPicker({
       {error ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="flex flex-wrap items-center gap-2 rounded-md bg-error-bg px-3 py-2 text-sm text-error"
         >
           <span>{error}</span>
           {!loading ? (
             <button
               type="button"
               onClick={() => void loadRepositories()}
-              className="rounded-md border border-red-300 bg-white px-2 py-0.5 text-xs font-medium text-red-700 hover:bg-red-50"
+              className="rounded-md border border-error/30 bg-surface px-2 py-0.5 text-xs font-medium text-error hover:bg-error-bg"
             >
               Retry
             </button>
@@ -210,13 +210,13 @@ export default function GitHubRepositoryPicker({
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-neutral-600">Loading repositories...</p>
+        <p className="text-sm text-ink-muted">Loading repositories...</p>
       ) : repositories.length === 0 ? (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-ink-muted">
           No repositories available. Check the GitHub connection and scopes.
         </p>
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200">
+        <ul className="divide-y divide-line rounded-lg border border-border">
           {repositories.map((repo) => {
             const linked = linkedByGithubId.get(repo.id);
             return (
@@ -225,16 +225,16 @@ export default function GitHubRepositoryPicker({
                 className="flex flex-wrap items-center justify-between gap-3 p-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-neutral-900">
+                  <p className="text-sm font-medium text-ink">
                     {repo.fullName}
                     {repo.isDemo ? (
-                      <span className="ml-2 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] text-amber-700">
+                      <span className="ml-2 rounded border border-warning/25 bg-warning-bg px-1.5 py-0.5 text-[11px] text-warning">
                         Demo repository
                       </span>
                     ) : null}
                   </p>
                   {repo.description ? (
-                    <p className="mt-0.5 text-xs text-neutral-600">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       {repo.description}
                     </p>
                   ) : null}
@@ -246,7 +246,7 @@ export default function GitHubRepositoryPicker({
                         type="button"
                         disabled={pending !== null}
                         onClick={() => syncRepository(linked)}
-                        className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-60"
+                        className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-page disabled:opacity-60"
                       >
                         {pending === `sync:${linked.id}`
                           ? "Syncing..."
@@ -256,7 +256,7 @@ export default function GitHubRepositoryPicker({
                         type="button"
                         disabled={pending !== null}
                         onClick={() => unlinkRepository(linked)}
-                        className="rounded-md border border-red-300 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+                        className="rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
                       >
                         {pending === `unlink:${linked.id}`
                           ? "Unlinking..."
@@ -268,7 +268,7 @@ export default function GitHubRepositoryPicker({
                       type="button"
                       disabled={pending !== null}
                       onClick={() => linkRepository(repo)}
-                      className="rounded-lg bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60"
+                      className="rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-on-brand disabled:opacity-60"
                     >
                       {pending === `link:${repo.id}`
                         ? "Linking..."

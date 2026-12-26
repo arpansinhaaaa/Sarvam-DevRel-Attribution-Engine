@@ -74,7 +74,7 @@ export default async function LeaderboardsPage({
         actions={
           <Link
             href="/app/settings"
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Score settings
           </Link>
@@ -97,13 +97,13 @@ export default async function LeaderboardsPage({
         }}
       />
 
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-muted">
         Active score configuration:{" "}
-        <span className="font-medium text-neutral-900">
+        <span className="font-medium text-ink">
           {result.scoreConfig.name}
         </span>{" "}
         ({result.scoreConfig.rubricVersion}). API telemetry:{" "}
-        <span className="font-medium text-neutral-900">
+        <span className="font-medium text-ink">
           {result.telemetryConnected ? "connected" : "not connected"}
         </span>
         .
@@ -139,7 +139,7 @@ export default async function LeaderboardsPage({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                    <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                       <th className="py-2 pr-4 font-medium">Rank</th>
                       <th className="py-2 pr-4 font-medium">Ambassador</th>
                       <th className="py-2 pr-4 font-medium">Location</th>
@@ -159,31 +159,31 @@ export default async function LeaderboardsPage({
                     {board.rows.slice(0, 10).map((row) => (
                       <tr
                         key={row.ambassadorId}
-                        className="border-b border-neutral-100"
+                        className="border-b border-line"
                       >
-                        <td className="py-2 pr-4 tabular-nums text-neutral-600">
+                        <td className="py-2 pr-4 tabular-nums text-muted">
                           {row.rank}
                         </td>
-                        <td className="py-2 pr-4 font-medium text-neutral-900">
+                        <td className="py-2 pr-4 font-medium text-ink">
                           <Link
                             href={`/app/ambassadors/${row.ambassadorId}`}
-                            className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
+                            className="underline decoration-line underline-offset-2 hover:decoration-ink"
                           >
                             {row.displayName}
                           </Link>
                         </td>
-                        <td className="py-2 pr-4 text-neutral-600">
+                        <td className="py-2 pr-4 text-muted">
                           {[row.cityName, row.stateName]
                             .filter(Boolean)
                             .join(", ") || "Not provided"}
                         </td>
-                        <td className="py-2 pr-4 text-right tabular-nums text-neutral-900">
+                        <td className="py-2 pr-4 text-right tabular-nums text-ink">
                           {formatValue(row.value, board.unit)}
                         </td>
-                        <td className="py-2 pr-4 text-right tabular-nums text-neutral-600">
+                        <td className="py-2 pr-4 text-right tabular-nums text-muted">
                           {formatDelta(row.delta, board.unit)}
                         </td>
-                        <td className="py-2 pr-4 text-right tabular-nums text-neutral-600">
+                        <td className="py-2 pr-4 text-right tabular-nums text-muted">
                           {row.sampleSize ?? "-"}
                         </td>
                         <td className="py-2">

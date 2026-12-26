@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import SignupForm from "@/components/signup-form";
 import { getCurrentUser } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Create your workspace",
+};
 
 /**
  * Signup entry point. With ?invite=token the new account accepts an

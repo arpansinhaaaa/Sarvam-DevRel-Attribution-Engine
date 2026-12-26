@@ -29,13 +29,13 @@ const TYPE_LABEL: Record<EvidenceNode["type"], string> = {
 };
 
 const TYPE_FILL: Record<EvidenceNode["type"], string> = {
-  campaign: "#ede9fe",
-  source: "#dbeafe",
-  developer: "#cffafe",
-  api_event: "#dcfce7",
-  repository: "#f3f4f6",
-  project: "#fef3c7",
-  outcome: "#d1fae5",
+  campaign: "color-mix(in srgb, var(--accent-1) 14%, var(--ds-surface))",
+  source: "color-mix(in srgb, var(--accent-2) 14%, var(--ds-surface))",
+  developer: "color-mix(in srgb, var(--accent-3) 28%, var(--ds-surface))",
+  api_event: "var(--ds-success-bg)",
+  repository: "var(--ds-neutral-bg)",
+  project: "var(--ds-warning-bg)",
+  outcome: "color-mix(in srgb, var(--ds-success) 16%, var(--ds-surface))",
 };
 
 const COLUMN_X = [40, 200, 360, 520, 680];
@@ -95,7 +95,7 @@ export default function EvidenceGraphView({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white p-2 shadow-sm">
+      <div className="overflow-x-auto rounded-panel border border-line bg-surface p-2 shadow-panel">
         <svg
           width={SVG_WIDTH}
           height={layout.height}
@@ -115,13 +115,13 @@ export default function EvidenceGraphView({
                   y1={from.y}
                   x2={to.x}
                   y2={to.y}
-                  stroke={
-                    selected
-                      ? "#2563eb"
+                  style={{
+                    stroke: selected
+                      ? "var(--accent-1)"
                       : edge.simulated
-                        ? "#f59e0b"
-                        : "#d4d4d4"
-                  }
+                        ? "var(--ds-warning)"
+                        : "var(--ds-border)",
+                  }}
                   strokeWidth={selected ? 2.5 : 1.5}
                   strokeDasharray={edge.simulated ? "5 4" : undefined}
                 />
@@ -152,8 +152,12 @@ export default function EvidenceGraphView({
                   width={NODE_W}
                   height={NODE_H}
                   rx={8}
-                  fill={TYPE_FILL[node.type]}
-                  stroke={node.simulated ? "#f59e0b" : "#d4d4d4"}
+                  style={{
+                    fill: TYPE_FILL[node.type],
+                    stroke: node.simulated
+                      ? "var(--ds-warning)"
+                      : "var(--ds-border)",
+                  }}
                   strokeWidth={node.simulated ? 2 : 1}
                 />
                 <text
@@ -162,7 +166,7 @@ export default function EvidenceGraphView({
                   textAnchor="middle"
                   fontSize={11}
                   fontWeight={600}
-                  fill="#171717"
+                  style={{ fill: "var(--ds-text)" }}
                 >
                   {truncate(node.label)}
                 </text>
@@ -171,7 +175,7 @@ export default function EvidenceGraphView({
                   y={position.y + 34}
                   textAnchor="middle"
                   fontSize={9}
-                  fill="#525252"
+                  style={{ fill: "var(--ds-muted)" }}
                 >
                   {truncate(node.sublabel ?? TYPE_LABEL[node.type], 24)}
                 </text>
@@ -182,31 +186,31 @@ export default function EvidenceGraphView({
         </svg>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
+      <div className="flex flex-wrap items-center gap-3 rounded-control border border-line bg-page px-3 py-2 text-xs text-muted">
         {Object.entries(TYPE_LABEL).map(([type, label]) => (
           <span key={type} className="inline-flex items-center gap-1.5">
             <span
-              className="inline-block h-3 w-3 rounded border border-neutral-300"
+              className="inline-block h-3 w-3 rounded border border-line"
               style={{ backgroundColor: TYPE_FILL[type as EvidenceNode["type"]] }}
             />
             {label}
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-amber-500" />
+          <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-warning" />
           Simulated
         </span>
       </div>
 
-      <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+      <div className="rounded-panel border border-line bg-page p-4">
         {selectedEdge ? (
           <div>
-            <p className="text-sm font-semibold text-neutral-900">
+            <p className="text-sm font-semibold text-ink">
               {nodeById.get(selectedEdge.from)?.label ?? selectedEdge.from} →{" "}
               {nodeById.get(selectedEdge.to)?.label ?? selectedEdge.to}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-neutral-600">
+              <span className="text-xs text-muted">
                 {selectedEdge.label}
               </span>
               {selectedEdge.evidence.provenanceLabel ? (
@@ -227,10 +231,10 @@ export default function EvidenceGraphView({
                 <ProvenanceBadge label="Simulated" tone="amber" />
               ) : null}
             </div>
-            <p className="mt-2 text-sm text-neutral-700">
+            <p className="mt-2 text-sm text-ink">
               {selectedEdge.evidence.detail}
             </p>
-            <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
+            <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
               <div>
                 <dt className="inline font-medium">Evidence kind: </dt>
                 <dd className="inline">
@@ -286,7 +290,7 @@ export default function EvidenceGraphView({
             </dl>
           </div>
         ) : (
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-muted">
             Click a connection line in the graph to see the stored record that
             proves it.
           </p>

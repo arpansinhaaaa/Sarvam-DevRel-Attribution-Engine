@@ -20,7 +20,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="rounded bg-neutral-100 px-1 py-0.5 text-[0.85em]"
+          className="rounded bg-surface-subtle px-1 py-0.5 text-[0.85em]"
         >
           {token.slice(1, -1)}
         </code>,
@@ -34,7 +34,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
             href={linkMatch[2]}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-blue-700 underline underline-offset-2"
+            className="font-medium text-indigo underline underline-offset-2"
           >
             {linkMatch[1]}
           </a>,
@@ -91,7 +91,7 @@ export default function Markdown({ text }: { text: string }) {
       blocks.push(
         <pre
           key={key++}
-          className="overflow-x-auto rounded-control border border-border bg-surface p-3 text-xs"
+          className="overflow-x-auto rounded-control border border-line bg-surface p-3 text-xs"
         >
           <code>{codeLines.join("\n")}</code>
         </pre>,
@@ -137,7 +137,7 @@ export default function Markdown({ text }: { text: string }) {
                 {headerCells.map((cell, cellIndex) => (
                   <th
                     key={cellIndex}
-                    className="border border-border bg-surface-muted px-2 py-1 text-left font-medium"
+                    className="border border-line bg-page px-2 py-1 text-left font-medium"
                   >
                     {renderInline(cell, `th${key}-${cellIndex}`)}
                   </th>
@@ -150,7 +150,7 @@ export default function Markdown({ text }: { text: string }) {
                   {row.map((cell, cellIndex) => (
                     <td
                       key={cellIndex}
-                      className="border border-border px-2 py-1 align-top"
+                      className="border border-line px-2 py-1 align-top"
                     >
                       {renderInline(cell, `td${key}-${rowIndex}-${cellIndex}`)}
                     </td>
@@ -165,7 +165,7 @@ export default function Markdown({ text }: { text: string }) {
     }
 
     if (/^\s*---+\s*$/.test(line)) {
-      blocks.push(<hr key={key++} className="border-border" />);
+      blocks.push(<hr key={key++} className="border-line" />);
       i += 1;
       continue;
     }

@@ -68,7 +68,7 @@ export default function ProjectReviewForm({
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900";
+    "mt-1 w-full rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
@@ -76,7 +76,7 @@ export default function ProjectReviewForm({
         <div>
           <label
             htmlFor="project-review-decision"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Decision
           </label>
@@ -98,7 +98,7 @@ export default function ProjectReviewForm({
         <div>
           <label
             htmlFor="project-review-reason"
-            className="block text-xs font-medium text-neutral-700"
+            className="block text-xs font-medium text-ink"
           >
             Reason (optional)
           </label>
@@ -113,19 +113,19 @@ export default function ProjectReviewForm({
         </div>
       </div>
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}
         </p>
       ) : null}
       {message ? (
-        <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">
+        <p className="rounded-md bg-success-bg px-3 py-2 text-sm text-success">
           {message}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
       >
         {pending ? "Recording..." : "Record review"}
       </button>
