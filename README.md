@@ -523,6 +523,10 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis REST token for shared rate limits |
 | `GITHUB_CLIENT_ID` | No | GitHub OAuth client ID |
 | `GITHUB_CLIENT_SECRET` | No | GitHub OAuth client secret |
+| `GOOGLE_CLIENT_ID` | No | Google OAuth client ID for Better Auth sign-in |
+| `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret for Better Auth sign-in |
+| `RESEND_API_KEY` | Recommended | Resend API key for verification and password reset emails |
+| `RESEND_FROM_EMAIL` | Recommended | Verified sender, for example `BuildTrail <noreply@your-domain.com>` |
 | `SARVAM_API_KEY` | No | Sarvam API key. Server-side only. Never use `NEXT_PUBLIC_` |
 | `SARVAM_MODEL_105B` | No | Model ID for Sarvam 105B. Default `sarvam-105b` |
 | `SARVAM_PRISM_MODEL` | No | Model ID for Sarvam Prism. Default `sarvam-prism` |

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import GoogleIcon from "@/components/google-icon";
 import { PublicCard } from "@/components/public-shell";
 import { Alert, buttonPrimary } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
@@ -15,8 +16,10 @@ import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
  */
 export default function SignupForm({
   inviteToken,
+  googleEnabled,
 }: {
   inviteToken: string | null;
+  googleEnabled: boolean;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -42,6 +45,9 @@ export default function SignupForm({
         name,
         email,
         password,
+        callbackURL: invited
+          ? `/invite/${encodeURIComponent(inviteToken)}`
+          : "/app",
       });
       if (signUpError) {
         submittingRef.current = false;
@@ -91,6 +97,30 @@ export default function SignupForm({
     }
   }
 
+  async function handleGoogle() {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setPending(true);
+    setError(null);
+    try {
+      const { error: socialError } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: invited
+          ? `/invite/${encodeURIComponent(inviteToken)}`
+          : "/app",
+      });
+      if (socialError) {
+        submittingRef.current = false;
+        setPending(false);
+        setError(socialError.message ?? "Could not start Google sign-up.");
+      }
+    } catch {
+      submittingRef.current = false;
+      setPending(false);
+      setError("Could not start Google sign-up. Try again.");
+    }
+  }
+
   const inputClass =
     "mt-1 block min-h-11 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:bg-(--ds-neutral-bg) disabled:text-ink-muted";
 
@@ -104,6 +134,24 @@ export default function SignupForm({
           ? "You are joining as an ambassador through a programme invitation."
           : "One BuildTrail account for your DevRel team, with the Ambassador Intelligence Hub inside."}
       </p>
+      {googleEnabled ? (
+        <>
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={pending}
+            className="mt-6 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-ink hover:bg-surface-muted disabled:opacity-60"
+          >
+            <GoogleIcon />
+            Continue with Google
+          </button>
+          <div className="mt-5 flex items-center gap-3 text-xs text-ink-muted">
+            <span className="h-px flex-1 bg-border" />
+            or
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      ) : null}
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
           <label htmlFor="name" className="block text-sm font-semibold text-ink">

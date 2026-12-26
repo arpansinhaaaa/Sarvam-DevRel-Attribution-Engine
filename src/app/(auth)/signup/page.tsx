@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import SignupForm from "@/components/signup-form";
+import { isGoogleAuthConfigured } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -26,5 +27,10 @@ export default async function SignupPage({
       inviteToken ? `/invite/${encodeURIComponent(inviteToken)}` : "/app",
     );
   }
-  return <SignupForm inviteToken={inviteToken} />;
+  return (
+    <SignupForm
+      inviteToken={inviteToken}
+      googleEnabled={isGoogleAuthConfigured()}
+    />
+  );
 }
