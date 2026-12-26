@@ -123,6 +123,7 @@ export type HubTotals = {
   verifiedApiActivations: number;
   projectSubmissions: number;
   verifiedProjects: number;
+  verifiedBuilders?: number;
   repeatParticipants: number;
   referrals: number;
 };
@@ -454,6 +455,7 @@ async function computeMetricsForRangeUncached(
     activationRows,
     firstTouchRows,
     projectRows,
+    verifiedBuilderRows,
     referralRows,
     statusHistoryRows,
   ] = await Promise.all([
@@ -596,6 +598,20 @@ async function computeMetricsForRangeUncached(
         ),
       )
       .groupBy(projectSubmissions.eventId, projectSubmissions.status),
+    db
+      .select({
+        count: sql<number>`count(distinct ${projectSubmissions.participantId})::int`,
+      })
+      .from(projectSubmissions)
+      .where(
+        and(
+          eq(projectSubmissions.organisationId, organisationId),
+          eq(projectSubmissions.status, "approved"),
+          ...(filters.campaignId
+            ? [eq(projectSubmissions.campaignId, filters.campaignId)]
+            : []),
+        ),
+      ),
     db
       .select({
         referrerAmbassadorId: referralRelationships.referrerAmbassadorId,
@@ -1050,6 +1066,7 @@ async function computeMetricsForRangeUncached(
     verifiedProjects: attributedProjectRows
       .filter((row) => row.status === "approved")
       .reduce((sum, row) => sum + row.count, 0),
+    verifiedBuilders: Number(verifiedBuilderRows[0]?.count ?? 0),
     repeatParticipants: Array.from(
       attendanceEventsByParticipant.values(),
     ).filter((set) => set.size > 1).length,

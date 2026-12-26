@@ -8,6 +8,7 @@ import {
   Alert,
   EmptyState,
   Funnel,
+  MetricCard,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui";
 import {
   getHubOverview,
+  getRetentionCohorts,
   listAmbassadorStatusHistoryForOrg,
 } from "@/db/services/hub";
 import {
@@ -94,6 +96,7 @@ export default async function AppOverviewPage({
     colleges,
     campaigns,
     onboarding,
+    retention,
   ] = await Promise.all([
     getHubOverview(filters),
     listRecentEvents({
@@ -114,6 +117,11 @@ export default async function AppOverviewPage({
     listColleges(),
     listCampaignOptions(membership.organisationId),
     getWorkspaceOnboardingState(membership.organisationId),
+    getRetentionCohorts({
+      organisationId: membership.organisationId,
+      from: filters.from,
+      to: filters.to,
+    }),
   ]);
   const cookieStore = await cookies();
   const onboardingDismissed =
@@ -122,6 +130,12 @@ export default async function AppOverviewPage({
   const totals = overview.metrics.totals;
   const telemetryConnected = overview.metrics.telemetryConnected;
   const simulatedCount = verificationCounts.simulated ?? 0;
+  const retainedCohort = retention.cohorts.find(
+    (cohort) => cohort.windowDays === 30,
+  );
+  const retainedDevelopers = retention.connected
+    ? (retainedCohort?.retained ?? 0)
+    : null;
 
   const funnelValues: (number | null)[] = [
     totals.uniqueRegistrations,
@@ -208,6 +222,68 @@ export default async function AppOverviewPage({
 
       <section>
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
+          Developer outcomes
+        </h2>
+        <div className="mt-3 grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+          <MetricCard
+            label="Developers acquired"
+            icon="developers"
+            value={totals.developersAcquired}
+            detail="Unique registered participants"
+          />
+          <MetricCard
+            label="First successful API calls"
+            icon="bolt"
+            value={telemetryConnected ? totals.verifiedApiActivations : null}
+            detail={
+              telemetryConnected
+                ? "Verified integration events only"
+                : "Connect an integration to observe activations"
+            }
+          />
+          <MetricCard
+            label="Repeated API users"
+            icon="repeat"
+            value={productEvents.connected ? productEvents.repeatedApiUsers : null}
+            detail="2+ successful calls or repeated usage"
+          />
+          <MetricCard
+            label="Verified builders"
+            icon="shield"
+            value={totals.verifiedBuilders ?? totals.verifiedProjects}
+            detail="Human-reviewed projects"
+          />
+          <MetricCard
+            label="Retained developers"
+            icon="calendar"
+            value={retainedDevelopers}
+            detail={
+              retention.connected
+                ? "Day 30 cohort with verified activity"
+                : "Connect an integration to observe retention"
+            }
+          />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <StatCard
+            label="Project submissions"
+            value={totals.projectSubmissions}
+          />
+          <StatCard
+            label="Verified projects"
+            value={totals.verifiedProjects}
+            hint="Human-reviewed"
+          />
+          <StatCard
+            label="Attendance conversion"
+            value={formatPercent(totals.attendanceConversion)}
+            hint={`${totals.attendance} attended / ${totals.uniqueRegistrations} unique registrations`}
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Ambassador programme
         </h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -226,44 +302,6 @@ export default async function AppOverviewPage({
           <StatCard
             label="Pending / invited"
             value={totals.pendingAmbassadors}
-          />
-        </div>
-      </section>
-
-      <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
-          Developer outcomes
-        </h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <StatCard
-            label="Developers acquired"
-            value={totals.developersAcquired}
-            hint="Unique registered participants"
-          />
-          <StatCard
-            label="Verified API activations"
-            value={
-              telemetryConnected ? totals.verifiedApiActivations : "Not connected"
-            }
-            hint={
-              telemetryConnected
-                ? "Verified integration events only"
-                : "Connect an integration to observe activations"
-            }
-          />
-          <StatCard
-            label="Project submissions"
-            value={totals.projectSubmissions}
-          />
-          <StatCard
-            label="Verified projects"
-            value={totals.verifiedProjects}
-            hint="Human-reviewed"
-          />
-          <StatCard
-            label="Attendance conversion"
-            value={formatPercent(totals.attendanceConversion)}
-            hint={`${totals.attendance} attended / ${totals.uniqueRegistrations} unique registrations`}
           />
         </div>
       </section>

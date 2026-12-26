@@ -8,11 +8,14 @@ import NotificationBell from "@/components/notification-bell";
 import OrganisationSwitcher from "@/components/organisation-switcher";
 import ScrollRestoration from "@/components/scroll-restoration";
 import SignOutButton from "@/components/sign-out-button";
+import { Icon } from "@/components/ui-icons";
+import WorkspaceBreadcrumb from "@/components/workspace-breadcrumb";
 import {
   MobileNav,
   SidebarNav,
   type WorkspaceNavItem,
 } from "@/components/workspace-nav";
+import { hasSimulatedData } from "@/db/services/telemetry";
 import {
   getUiStrings,
   NAV_LABELS,
@@ -85,6 +88,17 @@ export default async function AppLayout({
   const locale = resolveUiLocale(cookieStore.get(UI_LANGUAGE_COOKIE)?.value);
   const navigation = buildNavigation(NAV_LABELS[locale]);
   const uiStrings = getUiStrings(locale);
+  const breadcrumbLabels = Object.fromEntries(
+    navigation.map((item) => [item.href, item.label]),
+  );
+  let demoData = false;
+  if (activeMembership) {
+    try {
+      demoData = await hasSimulatedData(activeMembership.organisationId);
+    } catch {
+      demoData = false;
+    }
+  }
 
   return (
     <div lang={locale} className="flex min-h-screen bg-surface-muted">
@@ -133,6 +147,14 @@ export default async function AppLayout({
         <SidebarNav items={navigation} labels={uiStrings} />
 
         <div className="mt-auto border-t border-border pt-4">
+          <Link
+            href="/app/settings"
+            className="mb-3 flex min-h-14 items-center gap-2.5 rounded-xl border border-border bg-linear-to-br from-chart-soft to-highlight-soft px-2.5 text-left text-sm font-semibold text-ink hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            <Icon name="layers" size={20} tone="inherit" />
+            <span className="flex-1">{uiStrings.organisationSetup}</span>
+            <Icon name="chevron" size={20} tone="inherit" />
+          </Link>
           <div className="mb-3">
             <LanguageSwitcher
               current={locale}
@@ -175,8 +197,23 @@ export default async function AppLayout({
             <span className="hidden truncate text-sm font-medium text-ink-muted md:inline">
               {activeMembership?.organisationName ?? "BuildTrail workspace"}
             </span>
+            <div className="hidden md:block">
+              <WorkspaceBreadcrumb
+                workspaceLabel={uiStrings.workspace}
+                labels={breadcrumbLabels}
+              />
+            </div>
           </div>
           <div className="flex items-center gap-3">
+            {demoData ? (
+              <span className="hidden items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-indigo sm:inline-flex">
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-brand"
+                />
+                {uiStrings.demoData}
+              </span>
+            ) : null}
             {activeMembership ? (
               <NotificationBell
                 organisationId={activeMembership.organisationId}

@@ -316,7 +316,9 @@ export type UiStringKey =
   | "openNavigation"
   | "closeNavigation"
   | "activationDefinitions"
-  | "auditLog";
+  | "auditLog"
+  | "organisationSetup"
+  | "demoData";
 
 export type UiStrings = Record<UiStringKey, string>;
 
@@ -344,6 +346,8 @@ const UI_STRINGS_EN: UiStrings = {
   closeNavigation: "Close navigation",
   activationDefinitions: "Activation definitions",
   auditLog: "Audit log",
+  organisationSetup: "Organisation setup",
+  demoData: "Demo data",
 };
 
 export const UI_STRINGS: Record<UiLocale, UiStrings> = {
@@ -372,6 +376,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "नेविगेशन बंद करें",
     activationDefinitions: "सक्रियण परिभाषाएँ",
     auditLog: "ऑडिट लॉग",
+    organisationSetup: "संगठन सेटअप",
+    demoData: "डेमो डेटा",
   },
   "bn-IN": {
     workspace: "ওয়ার্কস্পেস",
@@ -397,6 +403,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "নেভিগেশন বন্ধ করুন",
     activationDefinitions: "সক্রিয়করণ সংজ্ঞা",
     auditLog: "অডিট লগ",
+    organisationSetup: "সংস্থা সেটআপ",
+    demoData: "ডেমো ডেটা",
   },
   "ta-IN": {
     workspace: "பணியிடம்",
@@ -422,6 +430,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "வழிசெலுத்தலை மூடு",
     activationDefinitions: "செயல்படுத்தல் வரையறைகள்",
     auditLog: "தணிக்கை பதிவு",
+    organisationSetup: "நிறுவன அமைப்பு",
+    demoData: "டெமோ தரவு",
   },
   "te-IN": {
     workspace: "వర్క్‌స్పేస్",
@@ -447,6 +457,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "నావిగేషన్ మూసివేయండి",
     activationDefinitions: "యాక్టివేషన్ నిర్వచనాలు",
     auditLog: "ఆడిట్ లాగ్",
+    organisationSetup: "సంస్థ సెటప్",
+    demoData: "డెమో డేటా",
   },
   "mr-IN": {
     workspace: "कार्यक्षेत्र",
@@ -472,6 +484,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "नेव्हिगेशन बंद करा",
     activationDefinitions: "सक्रियण व्याख्या",
     auditLog: "ऑडिट लॉग",
+    organisationSetup: "संस्था सेटअप",
+    demoData: "डेमो डेटा",
   },
   "gu-IN": {
     workspace: "વર્કસ્પેસ",
@@ -497,6 +511,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "નેવિગેશન બંધ કરો",
     activationDefinitions: "સક્રિયકરણ વ્યાખ્યાઓ",
     auditLog: "ઓડિટ લોગ",
+    organisationSetup: "સંસ્થા સેટઅપ",
+    demoData: "ડેમો ડેટા",
   },
   "kn-IN": {
     workspace: "ಕಾರ್ಯಕ್ಷೇತ್ರ",
@@ -522,6 +538,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "ನ್ಯಾವಿಗೇಶನ್ ಮುಚ್ಚಿ",
     activationDefinitions: "ಸಕ್ರಿಯಗೊಳಿಸುವ ವ್ಯಾಖ್ಯಾನಗಳು",
     auditLog: "ಆಡಿಟ್ ಲಾಗ್",
+    organisationSetup: "ಸಂಸ್ಥೆ ಸೆಟಪ್",
+    demoData: "ಡೆಮೊ ಡೇಟಾ",
   },
   "ml-IN": {
     workspace: "വർക്ക്‌സ്പേസ്",
@@ -547,6 +565,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "നാവിഗേഷൻ അടയ്ക്കുക",
     activationDefinitions: "സജീവമാക്കൽ നിർവചനങ്ങൾ",
     auditLog: "ഓഡിറ്റ് ലോഗ്",
+    organisationSetup: "സംഘടന സെറ്റപ്പ്",
+    demoData: "ഡെമോ ഡാറ്റ",
   },
   "pa-IN": {
     workspace: "ਵਰਕਸਪੇਸ",
@@ -572,6 +592,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "ਨੈਵੀਗੇਸ਼ਨ ਬੰਦ ਕਰੋ",
     activationDefinitions: "ਸਰਗਰਮੀ ਪਰਿਭਾਸ਼ਾਵਾਂ",
     auditLog: "ਆਡਿਟ ਲੌਗ",
+    organisationSetup: "ਸੰਸਥਾ ਸੈੱਟਅੱਪ",
+    demoData: "ਡੈਮੋ ਡਾਟਾ",
   },
   "or-IN": {
     workspace: "ୱାର୍କସ୍ପେସ୍",
@@ -597,6 +619,8 @@ export const UI_STRINGS: Record<UiLocale, UiStrings> = {
     closeNavigation: "ନାଭିଗେସନ୍ ବନ୍ଦ କରନ୍ତୁ",
     activationDefinitions: "ସକ୍ରିୟକରଣ ସଂଜ୍ଞା",
     auditLog: "ଅଡିଟ୍ ଲଗ୍",
+    organisationSetup: "ସଂସ୍ଥା ସେଟଅପ୍",
+    demoData: "ଡେମୋ ଡାଟା",
   },
 };
 

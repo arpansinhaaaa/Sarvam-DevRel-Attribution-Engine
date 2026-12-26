@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   ambassadors,
@@ -477,6 +477,7 @@ export type ProductEventCounts = {
   apiKeysCreated: number;
   apiCallsSucceeded: number;
   apiCallsFailed: number;
+  repeatedApiUsers: number;
 };
 
 /**
@@ -500,7 +501,7 @@ export async function countProductEvents(input: {
     ]),
     inArray(canonicalEvents.sourceType, ["integration", "admin"]),
   ];
-  const [rows, connectedRows] = await Promise.all([
+  const [rows, connectedRows, repeatedRows] = await Promise.all([
     db
       .select({
         eventName: canonicalEvents.eventName,
@@ -531,12 +532,35 @@ export async function countProductEvents(input: {
         ),
       )
       .limit(1),
+    db
+      .select({
+        participantId: canonicalEvents.participantId,
+        eventName: canonicalEvents.eventName,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          inArray(canonicalEvents.eventName, [
+            "repeated_api_usage",
+            "api_call_succeeded",
+          ]),
+          isNotNull(canonicalEvents.participantId),
+          ...verifiedConditions,
+          ...(input.campaignId
+            ? [eq(canonicalEvents.campaignId, input.campaignId)]
+            : []),
+          ...(input.from ? [gte(canonicalEvents.occurredAt, input.from)] : []),
+          ...(input.to ? [lte(canonicalEvents.occurredAt, input.to)] : []),
+        ),
+      ),
   ]);
   const counts: ProductEventCounts = {
     connected: connectedRows.length > 0,
     apiKeysCreated: 0,
     apiCallsSucceeded: 0,
     apiCallsFailed: 0,
+    repeatedApiUsers: 0,
   };
   for (const row of rows) {
     if (row.eventName === "api_key_created") {
@@ -550,6 +574,23 @@ export async function countProductEvents(input: {
       counts.apiCallsFailed += row.total;
     }
   }
+  const repeatedByParticipant = new Map<
+    string,
+    { repeated: boolean; calls: number }
+  >();
+  for (const row of repeatedRows) {
+    if (!row.participantId) continue;
+    const entry = repeatedByParticipant.get(row.participantId) ?? {
+      repeated: false,
+      calls: 0,
+    };
+    if (row.eventName === "repeated_api_usage") entry.repeated = true;
+    else entry.calls += 1;
+    repeatedByParticipant.set(row.participantId, entry);
+  }
+  counts.repeatedApiUsers = Array.from(repeatedByParticipant.values()).filter(
+    (entry) => entry.repeated || entry.calls >= 2,
+  ).length;
   return counts;
 }
 
@@ -568,4 +609,25 @@ export async function countEventsForIntegration(
       ),
     );
   return row?.total ?? 0;
+}
+
+/**
+ * True when the workspace has at least one simulated canonical event. Used
+ * by the top bar to show a Demo data badge without loading the full metrics.
+ */
+export async function hasSimulatedData(
+  organisationId: string,
+): Promise<boolean> {
+  const db = getDb();
+  const [row] = await db
+    .select({ id: canonicalEvents.id })
+    .from(canonicalEvents)
+    .where(
+      and(
+        eq(canonicalEvents.organisationId, organisationId),
+        eq(canonicalEvents.verificationStatus, "simulated"),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
 }

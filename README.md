@@ -925,6 +925,16 @@ This is the heart of the project.
 
 ---
 
+## Design system and Figma alignment
+
+- **Tokens.** `src/app/globals.css` carries the Figma design system tokens: page, surface, text, muted, border, the three accents, status colours, Poppins headings, Inter body text, tabular numerals, radii, shadows and the 44px hit size.
+- **Shell.** The workspace top bar shows a `Workspace > Page` breadcrumb, a Demo data badge when simulated events exist, the notification bell, language switcher and sign out. The sidebar ends with an Organisation setup card that links to Settings.
+- **Overview.** Developer outcomes come first, using the Figma primary metric cards: Developers acquired, First successful API calls, Repeated API users, Verified builders and Retained developers. Missing telemetry shows Not connected, never a manufactured zero.
+- **Components.** Buttons, inputs, selects, tabs, dialogs, toasts, status badges, metric cards, the campaign banner, the developer outcome funnel, empty, loading, waiting and error states, and the assistant and voice patterns follow the Figma reference.
+- **Multilingual labels.** The breadcrumb, Organisation setup card and Demo data badge use the same 11-locale UI dictionary as the rest of the workspace chrome.
+
+---
+
 ## Accessibility
 
 - **Tables.** Every table header carries `scope="col"`, so screen readers announce the column for each cell.
