@@ -95,7 +95,7 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Weekly report** (`/app/reports`) that exports grounded JSON and a ready-to-paste prompt for a Sarvam CoWork weekly report agent.
 - **Integrations** (`/app/integrations`) with a universal signed webhook, API usage connector, SDK, custom platform connector (auth configuration, event mapping, test connection, health status, activate/deactivate), GitHub OAuth and a Sarvam CoWork agent type.
 - **CSV import** (`/app/import`) with upload, column mapping, preview, validation, import history, error reporting and imported provenance.
-- **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app.
+- **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app, unit tests, a changelog and publish configuration. Run `npm --prefix packages/sdk run check` to typecheck, test and build it.
 - **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
 - **Settings** (`/app/settings`, `/app/settings/activation`) for potential score weights, score snapshots and activation definitions.
 - **DevRel Assistant** (`/app/assistant`) — a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language. Images and PDFs use Document AI (Sarvam Vision).

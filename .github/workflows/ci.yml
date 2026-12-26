@@ -55,6 +55,9 @@ jobs:
       - name: Test
         run: npm run test
 
+      - name: SDK typecheck, test and build
+        run: npm --prefix packages/sdk run check
+
       - name: Check migrations match schema
         run: npm run db:check
 

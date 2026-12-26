@@ -6,16 +6,24 @@ It signs every request with your integration secret, retries transient failures 
 
 > **Server-side only.** The SDK signs requests with an integration secret. Never import it in browser code or expose the secret to a client bundle.
 
-## Build
+## Build and checks
 
 The package is local to this repository.
 
 ```bash
 cd packages/sdk
-npm run build
+npm run check
 ```
 
-This emits `dist/index.js` and `dist/index.d.ts`.
+`check` runs typecheck, the unit tests and the build. The build emits `dist/index.js` and `dist/index.d.ts`.
+
+| Script | What it does |
+| --- | --- |
+| `npm run typecheck` | Type-check without emitting files |
+| `npm run test` | Run the Vitest suite in `test/` |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run build` | Compile `src/` to `dist/` |
+| `npm run check` | Typecheck, test and build |
 
 ## Quick start
 
@@ -124,3 +132,21 @@ The SDK posts to `POST {endpoint}/api/integrations/{integrationId}/events` with:
 - `x-devrel-signature`: `sha256=<HMAC-SHA256(secret, `${timestamp}.${rawBody}`)>`
 
 The body is `{ "events": [ ... ] }` in snake_case. The platform returns `202` with `{ accepted, duplicates, rejected }`.
+
+## Publishing
+
+The package is configured for public npm publishing:
+
+- `publishConfig.access` is `public` and the registry is `https://registry.npmjs.org/`.
+- `prepublishOnly` runs `npm run check`, so a broken build or failing test blocks the publish.
+- `files` includes `dist`, `README.md` and `CHANGELOG.md`.
+
+Before the first public release:
+
+1. Choose a license and update the `license` field in `package.json`. It is currently `UNLICENSED`.
+2. Log in with `npm login`.
+3. Run `npm publish` from `packages/sdk`.
+
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md).
