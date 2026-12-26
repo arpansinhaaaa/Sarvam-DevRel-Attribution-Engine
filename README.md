@@ -693,6 +693,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/organisations/[id]/export` | `GET` | Download all organisation data as JSON |
 | `/api/organisations/[id]/retention` | `POST` | Run the retention policy for an organisation |
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
+| `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
 
 ---
 

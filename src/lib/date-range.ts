@@ -155,6 +155,26 @@ export function resolveDateRange(input: {
   };
 }
 
+/**
+ * Resolves optional YYYY-MM-DD inputs into IST day boundaries. Either side
+ * may be omitted. Invalid inputs are ignored.
+ */
+export function resolveDateBounds(input: {
+  from?: string;
+  to?: string;
+}): { from: Date | null; to: Date | null } {
+  const parsedFrom = parseDateInput(input.from);
+  const parsedTo = parseDateInput(input.to);
+  return {
+    from: parsedFrom
+      ? startOfDayIst(parsedFrom.year, parsedFrom.month, parsedFrom.day)
+      : null,
+    to: parsedTo
+      ? endOfDayIst(parsedTo.year, parsedTo.month, parsedTo.day)
+      : null,
+  };
+}
+
 /** Builds a query string, omitting empty values. */
 export function toQueryString(
   params: Record<string, string | null | undefined>,

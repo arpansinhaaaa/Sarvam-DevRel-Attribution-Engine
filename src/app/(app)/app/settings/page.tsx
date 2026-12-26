@@ -16,6 +16,7 @@ import {
   canDeleteData,
   canDeleteOrganisation,
   canExportData,
+  canViewAuditLogs,
 } from "@/lib/rbac";
 import { getChatModels } from "@/lib/sarvam/models";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
@@ -42,6 +43,7 @@ export default async function SettingsPage() {
   const canExport = canExportData(membership.role);
   const canRunRetention = canDeleteData(membership.role);
   const canDeleteOrg = canDeleteOrganisation(membership.role);
+  const canViewAudit = canViewAuditLogs(membership.role);
   const retentionPolicy = getRetentionPolicy();
   const chatModels = getChatModels().map((model) => ({
     id: model.id,
@@ -56,12 +58,22 @@ export default async function SettingsPage() {
         title="Settings"
         description={`${membership.organisationName} · Configure how the potential score is calculated and which events count as activation.`}
         actions={
-          <Link
-            href="/app/settings/activation"
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
-          >
-            Activation definitions ({definitions.length})
-          </Link>
+          <span className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/app/settings/activation"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+            >
+              Activation definitions ({definitions.length})
+            </Link>
+            {canViewAudit ? (
+              <Link
+                href="/app/settings/audit"
+                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              >
+                Audit log
+              </Link>
+            ) : null}
+          </span>
         }
       />
 

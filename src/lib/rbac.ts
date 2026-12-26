@@ -115,6 +115,11 @@ export function canDeleteData(role: OrganisationRole): boolean {
   return role === "organisation_owner" || role === "organisation_admin";
 }
 
+/** View the organisation audit log. */
+export function canViewAuditLogs(role: OrganisationRole): boolean {
+  return role === "organisation_owner" || role === "organisation_admin";
+}
+
 /**
  * Ambassador workspace access. Pending ambassadors keep access so they can
  * complete their onboarding profile; active ambassadors have the full
