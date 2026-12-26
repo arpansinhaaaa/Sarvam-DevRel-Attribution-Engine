@@ -723,6 +723,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 - **Request IDs.** `src/middleware.ts` reads or creates an `x-request-id` for every request, forwards it to route handlers and returns it on the response. Route error logs include the same ID so a browser error can be matched to server logs.
 - **Error tracking.** `src/lib/error-tracking.ts` logs every captured error and forwards it to Sentry through the Sentry envelope HTTP API when `SENTRY_DSN` is set. No Sentry SDK is bundled, so the offline build stays small and works without extra dependencies.
 - **Client errors.** The app error boundary calls `reportClientError`, which posts to the same-origin `POST /api/errors` route. The route is rate-limited, logs the report and forwards it to Sentry. The browser never needs the Sentry DSN or a cross-origin connection.
+- **Error boundaries.** `src/app/error.tsx` covers the root routes, `src/app/global-error.tsx` covers root layout failures with inline styles, and `(app)/error.tsx` and `(ambassador)/error.tsx` keep the workspace shells visible. Every boundary reports the error and offers a retry action.
 - **Log level.** Set `LOG_LEVEL` to `debug`, `info`, `warn` or `error`. Debug logs are hidden in production unless `LOG_LEVEL=debug` is set.
 
 ---
