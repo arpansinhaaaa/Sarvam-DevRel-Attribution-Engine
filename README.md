@@ -726,6 +726,18 @@ This is the heart of the project.
 
 ---
 
+## Security headers
+
+`src/middleware.ts` sets these headers on every response:
+
+- `Content-Security-Policy` with `default-src 'self'`, `object-src 'none'`, `frame-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `connect-src 'self'`, `img-src 'self' data: blob:`, `media-src 'self' data: blob:`, `font-src 'self' https://fonts.gstatic.com data:`, `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`, and `script-src 'self' 'unsafe-inline'`.
+- `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-origin`. Public assets and the tracking QR image use `cross-origin` so they can be embedded.
+- `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, and HSTS in production.
+
+`'unsafe-inline'` is required for Next.js hydration scripts and Recharts inline styles. A nonce-based policy would force every page to be dynamic, so this documented allow-list keeps static pages working.
+
+---
+
 ## Testing and checks
 
 Run these before you commit:

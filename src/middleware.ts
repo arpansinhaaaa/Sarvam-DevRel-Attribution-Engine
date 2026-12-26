@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { buildSecurityHeaders } from "@/lib/security-headers";
 
 /**
  * Routes that must never be stored in a shared or browser cache because they
@@ -16,6 +17,16 @@ const NO_STORE_PREFIXES = [
 
 /** Public QR images are safe to cache and are excluded from no-store. */
 const PUBLIC_CACHE_PATHS = [/^\/api\/tracking\/[^/]+\/qr$/];
+
+/**
+ * Public assets that may be embedded or fetched from another origin, so they
+ * are allowed to be read cross-origin. Everything else is same-origin only.
+ */
+const PUBLIC_CROSS_ORIGIN_PATHS = [
+  /^\/api\/tracking\/[^/]+\/qr$/,
+  /^\/opengraph-image$/,
+  /^\/icon\.png$/,
+];
 
 /** Routes that must not be indexed by search engines. */
 const NOINDEX_PREFIXES = [
@@ -39,22 +50,12 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // Security headers for every response.
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set(
-    "Permissions-Policy",
-    "camera=(), microphone=(self), geolocation=()",
-  );
-  response.headers.set(
-    "Content-Security-Policy",
-    "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-  );
-  if (process.env.NODE_ENV === "production") {
-    response.headers.set(
-      "Strict-Transport-Security",
-      "max-age=63072000; includeSubDomains; preload",
-    );
+  const securityHeaders = buildSecurityHeaders();
+  for (const [key, value] of Object.entries(securityHeaders)) {
+    response.headers.set(key, value);
+  }
+  if (PUBLIC_CROSS_ORIGIN_PATHS.some((pattern) => pattern.test(pathname))) {
+    response.headers.set("Cross-Origin-Resource-Policy", "cross-origin");
   }
 
   const isPublicCache = PUBLIC_CACHE_PATHS.some((pattern) =>
