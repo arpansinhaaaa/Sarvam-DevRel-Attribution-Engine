@@ -86,6 +86,7 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Ambassador directory and profile** (`/app/ambassadors`, `/app/ambassadors/[id]`) with status history, events, potential score breakdown and evidence coverage.
 - **Events** (`/app/events`, `/app/events/[id]`, `/app/events/performance`) with a review workflow, report evidence rubric, attendance and project records.
 - **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`) with sources, tracking links, QR codes and first-touch / last-touch attribution.
+- **Public registration** (`/register`) reached from a campaign tracking link. Records the participant, explicit consent, a consent-based visitor link and a `registration_completed` event.
 - **Leaderboards** (`/app/leaderboards`) for registrations, attendance, conversion, developers acquired, verified API activations, projects, repeat participants, consistency, referrals, potential score and rising ambassadors.
 - **India geography explorer** (`/app/geography`) with a schematic state and UT tile map, plus city and college tables.
 - **Analytics** (`/app/analytics`) with monthly and quarterly performance, retention cohorts and status changes.
@@ -595,6 +596,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Login and signup | `/login`, `/signup` | Authentication |
 | Invite | `/invite/[token]` | Ambassador invite acceptance |
 | Tracking redirect | `/r/[slug]` | Public campaign link and visit event |
+| Public registration | `/register` | Developer registration with consent from a campaign link |
 
 ---
 
@@ -638,6 +640,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/reports/weekly` | `GET` | Weekly report JSON for CoWork |
 | `/api/simulator` | `POST` | Generate simulated events |
 | `/api/tracking/[slug]/qr` | `GET` | QR image for a tracking link |
+| `/api/register` | `POST` | Public developer registration with consent |
 
 ---
 
@@ -710,7 +713,7 @@ flowchart LR
 - **Phase 1 and 2 are built:** core platform, attribution, events, campaigns, hub analytics, leaderboards, geography, retention, settings and reports.
 - **Phase 3 is in progress:** the event report review agent has a deterministic fallback. The live Sarvam client for 105B, Prism, Saaras, Bulbul, Dictate, Mayura, Sarvam Translate, Document AI, Voice Agents and Content Studio is next.
 - **Phase 4 is ready in the app:** weekly report export, signed webhook and CoWork setup page. The live loop needs your CoWork agent ID and Sarvam API key.
-- **Phase 5 is planned:** notifications, more exports, a public landing page and a `/register` page for campaign tracking links.
+- **Phase 5 is in progress:** the public landing page and the `/register` page for campaign tracking links are built. Notifications and more exports remain.
 
 ---
 

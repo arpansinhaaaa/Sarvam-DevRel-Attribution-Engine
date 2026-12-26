@@ -42,53 +42,73 @@ export async function calculateAttributions(input: {
   const conversionEventNames =
     input.conversionEventNames ?? DEFAULT_CONVERSION_EVENTS;
 
-  const [registrationTouches, visitTouches, conversionRows] =
-    await Promise.all([
-      db
-        .select({
-          participantId: registrations.participantId,
-          campaignId: registrations.campaignId,
-          campaignSourceId: registrations.campaignSourceId,
-          occurredAt: registrations.registeredAt,
-        })
-        .from(registrations)
-        .where(
-          and(
-            eq(registrations.organisationId, input.organisationId),
-            sql`${registrations.campaignId} is not null`,
-          ),
+  const [
+    registrationTouches,
+    publicRegistrationTouches,
+    visitTouches,
+    conversionRows,
+  ] = await Promise.all([
+    db
+      .select({
+        participantId: registrations.participantId,
+        campaignId: registrations.campaignId,
+        campaignSourceId: registrations.campaignSourceId,
+        occurredAt: registrations.registeredAt,
+      })
+      .from(registrations)
+      .where(
+        and(
+          eq(registrations.organisationId, input.organisationId),
+          sql`${registrations.campaignId} is not null`,
         ),
-      db
-        .select({
-          participantId: canonicalEvents.participantId,
-          campaignId: canonicalEvents.campaignId,
-          campaignSourceId: canonicalEvents.campaignSourceId,
-          occurredAt: canonicalEvents.occurredAt,
-        })
-        .from(canonicalEvents)
-        .where(
-          and(
-            eq(canonicalEvents.organisationId, input.organisationId),
-            eq(canonicalEvents.eventName, "landing_page_visit"),
-            sql`${canonicalEvents.participantId} is not null`,
-            sql`${canonicalEvents.campaignId} is not null`,
-          ),
+      ),
+    db
+      .select({
+        participantId: canonicalEvents.participantId,
+        campaignId: canonicalEvents.campaignId,
+        campaignSourceId: canonicalEvents.campaignSourceId,
+        occurredAt: canonicalEvents.occurredAt,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          eq(canonicalEvents.eventName, "registration_completed"),
+          sql`${canonicalEvents.participantId} is not null`,
+          sql`${canonicalEvents.campaignId} is not null`,
         ),
-      db
-        .select({
-          id: canonicalEvents.id,
-          participantId: canonicalEvents.participantId,
-          occurredAt: canonicalEvents.occurredAt,
-        })
-        .from(canonicalEvents)
-        .where(
-          and(
-            eq(canonicalEvents.organisationId, input.organisationId),
-            inArray(canonicalEvents.eventName, conversionEventNames),
-            sql`${canonicalEvents.participantId} is not null`,
-          ),
+      ),
+    db
+      .select({
+        participantId: canonicalEvents.participantId,
+        campaignId: canonicalEvents.campaignId,
+        campaignSourceId: canonicalEvents.campaignSourceId,
+        occurredAt: canonicalEvents.occurredAt,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          eq(canonicalEvents.eventName, "landing_page_visit"),
+          sql`${canonicalEvents.participantId} is not null`,
+          sql`${canonicalEvents.campaignId} is not null`,
         ),
-    ]);
+      ),
+    db
+      .select({
+        id: canonicalEvents.id,
+        participantId: canonicalEvents.participantId,
+        occurredAt: canonicalEvents.occurredAt,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          inArray(canonicalEvents.eventName, conversionEventNames),
+          sql`${canonicalEvents.participantId} is not null`,
+        ),
+      ),
+  ]);
 
   const touchesByParticipant = new Map<string, Touchpoint[]>();
   const addTouch = (participantId: string | null, touch: Touchpoint) => {
@@ -97,7 +117,7 @@ export async function calculateAttributions(input: {
     list.push(touch);
     touchesByParticipant.set(participantId, list);
   };
-  for (const row of registrationTouches) {
+  for (const row of [...registrationTouches, ...publicRegistrationTouches]) {
     addTouch(row.participantId, {
       campaignId: row.campaignId,
       campaignSourceId: row.campaignSourceId,
