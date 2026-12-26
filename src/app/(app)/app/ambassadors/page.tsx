@@ -1,9 +1,10 @@
 import {
   countAmbassadorsByStatus,
-  listAmbassadors,
+  listAmbassadorsPage,
 } from "@/db/services/ambassadors";
 import AmbassadorStatusForm from "@/components/ambassador-status-form";
 import InviteAmbassadorForm from "@/components/invite-ambassador-form";
+import Pagination from "@/components/pagination";
 import {
   EmptyState,
   NoOrganisationState,
@@ -12,6 +13,7 @@ import {
   StatCard,
   StatusBadge,
 } from "@/components/ui";
+import { buildPageHref, parsePagination } from "@/lib/pagination";
 import { canManageAmbassadors } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
@@ -38,7 +40,12 @@ function formatDate(date: Date | null): string {
 export default async function AmbassadorsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    page?: string;
+    pageSize?: string;
+  }>;
 }) {
   const context = await getWorkspaceContextCached();
   if (!context) {
@@ -60,14 +67,21 @@ export default async function AmbassadorsPage({
   const status =
     STATUS_VALUES.find((value) => value === params.status) ?? null;
 
-  const [counts, rows] = await Promise.all([
+  const { page, pageSize } = parsePagination({
+    page: params.page,
+    pageSize: params.pageSize,
+  });
+  const [counts, result] = await Promise.all([
     countAmbassadorsByStatus(membership.organisationId),
-    listAmbassadors({
+    listAmbassadorsPage({
       organisationId: membership.organisationId,
       search: q || null,
       status,
+      page,
+      pageSize,
     }),
   ]);
+  const rows = result.rows;
 
   const canManage = canManageAmbassadors(membership.role);
 
@@ -218,6 +232,19 @@ export default async function AmbassadorsPage({
             </table>
           </div>
         )}
+        <Pagination
+          page={result.page}
+          totalPages={result.totalPages}
+          total={result.total}
+          buildHref={(targetPage) =>
+            buildPageHref({
+              basePath: "/app/ambassadors",
+              query: { q, status },
+              page: targetPage,
+              pageSize,
+            })
+          }
+        />
       </SectionCard>
     </div>
   );

@@ -3,8 +3,9 @@ import { z } from "zod";
 import {
   createIntegration,
   INTEGRATION_PROVIDERS,
-  listIntegrations,
+  listIntegrationsPage,
 } from "@/db/services/integrations";
+import { parsePagination } from "@/lib/pagination";
 import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canManageIntegrations, canViewAnalytics } from "@/lib/rbac";
 import {
@@ -43,8 +44,24 @@ export async function GET(request: Request) {
       { status: 403 },
     );
   }
-  const integrations = await listIntegrations(organisationId);
-  return NextResponse.json({ integrations });
+  const { page, pageSize } = parsePagination({
+    page: url.searchParams.get("page"),
+    pageSize: url.searchParams.get("pageSize"),
+  });
+  const result = await listIntegrationsPage({
+    organisationId,
+    page,
+    pageSize,
+  });
+  return NextResponse.json({
+    integrations: result.rows,
+    pagination: {
+      total: result.total,
+      page: result.page,
+      pageSize: result.pageSize,
+      totalPages: result.totalPages,
+    },
+  });
 }
 
 export async function POST(request: Request) {

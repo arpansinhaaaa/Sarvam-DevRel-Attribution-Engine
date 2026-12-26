@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CreateCampaignForm from "@/components/create-campaign-form";
+import Pagination from "@/components/pagination";
 import {
   EmptyState,
   NoOrganisationState,
@@ -8,7 +9,10 @@ import {
   StatCard,
   StatusBadge,
 } from "@/components/ui";
-import { listCampaigns } from "@/db/services/campaigns";
+import {
+  getCampaignSummary,
+  listCampaignsPage,
+} from "@/db/services/campaigns";
 import { listActivationDefinitions } from "@/db/services/activation";
 import {
   CAMPAIGN_STATUSES,
@@ -16,6 +20,7 @@ import {
   campaignTypeLabel,
 } from "@/lib/campaigns";
 import { formatDate } from "@/lib/format";
+import { buildPageHref, parsePagination } from "@/lib/pagination";
 import { canManageProgramme } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
@@ -28,6 +33,8 @@ export default async function CampaignsPage({
     status?: string;
     campaignType?: string;
     q?: string;
+    page?: string;
+    pageSize?: string;
   }>;
 }) {
   const context = await getWorkspaceContextCached();
@@ -48,26 +55,23 @@ export default async function CampaignsPage({
       : null;
   const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
 
-  const [rows, activationDefinitions] = await Promise.all([
-    listCampaigns({
+  const { page, pageSize } = parsePagination({
+    page: params.page,
+    pageSize: params.pageSize,
+  });
+  const [result, summary, activationDefinitions] = await Promise.all([
+    listCampaignsPage({
       organisationId: membership.organisationId,
       status,
       campaignType,
       search: q || null,
+      page,
+      pageSize,
     }),
+    getCampaignSummary(membership.organisationId),
     listActivationDefinitions(membership.organisationId),
   ]);
-
-  const totals = rows.reduce(
-    (acc, row) => ({
-      registrations: acc.registrations + row.registrations,
-      attendance: acc.attendance + row.attendance,
-      verifiedActivations: acc.verifiedActivations + row.verifiedApiActivations,
-      verifiedProjects: acc.verifiedProjects + row.verifiedProjects,
-    }),
-    { registrations: 0, attendance: 0, verifiedActivations: 0, verifiedProjects: 0 },
-  );
-  const activeCount = rows.filter((row) => row.status === "active").length;
+  const rows = result.rows;
   const canManage = canManageProgramme(membership.role);
 
   return (
@@ -78,15 +82,15 @@ export default async function CampaignsPage({
       />
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <StatCard label="Campaigns" value={rows.length} />
-        <StatCard label="Active" value={activeCount} />
-        <StatCard label="Registrations" value={totals.registrations} />
+        <StatCard label="Campaigns" value={summary.total} />
+        <StatCard label="Active" value={summary.active} />
+        <StatCard label="Registrations" value={summary.registrations} />
         <StatCard
           label="Verified API activations"
-          value={totals.verifiedActivations}
+          value={summary.verifiedActivations}
           hint="Verified integration events only"
         />
-        <StatCard label="Verified projects" value={totals.verifiedProjects} />
+        <StatCard label="Verified projects" value={summary.verifiedProjects} />
       </section>
 
       {canManage ? (
@@ -249,6 +253,19 @@ export default async function CampaignsPage({
             </table>
           </div>
         )}
+        <Pagination
+          page={result.page}
+          totalPages={result.totalPages}
+          total={result.total}
+          buildHref={(targetPage) =>
+            buildPageHref({
+              basePath: "/app/campaigns",
+              query: { status, campaignType, q },
+              page: targetPage,
+              pageSize,
+            })
+          }
+        />
       </SectionCard>
     </div>
   );

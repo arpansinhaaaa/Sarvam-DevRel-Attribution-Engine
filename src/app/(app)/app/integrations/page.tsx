@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CreateIntegrationForm from "@/components/create-integration-form";
+import Pagination from "@/components/pagination";
 import {
   IntegrationHowItWorks,
   IntegrationMethods,
@@ -15,10 +16,11 @@ import {
   buttonSecondary,
 } from "@/components/ui";
 import { getGitHubConnection } from "@/db/services/github";
-import { listIntegrations } from "@/db/services/integrations";
+import { listIntegrationsPage } from "@/db/services/integrations";
 import { listRecentEvents } from "@/db/services/telemetry";
 import { formatDateTime } from "@/lib/format";
 import { isGitHubConfigured } from "@/lib/github";
+import { buildPageHref, parsePagination } from "@/lib/pagination";
 import {
   deriveIntegrationHealth,
   integrationHealthLabel,
@@ -54,7 +56,11 @@ function IntegrationHealthBadge({
   );
 }
 
-export default async function IntegrationsPage() {
+export default async function IntegrationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; pageSize?: string }>;
+}) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
   const membership = await getActiveMembership(context);
@@ -64,14 +70,24 @@ export default async function IntegrationsPage() {
     );
   }
 
-  const [integrations, recentEvents, githubConnection] = await Promise.all([
-    listIntegrations(membership.organisationId),
+  const params = await searchParams;
+  const { page, pageSize } = parsePagination({
+    page: params.page,
+    pageSize: params.pageSize,
+  });
+  const [result, recentEvents, githubConnection] = await Promise.all([
+    listIntegrationsPage({
+      organisationId: membership.organisationId,
+      page,
+      pageSize,
+    }),
     listRecentEvents({
       organisationId: membership.organisationId,
       limit: 15,
     }),
     getGitHubConnection(membership.organisationId),
   ]);
+  const integrations = result.rows;
   const githubConfigured = isGitHubConfigured();
   const canManage = canManageIntegrations(membership.role);
 
@@ -164,6 +180,18 @@ export default async function IntegrationsPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={result.page}
+          totalPages={result.totalPages}
+          total={result.total}
+          buildHref={(targetPage) =>
+            buildPageHref({
+              basePath: "/app/integrations",
+              page: targetPage,
+              pageSize,
+            })
+          }
+        />
       </SectionCard>
 
       <SectionCard

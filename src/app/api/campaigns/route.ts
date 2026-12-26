@@ -3,9 +3,10 @@ import { z } from "zod";
 import {
   CampaignValidationError,
   createCampaign,
-  listCampaigns,
+  listCampaignsPage,
 } from "@/db/services/campaigns";
 import { CAMPAIGN_STATUSES } from "@/lib/campaigns";
+import { parsePagination } from "@/lib/pagination";
 import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canManageProgramme, canViewAnalytics } from "@/lib/rbac";
 import {
@@ -70,13 +71,27 @@ export async function GET(request: Request) {
       { status: 403 },
     );
   }
-  const rows = await listCampaigns({
+  const { page, pageSize } = parsePagination({
+    page: url.searchParams.get("page"),
+    pageSize: url.searchParams.get("pageSize"),
+  });
+  const result = await listCampaignsPage({
     organisationId: parsed.data.organisationId,
     status: parsed.data.status ?? null,
     campaignType: parsed.data.campaignType ?? null,
     search: parsed.data.q ?? null,
+    page,
+    pageSize,
   });
-  return NextResponse.json({ campaigns: rows });
+  return NextResponse.json({
+    campaigns: result.rows,
+    pagination: {
+      total: result.total,
+      page: result.page,
+      pageSize: result.pageSize,
+      totalPages: result.totalPages,
+    },
+  });
 }
 
 export async function POST(request: Request) {

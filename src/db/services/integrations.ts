@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { auditLogs, integrations } from "@/db/schema";
 import {
@@ -20,6 +20,11 @@ import {
   deriveIntegrationHealth,
   type IntegrationHealthStatus,
 } from "@/lib/integration-health";
+import {
+  buildPaginationMeta,
+  parsePagination,
+  type PaginatedResult,
+} from "@/lib/pagination";
 import { generateOpaqueToken } from "@/lib/slugs";
 import { CANONICAL_EVENT_NAMES } from "@/lib/telemetry";
 
@@ -127,6 +132,46 @@ export async function listIntegrations(
     .from(integrations)
     .where(eq(integrations.organisationId, organisationId))
     .orderBy(desc(integrations.createdAt));
+}
+
+export async function listIntegrationsPage(input: {
+  organisationId: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<IntegrationListRow>> {
+  const db = getDb();
+  const { page, pageSize, offset } = parsePagination({
+    page: input.page,
+    pageSize: input.pageSize,
+  });
+  const where = eq(integrations.organisationId, input.organisationId);
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select({
+        id: integrations.id,
+        provider: integrations.provider,
+        name: integrations.name,
+        status: integrations.status,
+        lastEventAt: integrations.lastEventAt,
+        failureCount: integrations.failureCount,
+        lastError: integrations.lastError,
+        lastErrorAt: integrations.lastErrorAt,
+        createdAt: integrations.createdAt,
+        allowedEventNames: integrations.allowedEventNames,
+        eventCount: sql<number>`(
+          select count(*)::int from canonical_events ce
+          where ce.integration_id = "integrations"."id"
+        )`,
+      })
+      .from(integrations)
+      .where(where)
+      .orderBy(desc(integrations.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ total: count() }).from(integrations).where(where),
+  ]);
+  const total = Number(totalRows[0]?.total ?? 0);
+  return { rows, ...buildPaginationMeta({ total, page, pageSize }) };
 }
 
 export type IntegrationDetail = IntegrationListRow & {

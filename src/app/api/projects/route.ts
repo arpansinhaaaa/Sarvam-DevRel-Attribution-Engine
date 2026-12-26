@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
-  listProjectSubmissions,
+  listProjectSubmissionsPage,
   ProjectValidationError,
   submitProject,
 } from "@/db/services/projects";
 import { TelemetryValidationError } from "@/db/services/telemetry";
+import { parsePagination } from "@/lib/pagination";
 import { PROJECT_SUBMISSION_STATUSES } from "@/lib/projects";
 import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canManageProgramme, canViewAnalytics } from "@/lib/rbac";
@@ -64,14 +65,28 @@ export async function GET(request: Request) {
       { status: 403 },
     );
   }
-  const rows = await listProjectSubmissions({
+  const { page, pageSize } = parsePagination({
+    page: url.searchParams.get("page"),
+    pageSize: url.searchParams.get("pageSize"),
+  });
+  const result = await listProjectSubmissionsPage({
     organisationId: parsed.data.organisationId,
     status: parsed.data.status ?? null,
     campaignId: parsed.data.campaignId ?? null,
     participantId: parsed.data.participantId ?? null,
     search: parsed.data.q ?? null,
+    page,
+    pageSize,
   });
-  return NextResponse.json({ submissions: rows });
+  return NextResponse.json({
+    submissions: result.rows,
+    pagination: {
+      total: result.total,
+      page: result.page,
+      pageSize: result.pageSize,
+      totalPages: result.totalPages,
+    },
+  });
 }
 
 export async function POST(request: Request) {

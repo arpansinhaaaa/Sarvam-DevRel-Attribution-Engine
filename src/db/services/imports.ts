@@ -1,10 +1,15 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { auditLogs, importBatches } from "@/db/schema";
 import {
   ingestCanonicalEvents,
   type BatchIngestResult,
 } from "@/db/services/telemetry";
+import {
+  buildPaginationMeta,
+  parsePagination,
+  type PaginatedResult,
+} from "@/lib/pagination";
 import type { CanonicalEventInput } from "@/lib/telemetry";
 
 export type ImportBatchRow = {
@@ -35,6 +40,39 @@ export async function listImportBatches(
     .where(eq(importBatches.organisationId, organisationId))
     .orderBy(desc(importBatches.createdAt))
     .limit(50);
+}
+
+export async function listImportBatchesPage(input: {
+  organisationId: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<ImportBatchRow>> {
+  const db = getDb();
+  const { page, pageSize, offset } = parsePagination({
+    page: input.page,
+    pageSize: input.pageSize,
+  });
+  const where = eq(importBatches.organisationId, input.organisationId);
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select({
+        id: importBatches.id,
+        importType: importBatches.importType,
+        filename: importBatches.filename,
+        status: importBatches.status,
+        importedCount: importBatches.importedCount,
+        rejectedCount: importBatches.rejectedCount,
+        createdAt: importBatches.createdAt,
+      })
+      .from(importBatches)
+      .where(where)
+      .orderBy(desc(importBatches.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ total: count() }).from(importBatches).where(where),
+  ]);
+  const total = Number(totalRows[0]?.total ?? 0);
+  return { rows, ...buildPaginationMeta({ total, page, pageSize }) };
 }
 
 export type ImportResult = BatchIngestResult & {

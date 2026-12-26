@@ -1,3 +1,4 @@
+import Pagination from "@/components/pagination";
 import ProjectSubmissionForm from "@/components/project-submission-form";
 import ProjectSubmissionsTable from "@/components/project-submissions-table";
 import {
@@ -9,12 +10,15 @@ import {
 } from "@/components/ui";
 import { listCampaigns } from "@/db/services/campaigns";
 import { listEvents, listParticipants } from "@/db/services/events";
-import { listProjectSubmissions } from "@/db/services/projects";
+import {
+  countProjectSubmissionsByStatus,
+  listProjectSubmissionsPage,
+} from "@/db/services/projects";
 import {
   PROJECT_SUBMISSION_STATUSES,
   projectStatusLabel,
-  type ProjectSubmissionStatus,
 } from "@/lib/projects";
+import { buildPageHref, parsePagination } from "@/lib/pagination";
 import { canManageProgramme } from "@/lib/rbac";
 import { firstSearchParam, trimmedSearchParam } from "@/lib/search-params";
 import {
@@ -32,6 +36,8 @@ export default async function ProjectsPage({
     campaignId?: string | string[];
     participantId?: string | string[];
     q?: string | string[];
+    page?: string | string[];
+    pageSize?: string | string[];
   }>;
 }) {
   const context = await getWorkspaceContextCached();
@@ -50,34 +56,26 @@ export default async function ProjectsPage({
   const participantId = trimmedSearchParam(params.participantId);
   const q = (firstSearchParam(params.q) ?? "").slice(0, 100);
 
-  const [rows, participants, campaigns, events] = await Promise.all([
-    listProjectSubmissions({
+  const { page, pageSize } = parsePagination({
+    page: firstSearchParam(params.page),
+    pageSize: firstSearchParam(params.pageSize),
+  });
+  const [result, counts, participants, campaigns, events] = await Promise.all([
+    listProjectSubmissionsPage({
       organisationId: membership.organisationId,
       status,
       campaignId,
       participantId,
       search: q || null,
+      page,
+      pageSize,
     }),
+    countProjectSubmissionsByStatus(membership.organisationId),
     listParticipants(membership.organisationId),
     listCampaigns({ organisationId: membership.organisationId }),
     listEvents({ organisationId: membership.organisationId, limit: 200 }),
   ]);
-
-  const counts = rows.reduce(
-    (acc, row) => {
-      acc.total += 1;
-      acc[row.status] += 1;
-      return acc;
-    },
-    {
-      total: 0,
-      submitted: 0,
-      under_review: 0,
-      approved: 0,
-      changes_requested: 0,
-      not_eligible: 0,
-    } as Record<ProjectSubmissionStatus | "total", number>,
-  );
+  const rows = result.rows;
   const canManage = canManageProgramme(membership.role);
 
   return (
@@ -202,6 +200,19 @@ export default async function ProjectsPage({
             }))}
           />
         )}
+        <Pagination
+          page={result.page}
+          totalPages={result.totalPages}
+          total={result.total}
+          buildHref={(targetPage) =>
+            buildPageHref({
+              basePath: "/app/projects",
+              query: { status, campaignId, participantId, q },
+              page: targetPage,
+              pageSize,
+            })
+          }
+        />
       </SectionCard>
     </div>
   );

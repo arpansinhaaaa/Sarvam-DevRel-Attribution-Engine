@@ -3,8 +3,9 @@ import { z } from "zod";
 import {
   createEvent,
   EventValidationError,
-  listEvents,
+  listEventsPage,
 } from "@/db/services/events";
+import { parsePagination } from "@/lib/pagination";
 import {
   canManageProgramme,
   canViewAnalytics,
@@ -101,7 +102,11 @@ export async function GET(request: Request) {
     );
   }
 
-  const rows = await listEvents({
+  const { page, pageSize } = parsePagination({
+    page: url.searchParams.get("page"),
+    pageSize: url.searchParams.get("pageSize"),
+  });
+  const result = await listEventsPage({
     organisationId: parsed.data.organisationId,
     status: parsed.data.status ?? null,
     eventType: parsed.data.eventType ?? null,
@@ -111,9 +116,19 @@ export async function GET(request: Request) {
     campaignId: parsed.data.campaignId ?? null,
     search: parsed.data.q ?? null,
     ambassadorId: access.ambassadorId,
+    page,
+    pageSize,
   });
 
-  return NextResponse.json({ events: rows });
+  return NextResponse.json({
+    events: result.rows,
+    pagination: {
+      total: result.total,
+      page: result.page,
+      pageSize: result.pageSize,
+      totalPages: result.totalPages,
+    },
+  });
 }
 
 export async function POST(request: Request) {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   countEventsByStatus,
-  listEvents,
+  listEventsPage,
 } from "@/db/services/events";
 import {
   listAmbassadorOptions,
@@ -11,6 +11,7 @@ import {
   listStates,
 } from "@/db/services/geography";
 import CreateEventForm from "@/components/create-event-form";
+import Pagination from "@/components/pagination";
 import {
   EmptyState,
   NoOrganisationState,
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui";
 import { EVENT_STATUSES, EVENT_TYPES, eventTypeLabel } from "@/lib/events";
 import { formatDate } from "@/lib/format";
+import { buildPageHref, parsePagination } from "@/lib/pagination";
 import { canManageProgramme } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
@@ -37,6 +39,8 @@ export default async function EventsPage({
     collegeId?: string;
     campaignId?: string;
     q?: string;
+    page?: string;
+    pageSize?: string;
   }>;
 }) {
   const context = await getWorkspaceContextCached();
@@ -76,9 +80,13 @@ export default async function EventsPage({
       : null;
   const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
 
+  const { page, pageSize } = parsePagination({
+    page: params.page,
+    pageSize: params.pageSize,
+  });
   const [
     counts,
-    rows,
+    result,
     states,
     cities,
     colleges,
@@ -86,7 +94,7 @@ export default async function EventsPage({
     ambassadors,
   ] = await Promise.all([
     countEventsByStatus(membership.organisationId),
-    listEvents({
+    listEventsPage({
       organisationId: membership.organisationId,
       status,
       eventType,
@@ -95,6 +103,8 @@ export default async function EventsPage({
       collegeId,
       campaignId,
       search: q || null,
+      page,
+      pageSize,
     }),
     listStates(),
     listCities(),
@@ -102,6 +112,7 @@ export default async function EventsPage({
     listCampaignOptions(membership.organisationId),
     listAmbassadorOptions(membership.organisationId),
   ]);
+  const rows = result.rows;
 
   const cityOptions = stateId
     ? cities.filter((city) => city.stateId === stateId)
@@ -390,6 +401,27 @@ export default async function EventsPage({
             </table>
           </div>
         )}
+        <Pagination
+          page={result.page}
+          totalPages={result.totalPages}
+          total={result.total}
+          buildHref={(targetPage) =>
+            buildPageHref({
+              basePath: "/app/events",
+              query: {
+                status,
+                eventType,
+                stateId,
+                cityId,
+                collegeId,
+                campaignId,
+                q,
+              },
+              page: targetPage,
+              pageSize,
+            })
+          }
+        />
       </SectionCard>
     </div>
   );

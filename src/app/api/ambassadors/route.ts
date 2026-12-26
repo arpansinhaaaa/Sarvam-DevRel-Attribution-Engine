@@ -1,8 +1,9 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { listAmbassadors } from "@/db/services/ambassadors";
+import { listAmbassadorsPage } from "@/db/services/ambassadors";
 import { getAuth } from "@/lib/auth";
+import { parsePagination } from "@/lib/pagination";
 import { canViewAnalytics } from "@/lib/rbac";
 import type { OrganisationRole } from "@/lib/rbac";
 import { requireOrganisationRole } from "@/lib/server/session";
@@ -57,11 +58,25 @@ export async function GET(request: Request) {
     );
   }
 
-  const rows = await listAmbassadors({
+  const { page, pageSize } = parsePagination({
+    page: url.searchParams.get("page"),
+    pageSize: url.searchParams.get("pageSize"),
+  });
+  const result = await listAmbassadorsPage({
     organisationId: parsed.data.organisationId,
     search: parsed.data.q ?? null,
     status: parsed.data.status ?? null,
+    page,
+    pageSize,
   });
 
-  return NextResponse.json({ ambassadors: rows });
+  return NextResponse.json({
+    ambassadors: result.rows,
+    pagination: {
+      total: result.total,
+      page: result.page,
+      pageSize: result.pageSize,
+      totalPages: result.totalPages,
+    },
+  });
 }

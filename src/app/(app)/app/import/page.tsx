@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CsvImportPanel from "@/components/csv-import-panel";
+import Pagination from "@/components/pagination";
 import {
   EmptyState,
   NoOrganisationState,
@@ -10,23 +11,38 @@ import {
 } from "@/components/ui";
 import {
   getImportBatchDetail,
-  listImportBatches,
+  listImportBatchesPage,
 } from "@/db/services/imports";
 import { formatDateTime } from "@/lib/format";
+import { buildPageHref, parsePagination } from "@/lib/pagination";
 import { canManageIntegrations } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function ImportPage() {
+export default async function ImportPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; pageSize?: string }>;
+}) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
   const membership = await getActiveMembership(context);
   if (!membership) {
     return <NoOrganisationState title="CSV import" />;
   }
+  const params = await searchParams;
+  const { page, pageSize } = parsePagination({
+    page: params.page,
+    pageSize: params.pageSize,
+  });
   const canManage = canManageIntegrations(membership.role);
-  const batches = await listImportBatches(membership.organisationId);
+  const result = await listImportBatchesPage({
+    organisationId: membership.organisationId,
+    page,
+    pageSize,
+  });
+  const batches = result.rows;
   const batchesWithErrors = await Promise.all(
     batches.map(async (batch) => {
       if (batch.rejectedCount === 0) {
@@ -128,6 +144,18 @@ export default async function ImportPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={result.page}
+          totalPages={result.totalPages}
+          total={result.total}
+          buildHref={(targetPage) =>
+            buildPageHref({
+              basePath: "/app/import",
+              page: targetPage,
+              pageSize,
+            })
+          }
+        />
       </SectionCard>
     </div>
   );

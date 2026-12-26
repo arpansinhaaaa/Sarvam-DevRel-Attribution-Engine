@@ -1,6 +1,7 @@
 import {
   and,
   asc,
+  count,
   desc,
   eq,
   gte,
@@ -42,6 +43,11 @@ import {
   isVerifiedApiActivation,
 } from "@/lib/events";
 import type { EventStatus } from "@/lib/events";
+import {
+  buildPaginationMeta,
+  parsePagination,
+  type PaginatedResult,
+} from "@/lib/pagination";
 import type { DevRelRole } from "@/lib/rbac";
 import { runLiveEventReview } from "@/lib/sarvam/review";
 
@@ -414,6 +420,102 @@ export async function listEvents(input: {
     .limit(input.limit ?? 200);
 
   return rows;
+}
+
+export async function listEventsPage(input: {
+  organisationId: string;
+  status?: EventStatus | null;
+  eventType?: string | null;
+  stateId?: string | null;
+  cityId?: string | null;
+  collegeId?: string | null;
+  campaignId?: string | null;
+  search?: string | null;
+  ambassadorId?: string | null;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<EventListRow>> {
+  const db = getDb();
+  const { page, pageSize, offset } = parsePagination({
+    page: input.page,
+    pageSize: input.pageSize,
+  });
+  const conditions = [eq(events.organisationId, input.organisationId)];
+  if (input.status) conditions.push(eq(events.status, input.status));
+  if (input.eventType) conditions.push(eq(events.eventType, input.eventType));
+  if (input.stateId) conditions.push(eq(events.stateId, input.stateId));
+  if (input.cityId) conditions.push(eq(events.cityId, input.cityId));
+  if (input.collegeId) conditions.push(eq(events.collegeId, input.collegeId));
+  if (input.campaignId) {
+    conditions.push(eq(events.campaignId, input.campaignId));
+  }
+  if (input.search && input.search.trim().length > 0) {
+    conditions.push(sql`${events.name} ilike ${`%${input.search.trim()}%`}`);
+  }
+  if (input.ambassadorId) {
+    conditions.push(
+      inArray(
+        events.id,
+        db
+          .select({ eventId: eventOrganisers.eventId })
+          .from(eventOrganisers)
+          .where(
+            and(
+              eq(eventOrganisers.organisationId, input.organisationId),
+              eq(eventOrganisers.ambassadorId, input.ambassadorId),
+            ),
+          ),
+      ),
+    );
+  }
+  const where = and(...conditions);
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select({
+        id: events.id,
+        name: events.name,
+        eventType: events.eventType,
+        status: events.status,
+        format: events.format,
+        startsAt: events.startsAt,
+        cityName: cities.name,
+        stateName: states.name,
+        collegeName: colleges.name,
+        campaignName: campaigns.name,
+        organiserName: sql<
+          string | null
+        >`coalesce(${ambassadors.displayName}, ${users.name})`,
+        registrations: sql<number>`(
+          select count(*)::int from registrations r
+          where r.event_id = "events"."id"
+        )`,
+        attendance: sql<number>`(
+          select count(*)::int from event_attendance ea
+          where ea.event_id = "events"."id"
+        )`,
+      })
+      .from(events)
+      .leftJoin(states, eq(events.stateId, states.id))
+      .leftJoin(cities, eq(events.cityId, cities.id))
+      .leftJoin(colleges, eq(events.collegeId, colleges.id))
+      .leftJoin(campaigns, eq(events.campaignId, campaigns.id))
+      .leftJoin(
+        eventOrganisers,
+        and(
+          eq(eventOrganisers.eventId, events.id),
+          eq(eventOrganisers.organiserRole, "primary"),
+        ),
+      )
+      .leftJoin(ambassadors, eq(eventOrganisers.ambassadorId, ambassadors.id))
+      .leftJoin(users, eq(eventOrganisers.devrelUserId, users.id))
+      .where(where)
+      .orderBy(desc(events.startsAt), desc(events.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ total: count() }).from(events).where(where),
+  ]);
+  const total = Number(totalRows[0]?.total ?? 0);
+  return { rows, ...buildPaginationMeta({ total, page, pageSize }) };
 }
 
 export type EventOrganiserRow = {

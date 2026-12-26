@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { importCanonicalEvents, listImportBatches } from "@/db/services/imports";
+import {
+  importCanonicalEvents,
+  listImportBatchesPage,
+} from "@/db/services/imports";
 import {
   mapCsvRows,
   parseImportCsv,
   sanitiseMapping,
 } from "@/lib/imports";
 import { autoMapColumns, MAX_IMPORT_BYTES } from "@/lib/imports-shared";
+import { parsePagination } from "@/lib/pagination";
 import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canManageIntegrations, canViewAnalytics } from "@/lib/rbac";
 import {
@@ -46,8 +50,24 @@ export async function GET(request: Request) {
       { status: 403 },
     );
   }
-  const batches = await listImportBatches(organisationId);
-  return NextResponse.json({ batches });
+  const { page, pageSize } = parsePagination({
+    page: url.searchParams.get("page"),
+    pageSize: url.searchParams.get("pageSize"),
+  });
+  const result = await listImportBatchesPage({
+    organisationId,
+    page,
+    pageSize,
+  });
+  return NextResponse.json({
+    batches: result.rows,
+    pagination: {
+      total: result.total,
+      page: result.page,
+      pageSize: result.pageSize,
+      totalPages: result.totalPages,
+    },
+  });
 }
 
 export async function POST(request: Request) {

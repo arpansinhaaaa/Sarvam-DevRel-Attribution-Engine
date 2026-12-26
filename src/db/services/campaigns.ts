@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   activationDefinitions,
@@ -17,6 +17,11 @@ import {
   type CampaignStatus,
 } from "@/lib/campaigns";
 import { isVerifiedApiActivation } from "@/lib/events";
+import {
+  buildPaginationMeta,
+  parsePagination,
+  type PaginatedResult,
+} from "@/lib/pagination";
 import { randomSlugSuffix, slugify } from "@/lib/slugs";
 
 export class CampaignNotFoundError extends Error {}
@@ -186,6 +191,136 @@ export async function listCampaigns(input: {
     .from(campaigns)
     .where(and(...conditions))
     .orderBy(desc(campaigns.createdAt));
+}
+
+export async function listCampaignsPage(input: {
+  organisationId: string;
+  status?: CampaignStatus | null;
+  campaignType?: string | null;
+  search?: string | null;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<CampaignListRow>> {
+  const db = getDb();
+  const { page, pageSize, offset } = parsePagination({
+    page: input.page,
+    pageSize: input.pageSize,
+  });
+  const conditions = [eq(campaigns.organisationId, input.organisationId)];
+  if (input.status) conditions.push(eq(campaigns.status, input.status));
+  if (input.campaignType) {
+    conditions.push(eq(campaigns.campaignType, input.campaignType));
+  }
+  if (input.search && input.search.trim().length > 0) {
+    conditions.push(
+      sql`${campaigns.name} ilike ${`%${input.search.trim()}%`}`,
+    );
+  }
+  const where = and(...conditions);
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select({
+        id: campaigns.id,
+        name: campaigns.name,
+        campaignType: campaigns.campaignType,
+        status: campaigns.status,
+        startsAt: campaigns.startsAt,
+        endsAt: campaigns.endsAt,
+        budgetAmount: campaigns.budgetAmount,
+        budgetCurrency: campaigns.budgetCurrency,
+        conversionWindowDays: campaigns.conversionWindowDays,
+        sources: sql<number>`(
+          select count(*)::int from campaign_sources cs
+          where cs.campaign_id = "campaigns"."id"
+        )`,
+        registrations: sql<number>`(
+          select count(*)::int from registrations r
+          where r.campaign_id = "campaigns"."id"
+        )`,
+        attendance: sql<number>`(
+          select count(*)::int from event_attendance ea
+          join registrations r
+            on r.event_id = ea.event_id
+           and r.participant_id = ea.participant_id
+          where r.campaign_id = "campaigns"."id"
+        )`,
+        verifiedApiActivations: sql<number>`(
+          select count(distinct ce.participant_id)::int from canonical_events ce
+          where ce.campaign_id = "campaigns"."id"
+            and ce.event_name = 'first_api_call_succeeded'
+            and ce.verification_status in ('integration_verified', 'admin_verified')
+            and ce.source_type in ('integration', 'admin')
+        )`,
+        projectSubmissions: sql<number>`(
+          select count(*)::int from project_submissions ps
+          where ps.campaign_id = "campaigns"."id"
+        )`,
+        verifiedProjects: sql<number>`(
+          select count(*)::int from project_submissions ps
+          where ps.campaign_id = "campaigns"."id" and ps.status = 'approved'
+        )`,
+      })
+      .from(campaigns)
+      .where(where)
+      .orderBy(desc(campaigns.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ total: count() }).from(campaigns).where(where),
+  ]);
+  const total = Number(totalRows[0]?.total ?? 0);
+  return { rows, ...buildPaginationMeta({ total, page, pageSize }) };
+}
+
+export async function getCampaignSummary(organisationId: string): Promise<{
+  total: number;
+  active: number;
+  registrations: number;
+  attendance: number;
+  verifiedActivations: number;
+  verifiedProjects: number;
+}> {
+  const db = getDb();
+  const [row] = await db
+    .select({
+      total: sql<number>`count(*)::int`,
+      active: sql<number>`count(*) filter (where ${campaigns.status} = 'active')::int`,
+      registrations: sql<number>`(
+        select count(*)::int from registrations r
+        join campaigns c on c.id = r.campaign_id
+        where c.organisation_id = ${organisationId}
+      )`,
+      attendance: sql<number>`(
+        select count(*)::int from event_attendance ea
+        join registrations r
+          on r.event_id = ea.event_id
+         and r.participant_id = ea.participant_id
+        join campaigns c on c.id = r.campaign_id
+        where c.organisation_id = ${organisationId}
+      )`,
+      verifiedActivations: sql<number>`(
+        select count(distinct ce.participant_id)::int from canonical_events ce
+        join campaigns c on c.id = ce.campaign_id
+        where c.organisation_id = ${organisationId}
+          and ce.event_name = 'first_api_call_succeeded'
+          and ce.verification_status in ('integration_verified', 'admin_verified')
+          and ce.source_type in ('integration', 'admin')
+      )`,
+      verifiedProjects: sql<number>`(
+        select count(*)::int from project_submissions ps
+        join campaigns c on c.id = ps.campaign_id
+        where c.organisation_id = ${organisationId} and ps.status = 'approved'
+      )`,
+    })
+    .from(campaigns)
+    .where(eq(campaigns.organisationId, organisationId));
+  return {
+    total: Number(row?.total ?? 0),
+    active: Number(row?.active ?? 0),
+    registrations: Number(row?.registrations ?? 0),
+    attendance: Number(row?.attendance ?? 0),
+    verifiedActivations: Number(row?.verifiedActivations ?? 0),
+    verifiedProjects: Number(row?.verifiedProjects ?? 0),
+  };
 }
 
 export async function listSourceOptions(

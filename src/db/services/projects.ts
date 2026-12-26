@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   auditLogs,
@@ -14,6 +14,11 @@ import {
   ingestCanonicalEventInTransaction,
   TelemetryValidationError,
 } from "@/db/services/telemetry";
+import {
+  buildPaginationMeta,
+  parsePagination,
+  type PaginatedResult,
+} from "@/lib/pagination";
 import {
   hasProjectEvidence,
   projectStatusForDecision,
@@ -381,6 +386,143 @@ export async function listProjectSubmissions(input: {
     latestReviewDecision: latestBySubmission.get(row.id)?.decision ?? null,
     latestReviewReason: latestBySubmission.get(row.id)?.reason ?? null,
   }));
+}
+
+export async function listProjectSubmissionsPage(input: {
+  organisationId: string;
+  status?: ProjectSubmissionStatus | null;
+  campaignId?: string | null;
+  participantId?: string | null;
+  search?: string | null;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<ProjectSubmissionListRow>> {
+  const db = getDb();
+  const { page, pageSize, offset } = parsePagination({
+    page: input.page,
+    pageSize: input.pageSize,
+  });
+  const search = input.search?.trim() || null;
+  const where = and(
+    eq(projectSubmissions.organisationId, input.organisationId),
+    ...(input.status ? [eq(projectSubmissions.status, input.status)] : []),
+    ...(input.campaignId
+      ? [eq(projectSubmissions.campaignId, input.campaignId)]
+      : []),
+    ...(input.participantId
+      ? [eq(projectSubmissions.participantId, input.participantId)]
+      : []),
+    ...(search
+      ? [
+          sql`(${participants.displayName} ilike ${`%${search}%`} or ${campaigns.name} ilike ${`%${search}%`} or ${projectSubmissions.description} ilike ${`%${search}%`})`,
+        ]
+      : []),
+  );
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select({
+        id: projectSubmissions.id,
+        participantId: projectSubmissions.participantId,
+        participantName: participants.displayName,
+        campaignId: projectSubmissions.campaignId,
+        campaignName: campaigns.name,
+        eventId: projectSubmissions.eventId,
+        eventName: events.name,
+        repositoryUrl: projectSubmissions.repositoryUrl,
+        demoUrl: projectSubmissions.demoUrl,
+        description: projectSubmissions.description,
+        status: projectSubmissions.status,
+        submittedAt: projectSubmissions.submittedAt,
+      })
+      .from(projectSubmissions)
+      .leftJoin(
+        participants,
+        eq(projectSubmissions.participantId, participants.id),
+      )
+      .leftJoin(campaigns, eq(projectSubmissions.campaignId, campaigns.id))
+      .leftJoin(events, eq(projectSubmissions.eventId, events.id))
+      .where(where)
+      .orderBy(desc(projectSubmissions.submittedAt))
+      .limit(pageSize)
+      .offset(offset),
+    db
+      .select({ total: count() })
+      .from(projectSubmissions)
+      .leftJoin(
+        participants,
+        eq(projectSubmissions.participantId, participants.id),
+      )
+      .leftJoin(campaigns, eq(projectSubmissions.campaignId, campaigns.id))
+      .leftJoin(events, eq(projectSubmissions.eventId, events.id))
+      .where(where),
+  ]);
+  const total = Number(totalRows[0]?.total ?? 0);
+  if (rows.length === 0) {
+    return { rows: [], ...buildPaginationMeta({ total, page, pageSize }) };
+  }
+  const reviewRows = await db
+    .select({
+      submissionId: projectReviews.submissionId,
+      decision: projectReviews.decision,
+      reason: projectReviews.reason,
+    })
+    .from(projectReviews)
+    .where(
+      and(
+        eq(projectReviews.organisationId, input.organisationId),
+        inArray(
+          projectReviews.submissionId,
+          rows.map((row) => row.id),
+        ),
+      ),
+    )
+    .orderBy(desc(projectReviews.createdAt));
+  const latestBySubmission = new Map<
+    string,
+    { decision: string; reason: string | null }
+  >();
+  for (const review of reviewRows) {
+    if (!latestBySubmission.has(review.submissionId)) {
+      latestBySubmission.set(review.submissionId, {
+        decision: review.decision,
+        reason: review.reason,
+      });
+    }
+  }
+  const rowsWithReviews = rows.map((row) => ({
+    ...row,
+    latestReviewDecision: latestBySubmission.get(row.id)?.decision ?? null,
+    latestReviewReason: latestBySubmission.get(row.id)?.reason ?? null,
+  }));
+  return {
+    rows: rowsWithReviews,
+    ...buildPaginationMeta({ total, page, pageSize }),
+  };
+}
+
+export async function countProjectSubmissionsByStatus(
+  organisationId: string,
+): Promise<Record<ProjectSubmissionStatus | "total", number>> {
+  const db = getDb();
+  const rows = await db
+    .select({ status: projectSubmissions.status, total: count() })
+    .from(projectSubmissions)
+    .where(eq(projectSubmissions.organisationId, organisationId))
+    .groupBy(projectSubmissions.status);
+  const counts = {
+    total: 0,
+    submitted: 0,
+    under_review: 0,
+    approved: 0,
+    changes_requested: 0,
+    not_eligible: 0,
+  } as Record<ProjectSubmissionStatus | "total", number>;
+  for (const row of rows) {
+    const value = Number(row.total);
+    counts[row.status] = value;
+    counts.total += value;
+  }
+  return counts;
 }
 
 export async function getProjectSubmission(input: {

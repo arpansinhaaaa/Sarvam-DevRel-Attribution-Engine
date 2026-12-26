@@ -18,6 +18,11 @@ import {
   maskEmail,
 } from "@/lib/consent";
 import { hashToken } from "@/lib/crypto";
+import {
+  buildPaginationMeta,
+  parsePagination,
+  type PaginatedResult,
+} from "@/lib/pagination";
 import type { AmbassadorStatus } from "@/lib/rbac";
 import { generateOpaqueToken } from "@/lib/slugs";
 
@@ -378,6 +383,58 @@ export async function listAmbassadors(input: {
     .where(and(...conditions))
     .orderBy(desc(ambassadors.createdAt))
     .limit(200);
+}
+
+export async function listAmbassadorsPage(input: {
+  organisationId: string;
+  search?: string | null;
+  status?: AmbassadorStatus | null;
+  stateId?: string | null;
+  cityId?: string | null;
+  collegeId?: string | null;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResult<AmbassadorDirectoryRow>> {
+  const db = getDb();
+  const { page, pageSize, offset } = parsePagination({
+    page: input.page,
+    pageSize: input.pageSize,
+  });
+  const conditions = [eq(ambassadors.organisationId, input.organisationId)];
+  if (input.status) conditions.push(eq(ambassadors.status, input.status));
+  if (input.stateId) conditions.push(eq(ambassadors.stateId, input.stateId));
+  if (input.cityId) conditions.push(eq(ambassadors.cityId, input.cityId));
+  if (input.collegeId) {
+    conditions.push(eq(ambassadors.collegeId, input.collegeId));
+  }
+  if (input.search && input.search.length > 0) {
+    conditions.push(ilike(ambassadors.displayName, `%${input.search}%`));
+  }
+  const where = and(...conditions);
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select({
+        id: ambassadors.id,
+        displayName: ambassadors.displayName,
+        status: ambassadors.status,
+        stateName: states.name,
+        cityName: cities.name,
+        collegeName: colleges.name,
+        joinDate: ambassadors.joinDate,
+        createdAt: ambassadors.createdAt,
+      })
+      .from(ambassadors)
+      .leftJoin(states, eq(ambassadors.stateId, states.id))
+      .leftJoin(cities, eq(ambassadors.cityId, cities.id))
+      .leftJoin(colleges, eq(ambassadors.collegeId, colleges.id))
+      .where(where)
+      .orderBy(desc(ambassadors.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ total: count() }).from(ambassadors).where(where),
+  ]);
+  const total = Number(totalRows[0]?.total ?? 0);
+  return { rows, ...buildPaginationMeta({ total, page, pageSize }) };
 }
 
 export type AmbassadorStatusCounts = {
