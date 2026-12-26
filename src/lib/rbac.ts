@@ -105,6 +105,16 @@ export function canManageTeam(role: OrganisationRole): boolean {
   return role === "organisation_owner";
 }
 
+/** Delete the whole organisation. Owner only, with typed confirmation. */
+export function canDeleteOrganisation(role: OrganisationRole): boolean {
+  return role === "organisation_owner";
+}
+
+/** Delete or anonymise participants and run the retention policy. */
+export function canDeleteData(role: OrganisationRole): boolean {
+  return role === "organisation_owner" || role === "organisation_admin";
+}
+
 /**
  * Ambassador workspace access. Pending ambassadors keep access so they can
  * complete their onboarding profile; active ambassadors have the full

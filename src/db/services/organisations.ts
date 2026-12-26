@@ -1,6 +1,11 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { auditLogs, organisationMembers, organisations } from "@/db/schema";
+import {
+  auditLogs,
+  deletionAuditLogs,
+  organisationMembers,
+  organisations,
+} from "@/db/schema";
 import { randomSlugSuffix, slugify } from "@/lib/slugs";
 
 export type CreatedOrganisation = {
@@ -64,4 +69,95 @@ export async function createOrganisationForUser(input: {
 
     return organisation;
   });
+}
+
+export class OrganisationDeletionError extends Error {
+  constructor(
+    message: string,
+    public readonly code:
+      | "not_found"
+      | "forbidden"
+      | "confirmation_mismatch",
+  ) {
+    super(message);
+  }
+}
+
+/** Typed confirmation must match the organisation name exactly. */
+export function matchesOrganisationConfirmation(
+  organisationName: string,
+  confirmName: string,
+): boolean {
+  const typed = confirmName.trim();
+  return typed.length > 0 && typed === organisationName.trim();
+}
+
+/**
+ * Deletes an organisation and every organisation-scoped row through the
+ * existing ON DELETE CASCADE foreign keys. Owner only, with typed
+ * confirmation. Writes an immutable deletion audit record that survives the
+ * cascade so the deletion can still be traced.
+ */
+export async function deleteOrganisation(input: {
+  organisationId: string;
+  actorUserId: string;
+  confirmName: string;
+}): Promise<{ deleted: true }> {
+  const db = getDb();
+  const [organisation] = await db
+    .select({
+      id: organisations.id,
+      name: organisations.name,
+      slug: organisations.slug,
+    })
+    .from(organisations)
+    .where(eq(organisations.id, input.organisationId))
+    .limit(1);
+  if (!organisation) {
+    throw new OrganisationDeletionError(
+      "Organisation not found.",
+      "not_found",
+    );
+  }
+
+  const [membership] = await db
+    .select({ role: organisationMembers.role })
+    .from(organisationMembers)
+    .where(
+      and(
+        eq(organisationMembers.organisationId, input.organisationId),
+        eq(organisationMembers.userId, input.actorUserId),
+      ),
+    )
+    .limit(1);
+  if (!membership || membership.role !== "organisation_owner") {
+    throw new OrganisationDeletionError(
+      "Only the organisation owner can delete the organisation.",
+      "forbidden",
+    );
+  }
+
+  if (!matchesOrganisationConfirmation(organisation.name, input.confirmName)) {
+    throw new OrganisationDeletionError(
+      "Type the organisation name exactly to confirm deletion.",
+      "confirmation_mismatch",
+    );
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.insert(deletionAuditLogs).values({
+      organisationId: organisation.id,
+      organisationName: organisation.name,
+      actorUserId: input.actorUserId,
+      action: "organisation.deleted",
+      resourceType: "organisation",
+      resourceId: organisation.id,
+      metadata: { name: organisation.name, slug: organisation.slug },
+    });
+    await tx
+      .delete(organisations)
+      .where(eq(organisations.id, organisation.id));
+  });
+
+  return { deleted: true };
 }

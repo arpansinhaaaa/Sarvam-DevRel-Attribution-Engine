@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import RemoveParticipantForm from "@/components/remove-participant-form";
 import {
   EmptyState,
   NoOrganisationState,
@@ -15,6 +16,7 @@ import {
 } from "@/db/services/developers";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { projectStatusLabel } from "@/lib/projects";
+import { canDeleteData } from "@/lib/rbac";
 import {
   getActiveMembership,
   getWorkspaceContextCached,
@@ -49,6 +51,7 @@ export default async function DeveloperProfilePage({
   }
 
   const { participant, acquisition, counts } = profile;
+  const canRemove = canDeleteData(membership.role);
 
   return (
     <div className="max-w-5xl space-y-8">
@@ -350,6 +353,17 @@ export default async function DeveloperProfilePage({
             ))}
           </ul>
         )}
+      </SectionCard>
+
+      <SectionCard
+        title="Privacy and removal"
+        description="Anonymise or delete this developer. Both actions are recorded in the audit log."
+      >
+        <RemoveParticipantForm
+          organisationId={membership.organisationId}
+          participantId={participant.id}
+          canRemove={canRemove}
+        />
       </SectionCard>
 
       <SectionCard

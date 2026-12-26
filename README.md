@@ -521,6 +521,10 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `ENCRYPTION_KEY` | Yes in production | Key for encrypting integration secrets. Use at least 32 characters. Falls back to `AUTH_SECRET` locally |
 | `UPSTASH_REDIS_REST_URL` | Recommended | Upstash Redis REST URL for shared rate limits. Falls back to in-memory locally |
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis REST token for shared rate limits |
+| `RETENTION_EVENT_DAYS` | No | Days to keep raw canonical events. Default `365` |
+| `RETENTION_VISITOR_DAYS` | No | Days to keep visitors not seen recently. Default `180` |
+| `RETENTION_AUDIT_DAYS` | No | Days to keep audit logs. Default `730` |
+| `RETENTION_IMPORT_DAYS` | No | Days to keep import batches. Default `365` |
 | `GITHUB_CLIENT_ID` | No | GitHub OAuth client ID |
 | `GITHUB_CLIENT_SECRET` | No | GitHub OAuth client secret |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID for Better Auth sign-in |
@@ -547,8 +551,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Colleges | 83 |
 | Demo organisation | Mobrio Studio (`mobrio-studio`) |
 | Demo ambassadors | 20 (16 active, 2 pending, 1 inactive, 1 suspended) |
-| Database tables | 39 |
-| Migrations | `0000` to `0005` |
+| Database tables | 42 |
+| Migrations | `0000` to `0007` |
 
 ---
 
@@ -685,6 +689,10 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/imports` | `GET`, `POST` | List import batches and import CSV events with imported provenance |
 | `/api/imports/preview` | `POST` | Preview and validate mapped CSV rows |
 | `/api/imports/[id]` | `GET` | Import batch detail with rejected rows and row errors |
+| `/api/organisations/[id]` | `DELETE` | Delete an organisation (owner only, typed confirmation) |
+| `/api/organisations/[id]/export` | `GET` | Download all organisation data as JSON |
+| `/api/organisations/[id]/retention` | `POST` | Run the retention policy for an organisation |
+| `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
 
 ---
 
@@ -704,6 +712,16 @@ This is the heart of the project.
 - **Secrets are protected.** Integration secrets are stored encrypted, shown once, and verified with HMAC-SHA256 and a replay window.
 - **Audit logs.** Status changes, integration changes, score changes and activation changes are recorded.
 - **Metadata is allow-listed.** Events never accept API keys, tokens, prompts, raw request bodies, source code or arbitrary personal data.
+
+---
+
+## Data deletion, export and retention
+
+- **Organisation deletion.** The owner can delete an organisation from Settings with typed confirmation. The database cascades every organisation-scoped row, and an immutable record is written to `deletion_audit_logs` so the deletion can still be traced.
+- **Developer removal.** Owners and admins can anonymise or delete a developer from the developer profile. Anonymise clears personal fields and unlinks events, repositories, consents and referrals. Delete removes the developer and their linked records. Both write an audit log and a deletion audit record.
+- **Download all data.** Owners, admins, managers and analysts can download a JSON export of the organisation from Settings. Integration secrets, encrypted configuration and encrypted email fields are excluded.
+- **Retention policy.** Configurable windows delete old raw events, visitors, audit logs and import batches. Retention is manual and owner/admin-only, and every run is recorded.
+- **Deletion audit.** `deletion_audit_logs` has no foreign keys, so deletion records survive organisation deletion.
 
 ---
 

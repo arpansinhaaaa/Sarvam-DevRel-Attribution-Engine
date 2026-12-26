@@ -106,3 +106,31 @@ export const notifications = pgTable(
     ),
   ],
 );
+
+/**
+ * Immutable record of data deletions and anonymisation. Deliberately has no
+ * foreign keys so the record survives organisation deletion and user removal.
+ */
+export const deletionAuditLogs = pgTable(
+  "deletion_audit_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organisationId: uuid("organisation_id").notNull(),
+    organisationName: text("organisation_name"),
+    actorUserId: text("actor_user_id"),
+    action: text("action").notNull(),
+    resourceType: text("resource_type").notNull(),
+    resourceId: text("resource_id"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("deletion_audit_logs_org_created_idx").on(
+      t.organisationId,
+      t.createdAt,
+    ),
+    index("deletion_audit_logs_action_idx").on(t.action),
+  ],
+);

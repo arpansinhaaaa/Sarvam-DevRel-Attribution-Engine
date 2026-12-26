@@ -1,12 +1,22 @@
 import Link from "next/link";
 import AiModelPicker from "@/components/ai-model-picker";
+import DeleteOrganisationForm from "@/components/delete-organisation-form";
+import ExportDataButton from "@/components/export-data-button";
 import RecalculateScoresButton from "@/components/recalculate-scores-button";
+import RetentionPanel from "@/components/retention-panel";
 import ScoreConfigForm from "@/components/score-config-form";
 import { NoOrganisationState, PageHeader, SectionCard } from "@/components/ui";
 import { listActivationDefinitions } from "@/db/services/activation";
 import { getOrganisationAiSettings } from "@/db/services/ai-settings";
 import { getActiveScoreConfig } from "@/db/services/hub";
-import { canConfigureAi, canConfigureScoring } from "@/lib/rbac";
+import { getRetentionPolicy } from "@/db/services/retention";
+import {
+  canConfigureAi,
+  canConfigureScoring,
+  canDeleteData,
+  canDeleteOrganisation,
+  canExportData,
+} from "@/lib/rbac";
 import { getChatModels } from "@/lib/sarvam/models";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
@@ -29,6 +39,10 @@ export default async function SettingsPage() {
   ]);
   const canConfigure = canConfigureScoring(membership.role);
   const canConfigureModel = canConfigureAi(membership.role);
+  const canExport = canExportData(membership.role);
+  const canRunRetention = canDeleteData(membership.role);
+  const canDeleteOrg = canDeleteOrganisation(membership.role);
+  const retentionPolicy = getRetentionPolicy();
   const chatModels = getChatModels().map((model) => ({
     id: model.id,
     label: model.label,
@@ -85,6 +99,42 @@ export default async function SettingsPage() {
           canConfigure={canConfigure}
         />
       </SectionCard>
+
+      <SectionCard
+        title="Data export"
+        description="Download a JSON copy of this organisation's data. Integration secrets, encrypted configuration and encrypted email fields are excluded."
+      >
+        {canExport ? (
+          <ExportDataButton organisationId={membership.organisationId} />
+        ) : (
+          <p className="text-sm text-ink-muted">
+            Your role cannot export organisation data.
+          </p>
+        )}
+      </SectionCard>
+
+      <SectionCard
+        title="Data retention"
+        description="Retention windows are configured with environment variables. Running retention is manual and writes an audit record."
+      >
+        <RetentionPanel
+          organisationId={membership.organisationId}
+          policy={retentionPolicy}
+          canRun={canRunRetention}
+        />
+      </SectionCard>
+
+      {canDeleteOrg ? (
+        <SectionCard
+          title="Danger zone"
+          description="Deleting the organisation removes every organisation-scoped record. Only the owner can do this."
+        >
+          <DeleteOrganisationForm
+            organisationId={membership.organisationId}
+            organisationName={membership.organisationName}
+          />
+        </SectionCard>
+      ) : null}
     </div>
   );
 }
