@@ -44,12 +44,26 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
         title={`Journey: ${participant.displayName}`}
         description="Chronological replay of stored events, registrations, attendance, GitHub activity and project outcomes. Every step shows provenance and verification status."
         actions={
-          <Link
-            href="/app/journeys"
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
-          >
-            All developers
-          </Link>
+          <span className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/app/developers/${participant.id}`}
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            >
+              Profile
+            </Link>
+            <Link
+              href={`/app/projects?participantId=${participant.id}`}
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            >
+              Projects
+            </Link>
+            <Link
+              href="/app/journeys"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+            >
+              All developers
+            </Link>
+          </span>
         }
       />
 
@@ -335,12 +349,20 @@ export default async function JourneysPage({
                       Added {formatDateTime(participant.createdAt)}
                     </p>
                   </div>
-                  <Link
-                    href={`/app/journeys?participantId=${participant.id}`}
-                    className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
-                  >
-                    View journey
-                  </Link>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/app/developers/${participant.id}`}
+                      className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                    >
+                      Profile
+                    </Link>
+                    <Link
+                      href={`/app/journeys?participantId=${participant.id}`}
+                      className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                    >
+                      View journey
+                    </Link>
+                  </span>
                 </li>
               ))}
             </ul>
