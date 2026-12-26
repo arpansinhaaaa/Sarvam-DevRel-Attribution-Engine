@@ -785,6 +785,7 @@ Run these before you commit:
 npm run typecheck
 npm run lint
 npm run test
+npm run db:check
 npm run build
 ```
 
@@ -805,6 +806,33 @@ Current test suite: **13 files, 87 tests**.
 | `tests/unit/india-map.test.ts` | 36 tiles, grid placement, heat levels |
 | `tests/unit/date-range.test.ts` | Asia/Kolkata date presets and query strings |
 | `tests/unit/cowork.test.ts` | Weekly report grounding and CoWork prompt rules |
+
+---
+
+## CI/CD
+
+`.github/workflows/ci.yml` runs on every push to `master` or `main`, on every pull request, and on manual dispatch. It uses a fresh PostgreSQL 16 service container and runs:
+
+1. `npm ci`
+2. `npm run typecheck`
+3. `npm run lint`
+4. `npm run test` (passes when no test files are committed because `tests/` is local-only)
+5. `npm run db:check` (fails if the schema has changes that are not in a committed migration)
+6. `npm run db:migrate` (applies every migration to the fresh database)
+7. `npm run build`
+
+### Branch protection
+
+In GitHub, open Settings, then Branches, then add a branch protection rule for `master`:
+
+- Require status checks to pass before merging.
+- Select the `CI / Typecheck, lint, test, migrations and build` check.
+- Select the `Vercel` preview check so a broken preview cannot be merged.
+- Optionally require a pull request review. Note: requiring a pull request blocks direct pushes to `master`, so enable it only if you switch to a PR workflow.
+
+### Vercel preview checks
+
+Vercel creates a preview deployment for every pull request and reports a `Vercel` status check. Keep preview deployments enabled in the Vercel project settings and add the `Vercel` check to the required status checks in the branch protection rule.
 
 ---
 
