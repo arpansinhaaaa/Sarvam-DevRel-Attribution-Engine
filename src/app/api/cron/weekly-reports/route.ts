@@ -4,6 +4,8 @@ import {
   cronUnauthorizedResponse,
   isAuthorizedCronRequest,
 } from "@/lib/cron-auth";
+import { captureException } from "@/lib/error-tracking";
+import { getRequestId } from "@/lib/request-id";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,10 @@ export async function GET(request: Request) {
     const result = await runWeeklyReportsCron();
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
-    console.error("Weekly reports cron failed", error);
+    captureException(error, {
+      route: "GET /api/cron/weekly-reports",
+      requestId: getRequestId(request.headers),
+    });
     return NextResponse.json(
       { ok: false, error: "Weekly reports cron failed." },
       { status: 500 },

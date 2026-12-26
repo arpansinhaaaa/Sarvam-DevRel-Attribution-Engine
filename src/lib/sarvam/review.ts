@@ -8,6 +8,7 @@ import {
   type EventReportClaimedCounts,
   type EventReportTrackedCounts,
 } from "@/lib/events";
+import { logger } from "@/lib/logger";
 import {
   isSarvamConfigured,
   sarvamChatCompletion,
@@ -230,9 +231,9 @@ export async function runLiveEventReview(
       summary: chat.content,
     };
   } catch (error) {
-    console.error(
+    logger.warn(
       "Sarvam event review failed; keeping the deterministic fallback.",
-      error instanceof Error ? error.message : "unknown error",
+      { error },
     );
     return null;
   }

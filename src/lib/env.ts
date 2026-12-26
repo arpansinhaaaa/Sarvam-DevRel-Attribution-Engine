@@ -37,6 +37,8 @@ const serverEnvSchema = z.object({
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   CRON_SECRET: z.string().min(1).optional(),
+  SENTRY_DSN: z.string().url().optional(),
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

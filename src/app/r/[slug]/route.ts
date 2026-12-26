@@ -4,7 +4,9 @@ import { visitors } from "@/db/schema";
 import { getCampaignSourceBySlug } from "@/db/services/campaigns";
 import { ingestCanonicalEvent } from "@/db/services/telemetry";
 import { isSafeRedirectPath } from "@/lib/campaigns";
+import { logger } from "@/lib/logger";
 import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
+import { getRequestId } from "@/lib/request-id";
 import { generateOpaqueToken } from "@/lib/slugs";
 import { generateEventId } from "@/lib/telemetry";
 
@@ -96,7 +98,10 @@ export async function GET(
     });
   } catch (error) {
     // Never block the redirect because telemetry failed; log for review.
-    console.error("Failed to record tracking visit", error);
+    logger.error("Failed to record tracking visit", {
+      error,
+      requestId: getRequestId(request.headers),
+    });
   }
 
   return response;

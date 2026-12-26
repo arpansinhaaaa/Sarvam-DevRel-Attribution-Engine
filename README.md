@@ -523,6 +523,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `UPSTASH_REDIS_REST_URL` | Recommended | Upstash Redis REST URL for shared rate limits. Falls back to in-memory locally |
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis REST token for shared rate limits |
 | `CRON_SECRET` | Recommended | Shared secret for Vercel Cron. Cron routes require `Authorization: Bearer <CRON_SECRET>` and return 503 when it is missing |
+| `SENTRY_DSN` | Optional | Sentry DSN for server and client error tracking. Without it, errors are logged as structured JSON only |
+| `LOG_LEVEL` | Optional | Minimum structured log level: `debug`, `info`, `warn` or `error`. Defaults to `info` in production |
 | `RETENTION_EVENT_DAYS` | No | Days to keep raw canonical events. Default `365` |
 | `RETENTION_VISITOR_DAYS` | No | Days to keep visitors not seen recently. Default `180` |
 | `RETENTION_AUDIT_DAYS` | No | Days to keep audit logs. Default `730` |
@@ -701,6 +703,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/health` | `GET` | Public health check: database connectivity, version and uptime |
 | `/api/cron/daily` | `GET` | Scheduled job: store score snapshots, then apply retention cleanup |
 | `/api/cron/weekly-reports` | `GET` | Scheduled job: build the grounded weekly report for every organisation |
+| `/api/errors` | `POST` | Rate-limited browser error reports, logged and forwarded to Sentry when configured |
 
 ---
 
@@ -711,6 +714,16 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 - **Daily job.** `/api/cron/daily` runs at `02:00 UTC` (`07:30 IST`). It stores score snapshots for every organisation, then applies the retention policy. Snapshots run first so they include data that cleanup is about to remove.
 - **Weekly reports.** `/api/cron/weekly-reports` runs on Monday at `04:00 UTC` (`09:30 IST`) and builds the grounded weekly report for every organisation. Delivery is added separately; the response carries the summaries.
 - **Vercel plan limit.** `vercel.json` defines two cron entries so the project stays within the Vercel Hobby limit of two cron jobs. The daily entry combines snapshots and cleanup.
+
+---
+
+## Logging and error tracking
+
+- **Structured logs.** `src/lib/logger.ts` writes one JSON line per event with `timestamp`, `level`, `message`, `service` and any context fields. Sensitive keys such as `authorization`, `cookie`, `password`, `token`, `apiKey` and `dsn` are redacted, and long strings are truncated.
+- **Request IDs.** `src/middleware.ts` reads or creates an `x-request-id` for every request, forwards it to route handlers and returns it on the response. Route error logs include the same ID so a browser error can be matched to server logs.
+- **Error tracking.** `src/lib/error-tracking.ts` logs every captured error and forwards it to Sentry through the Sentry envelope HTTP API when `SENTRY_DSN` is set. No Sentry SDK is bundled, so the offline build stays small and works without extra dependencies.
+- **Client errors.** The app error boundary calls `reportClientError`, which posts to the same-origin `POST /api/errors` route. The route is rate-limited, logs the report and forwards it to Sentry. The browser never needs the Sentry DSN or a cross-origin connection.
+- **Log level.** Set `LOG_LEVEL` to `debug`, `info`, `warn` or `error`. Debug logs are hidden in production unless `LOG_LEVEL=debug` is set.
 
 ---
 

@@ -8,7 +8,9 @@ import {
   DEMO_GITHUB_REPOSITORIES,
   fetchGitHubRepositories,
 } from "@/lib/github";
+import { captureException } from "@/lib/error-tracking";
 import { canViewAnalytics } from "@/lib/rbac";
+import { getRequestId } from "@/lib/request-id";
 import {
   getCurrentUser,
   getOrganisationAccess,
@@ -70,7 +72,10 @@ export async function GET(request: Request) {
       repositories,
     });
   } catch (error) {
-    console.error("GitHub repository fetch failed", error);
+    captureException(error, {
+      route: "GET /api/github/repositories",
+      requestId: getRequestId(request.headers),
+    });
     return NextResponse.json(
       { error: "Could not fetch repositories from GitHub." },
       { status: 502 },

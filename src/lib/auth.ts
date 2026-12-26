@@ -8,6 +8,7 @@ import {
   deliverVerificationEmail,
 } from "@/lib/email";
 import { getServerEnv } from "@/lib/env";
+import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 function getAuthSecret(): string {
@@ -20,7 +21,7 @@ function getAuthSecret(): string {
       "AUTH_SECRET must be set to at least 32 characters in production.",
     );
   }
-  console.warn(
+  logger.warn(
     "AUTH_SECRET is not configured; using an insecure development-only secret.",
   );
   return "dev-only-insecure-auth-secret-do-not-use-in-production";

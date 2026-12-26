@@ -6,6 +6,8 @@
  * in Vercel or any log drain.
  */
 
+import { logger } from "@/lib/logger";
+
 const DEFAULT_SLOW_QUERY_MS = 1_000;
 
 export function slowQueryThresholdMs(): number {
@@ -26,15 +28,12 @@ export async function withSlowQueryLog<T>(
   } finally {
     const durationMs = Date.now() - startedAt;
     if (durationMs >= slowQueryThresholdMs()) {
-      console.warn(
-        JSON.stringify({
-          level: "warn",
-          event: "slow_query",
-          label,
-          durationMs,
-          ...meta,
-        }),
-      );
+      logger.warn("Slow query", {
+        event: "slow_query",
+        label,
+        durationMs,
+        ...meta,
+      });
     }
   }
 }

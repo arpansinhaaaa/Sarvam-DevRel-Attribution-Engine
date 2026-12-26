@@ -7,6 +7,7 @@ import {
   hashToken,
   timingSafeEqualHex,
 } from "@/lib/crypto";
+import { logger } from "@/lib/logger";
 import {
   defaultCustomConnectorConfig,
   decryptCustomConnectorConfig,
@@ -516,7 +517,7 @@ export async function recordIntegrationFailure(input: {
       })
       .where(and(...conditions));
   } catch (error) {
-    console.error("Failed to record integration delivery failure", error);
+    logger.error("Failed to record integration delivery failure", { error });
   }
 }
 

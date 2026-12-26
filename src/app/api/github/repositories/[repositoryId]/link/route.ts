@@ -12,7 +12,9 @@ import {
   DEMO_GITHUB_REPOSITORIES,
   fetchGitHubRepository,
 } from "@/lib/github";
+import { captureException } from "@/lib/error-tracking";
 import { canManageIntegrations } from "@/lib/rbac";
+import { getRequestId } from "@/lib/request-id";
 import {
   getCurrentUser,
   getOrganisationAccess,
@@ -132,7 +134,10 @@ export async function POST(
     if (error instanceof GitHubNotFoundError) {
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
-    console.error("GitHub repository link failed", error);
+    captureException(error, {
+      route: "POST /api/github/repositories/[repositoryId]/link",
+      requestId: getRequestId(request.headers),
+    });
     return NextResponse.json(
       { error: "Could not link the repository." },
       { status: 502 },

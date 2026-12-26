@@ -7,6 +7,8 @@ import {
   cronUnauthorizedResponse,
   isAuthorizedCronRequest,
 } from "@/lib/cron-auth";
+import { captureException } from "@/lib/error-tracking";
+import { getRequestId } from "@/lib/request-id";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +26,10 @@ export async function GET(request: Request) {
     const retention = await runRetentionCleanupCron();
     return NextResponse.json({ ok: true, snapshots, retention });
   } catch (error) {
-    console.error("Daily cron failed", error);
+    captureException(error, {
+      route: "GET /api/cron/daily",
+      requestId: getRequestId(request.headers),
+    });
     return NextResponse.json(
       { ok: false, error: "Daily cron failed." },
       { status: 500 },

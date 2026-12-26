@@ -8,6 +8,7 @@ import {
   PublicStatusIcon,
 } from "@/components/public-shell";
 import { buttonPrimary, buttonSecondary } from "@/components/ui";
+import { reportClientError } from "@/lib/client-error";
 
 export default function ErrorPage({
   error,
@@ -17,7 +18,7 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    reportClientError(error, "error-boundary");
   }, [error]);
 
   return (

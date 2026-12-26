@@ -4,7 +4,9 @@ import {
   PublicRegistrationError,
   registerDeveloper,
 } from "@/db/services/public-registration";
+import { captureException } from "@/lib/error-tracking";
 import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
+import { getRequestId } from "@/lib/request-id";
 
 export const dynamic = "force-dynamic";
 
@@ -86,10 +88,10 @@ export async function POST(request: Request) {
         { status: error.status },
       );
     }
-    console.error(
-      "Public registration failed.",
-      error instanceof Error ? error.message : "unknown error",
-    );
+    captureException(error, {
+      route: "POST /api/register",
+      requestId: getRequestId(request.headers),
+    });
     return NextResponse.json(
       { error: "Could not complete registration right now." },
       { status: 500 },

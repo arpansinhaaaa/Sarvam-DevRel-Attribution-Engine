@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { REQUEST_ID_HEADER, getRequestId } from "@/lib/request-id";
 import { buildSecurityHeaders } from "@/lib/security-headers";
 
 /**
@@ -47,7 +48,11 @@ function matchesPrefix(pathname: string, prefixes: string[]): boolean {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const response = NextResponse.next();
+  const requestId = getRequestId(request.headers);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(REQUEST_ID_HEADER, requestId);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set(REQUEST_ID_HEADER, requestId);
 
   // Security headers for every response.
   const securityHeaders = buildSecurityHeaders();

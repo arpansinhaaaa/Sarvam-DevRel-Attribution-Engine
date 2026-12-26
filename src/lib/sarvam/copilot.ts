@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { isSarvamConfigured, sarvamChatCompletion } from "./client";
 import {
   DEFAULT_CHAT_MODEL_ID,
@@ -538,9 +539,9 @@ export async function runCopilotAnswer(input: {
       caveats,
     };
   } catch (error) {
-    console.error(
+    logger.warn(
       "Sarvam Copilot failed; keeping the deterministic fallback.",
-      error instanceof Error ? error.message : "unknown error",
+      { error },
     );
     return {
       answer: deterministic,

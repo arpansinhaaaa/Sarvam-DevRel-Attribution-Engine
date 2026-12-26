@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { answerCopilotQuestion } from "@/db/services/copilot";
+import { captureException } from "@/lib/error-tracking";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getRequestId } from "@/lib/request-id";
 import { canViewAnalytics } from "@/lib/rbac";
 import {
   getCurrentUser,
@@ -69,10 +71,11 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(result);
   } catch (error) {
-    console.error(
-      "Copilot request failed.",
-      error instanceof Error ? error.message : "unknown error",
-    );
+    captureException(error, {
+      route: "POST /api/copilot",
+      requestId: getRequestId(request.headers),
+      userId: user.id,
+    });
     return NextResponse.json(
       { error: "Could not answer the question right now." },
       { status: 500 },

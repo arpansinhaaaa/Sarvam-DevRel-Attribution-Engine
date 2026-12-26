@@ -1,3 +1,5 @@
+import { logger } from "@/lib/logger";
+
 type SendEmailInput = {
   to: string;
   subject: string;
@@ -32,7 +34,7 @@ export async function sendEmail(
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim();
   if (!apiKey || !from) {
-    console.warn("Email is not configured; skipping send.");
+    logger.warn("Email is not configured; skipping send.");
     return { sent: false, reason: "not_configured" };
   }
 

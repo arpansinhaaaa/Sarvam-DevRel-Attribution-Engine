@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { saveGitHubConnection } from "@/db/services/github";
 import { getServerEnv } from "@/lib/env";
+import { captureException } from "@/lib/error-tracking";
+import { getRequestId } from "@/lib/request-id";
 import {
   exchangeGitHubCode,
   fetchGitHubUser,
@@ -98,7 +100,10 @@ export async function GET(request: Request) {
     response.cookies.delete("github_oauth_org");
     return response;
   } catch (callbackError) {
-    console.error("GitHub OAuth callback failed", callbackError);
+    captureException(callbackError, {
+      route: "GET /api/integrations/github/callback",
+      requestId: getRequestId(request.headers),
+    });
     return NextResponse.redirect(
       new URL("/app/integrations/github?error=oauth_failed", request.url),
     );

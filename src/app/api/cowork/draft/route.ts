@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { draftWeeklyReportWithCowork } from "@/db/services/cowork-draft";
+import { captureException } from "@/lib/error-tracking";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getRequestId } from "@/lib/request-id";
 import { canExportData } from "@/lib/rbac";
 import { CoworkError, isCoworkConfigured } from "@/lib/sarvam/cowork-agent";
 import {
@@ -84,10 +86,11 @@ export async function POST(request: Request) {
         { status: error.status >= 400 && error.status < 600 ? error.status : 502 },
       );
     }
-    console.error(
-      "CoWork draft failed.",
-      error instanceof Error ? error.message : "unknown error",
-    );
+    captureException(error, {
+      route: "POST /api/cowork/draft",
+      requestId: getRequestId(request.headers),
+      userId: user.id,
+    });
     return NextResponse.json(
       { error: "Could not draft the weekly report with CoWork." },
       { status: 502 },

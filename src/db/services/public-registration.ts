@@ -13,6 +13,7 @@ import {
   DEVELOPER_REGISTRATION_CONSENT_TYPE,
   DEVELOPER_REGISTRATION_POLICY_VERSION,
 } from "@/lib/consent";
+import { logger } from "@/lib/logger";
 import { generateEventId } from "@/lib/telemetry";
 
 export class PublicRegistrationError extends Error {
@@ -182,10 +183,7 @@ export async function registerDeveloper(
   } catch (error) {
     // The registration and consent are already stored. Log the telemetry
     // failure so it can be replayed without blocking the developer.
-    console.error(
-      "Failed to record registration_completed event",
-      error instanceof Error ? error.message : "unknown error",
-    );
+    logger.error("Failed to record registration_completed event", { error });
   }
 
   return result;
