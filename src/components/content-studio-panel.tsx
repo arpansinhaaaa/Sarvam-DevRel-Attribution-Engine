@@ -26,6 +26,7 @@ type ContentStudioResult = {
   languageLabel: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback: boolean;
   translated: boolean;
   caveats: string[];
 };
@@ -198,7 +199,9 @@ export default function ContentStudioPanel({
               <ProvenanceBadge
                 label={
                   result.liveModelCall
-                    ? `live · ${result.modelId}`
+                    ? `live · ${result.modelId}${
+                        result.usedFallback ? " (fallback)" : ""
+                      }`
                     : "deterministic fallback"
                 }
                 tone={result.liveModelCall ? "green" : "amber"}

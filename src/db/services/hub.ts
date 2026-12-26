@@ -29,8 +29,13 @@ import {
   states,
 } from "@/db/schema";
 import type { ScoreFactorDetail } from "@/db/schema/scoring";
+import { getActiveActivationDefinition } from "@/db/services/activation";
+import {
+  activationTimeForParticipant,
+  type ActivationBlueprint,
+  type ActivationEvent,
+} from "@/lib/activation-blueprint";
 import { cachedAnalytics } from "@/lib/analytics-cache";
-import { isVerifiedApiActivation } from "@/lib/events";
 import { monthKeyInIndia } from "@/lib/format";
 import { withSlowQueryLog } from "@/lib/query-timing";
 import type { AmbassadorStatus } from "@/lib/rbac";
@@ -60,6 +65,8 @@ export type HubFilters = {
   eventType?: string | null;
   campaignId?: string | null;
   status?: AmbassadorStatus | null;
+  /** Overrides the saved Activation Blueprint, used by previews. */
+  activationBlueprint?: ActivationBlueprint;
 };
 
 export type AmbassadorMetrics = {
@@ -247,6 +254,7 @@ function cacheDateKey(date: Date | null | undefined): string | null {
  * equivalent Date instances share one cache entry.
  */
 function metricsCacheKey(filters: HubFilters): string {
+  const blueprint = filters.activationBlueprint;
   return JSON.stringify([
     "hub.metrics",
     filters.organisationId,
@@ -258,6 +266,14 @@ function metricsCacheKey(filters: HubFilters): string {
     filters.collegeId ?? null,
     filters.eventType ?? null,
     filters.campaignId ?? null,
+    blueprint
+      ? [
+          blueprint.id,
+          blueprint.requiredEvents,
+          blueprint.timeWindowDays,
+          blueprint.verificationRules.requireVerified,
+        ]
+      : null,
   ]);
 }
 
@@ -287,6 +303,9 @@ async function computeMetricsForRangeUncached(
 ): Promise<HubMetricsResult> {
   const db = getDb();
   const organisationId = filters.organisationId;
+  const activationBlueprint =
+    filters.activationBlueprint ??
+    (await getActiveActivationDefinition(organisationId));
 
   const ambassadorConditions = [eq(ambassadors.organisationId, organisationId)];
   if (filters.status) {
@@ -379,7 +398,6 @@ async function computeMetricsForRangeUncached(
       .where(
         and(
           eq(canonicalEvents.organisationId, organisationId),
-          eq(canonicalEvents.eventName, "first_api_call_succeeded"),
           inArray(canonicalEvents.verificationStatus, [
             "integration_verified",
             "admin_verified",
@@ -434,6 +452,7 @@ async function computeMetricsForRangeUncached(
     attendanceRows,
     reportRows,
     activationRows,
+    firstTouchRows,
     projectRows,
     referralRows,
     statusHistoryRows,
@@ -508,32 +527,59 @@ async function computeMetricsForRangeUncached(
             ),
           )
       : [],
+    activationBlueprint.requiredEvents.length > 0
+      ? db
+          .select({
+            eventRecordId: canonicalEvents.eventRecordId,
+            ambassadorId: canonicalEvents.ambassadorId,
+            participantId: canonicalEvents.participantId,
+            eventName: canonicalEvents.eventName,
+            sourceType: canonicalEvents.sourceType,
+            verificationStatus: canonicalEvents.verificationStatus,
+            occurredAt: canonicalEvents.occurredAt,
+          })
+          .from(canonicalEvents)
+          .where(
+            and(
+              eq(canonicalEvents.organisationId, organisationId),
+              inArray(
+                canonicalEvents.eventName,
+                activationBlueprint.requiredEvents,
+              ),
+              ...(activationBlueprint.verificationRules.requireVerified
+                ? [
+                    inArray(canonicalEvents.verificationStatus, [
+                      "integration_verified",
+                      "admin_verified",
+                    ]),
+                    inArray(canonicalEvents.sourceType, [
+                      "integration",
+                      "admin",
+                    ]),
+                  ]
+                : []),
+              ...(filters.from
+                ? [gte(canonicalEvents.occurredAt, filters.from)]
+                : []),
+              ...(filters.to
+                ? [lte(canonicalEvents.occurredAt, filters.to)]
+                : []),
+            ),
+          )
+      : [],
     db
       .select({
-        eventRecordId: canonicalEvents.eventRecordId,
-        ambassadorId: canonicalEvents.ambassadorId,
         participantId: canonicalEvents.participantId,
-        eventName: canonicalEvents.eventName,
-        sourceType: canonicalEvents.sourceType,
-        verificationStatus: canonicalEvents.verificationStatus,
-        occurredAt: canonicalEvents.occurredAt,
+        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
       })
       .from(canonicalEvents)
       .where(
         and(
           eq(canonicalEvents.organisationId, organisationId),
-          eq(canonicalEvents.eventName, "first_api_call_succeeded"),
-          inArray(canonicalEvents.verificationStatus, [
-            "integration_verified",
-            "admin_verified",
-          ]),
-          inArray(canonicalEvents.sourceType, ["integration", "admin"]),
-          ...(filters.from
-            ? [gte(canonicalEvents.occurredAt, filters.from)]
-            : []),
-          ...(filters.to ? [lte(canonicalEvents.occurredAt, filters.to)] : []),
+          isNotNull(canonicalEvents.participantId),
         ),
-      ),
+      )
+      .groupBy(canonicalEvents.participantId),
     db
       .select({
         eventId: projectSubmissions.eventId,
@@ -779,34 +825,97 @@ async function computeMetricsForRangeUncached(
     }
   }
 
+  const firstTouchByParticipant = new Map<string, Date>();
+  for (const row of firstTouchRows) {
+    if (row.participantId) {
+      firstTouchByParticipant.set(row.participantId, row.firstTouchAt);
+    }
+  }
+  const activationEventsByParticipant = new Map<string, ActivationEvent[]>();
   for (const row of activationRows) {
     if (!row.participantId) continue;
-    if (
-      !isVerifiedApiActivation({
-        eventName: row.eventName,
-        sourceType: row.sourceType,
-        verificationStatus: row.verificationStatus,
-      })
-    ) {
-      continue;
+    const list = activationEventsByParticipant.get(row.participantId) ?? [];
+    list.push({
+      eventName: row.eventName,
+      occurredAt: row.occurredAt,
+      sourceType: row.sourceType,
+      verificationStatus: row.verificationStatus,
+    });
+    activationEventsByParticipant.set(row.participantId, list);
+  }
+  const activationTimeByParticipant = new Map<string, Date>();
+  for (const [participantId, events] of activationEventsByParticipant) {
+    const activationAt = activationTimeForParticipant({
+      events,
+      blueprint: activationBlueprint,
+      firstTouchAt: firstTouchByParticipant.get(participantId) ?? null,
+    });
+    if (activationAt) activationTimeByParticipant.set(participantId, activationAt);
+  }
+
+  const ambassadorByParticipant = new Map<string, string>();
+  const eventByParticipant = new Map<string, string>();
+  const rememberParticipant = (
+    participantId: string | null,
+    ambassadorId: string | null,
+    eventId: string | null,
+  ) => {
+    if (!participantId) return;
+    if (ambassadorId && !ambassadorByParticipant.has(participantId)) {
+      ambassadorByParticipant.set(participantId, ambassadorId);
     }
-    let ambassadorId: string | null = null;
-    if (row.eventRecordId && primaryAmbassadorByEvent.has(row.eventRecordId)) {
-      ambassadorId = primaryAmbassadorByEvent.get(row.eventRecordId) ?? null;
-    } else if (row.ambassadorId && accByAmbassador.has(row.ambassadorId)) {
-      ambassadorId = row.ambassadorId;
+    if (eventId && !eventByParticipant.has(participantId)) {
+      eventByParticipant.set(participantId, eventId);
     }
+  };
+  for (const row of registrationRows) {
+    rememberParticipant(
+      row.participantId,
+      row.eventId ? primaryAmbassadorByEvent.get(row.eventId) ?? null : null,
+      row.eventId ?? null,
+    );
+  }
+  for (const row of attendanceRows) {
+    rememberParticipant(
+      row.participantId,
+      primaryAmbassadorByEvent.get(row.eventId) ?? null,
+      row.eventId,
+    );
+  }
+  for (const row of publicRegistrationRows) {
+    rememberParticipant(
+      row.participantId,
+      row.eventRecordId && primaryAmbassadorByEvent.has(row.eventRecordId)
+        ? primaryAmbassadorByEvent.get(row.eventRecordId) ?? null
+        : row.ambassadorId && accByAmbassador.has(row.ambassadorId)
+          ? row.ambassadorId
+          : null,
+      row.eventRecordId ?? null,
+    );
+  }
+  for (const row of activationRows) {
+    rememberParticipant(
+      row.participantId,
+      row.eventRecordId && primaryAmbassadorByEvent.has(row.eventRecordId)
+        ? primaryAmbassadorByEvent.get(row.eventRecordId) ?? null
+        : row.ambassadorId && accByAmbassador.has(row.ambassadorId)
+          ? row.ambassadorId
+          : null,
+      row.eventRecordId ?? null,
+    );
+  }
+
+  for (const [participantId, activationAt] of activationTimeByParticipant) {
+    const ambassadorId = ambassadorByParticipant.get(participantId) ?? null;
     if (!ambassadorId) continue;
     const acc = accByAmbassador.get(ambassadorId);
     if (!acc) continue;
-    acc.verifiedActivationParticipants.add(row.participantId);
-    if (row.eventRecordId) {
-      ensureEventStats(row.eventRecordId).verifiedActivations.add(
-        row.participantId,
-      );
+    acc.verifiedActivationParticipants.add(participantId);
+    const eventId = eventByParticipant.get(participantId);
+    if (eventId) {
+      ensureEventStats(eventId).verifiedActivations.add(participantId);
     }
-    ensureMonthly(acc, monthKeyInIndia(row.occurredAt)).verifiedActivations +=
-      1;
+    ensureMonthly(acc, monthKeyInIndia(activationAt)).verifiedActivations += 1;
   }
 
   for (const row of projectRows) {
@@ -897,19 +1006,9 @@ async function computeMetricsForRangeUncached(
     set.add(row.eventId);
     attendanceEventsByParticipant.set(row.participantId, set);
   }
-  const verifiedActivationParticipants = new Set<string>();
-  for (const row of activationRows) {
-    if (
-      row.participantId &&
-      isVerifiedApiActivation({
-        eventName: row.eventName,
-        sourceType: row.sourceType,
-        verificationStatus: row.verificationStatus,
-      })
-    ) {
-      verifiedActivationParticipants.add(row.participantId);
-    }
-  }
+  const verifiedActivationParticipants = new Set(
+    activationTimeByParticipant.keys(),
+  );
   const attributedProjectRows = projectRows.filter(
     (row) => row.eventId && primaryAmbassadorByEvent.has(row.eventId),
   );
@@ -1007,9 +1106,8 @@ async function computeMetricsForRangeUncached(
     const bucket = monthlyMap.get(monthKeyInIndia(event.startsAt));
     if (bucket) bucket.attendance += 1;
   }
-  for (const row of activationRows) {
-    if (!row.participantId) continue;
-    const bucket = monthlyMap.get(monthKeyInIndia(row.occurredAt));
+  for (const activationAt of activationTimeByParticipant.values()) {
+    const bucket = monthlyMap.get(monthKeyInIndia(activationAt));
     if (bucket) bucket.verifiedActivations += 1;
   }
   const monthly = Array.from(monthlyMap.values());
@@ -1430,13 +1528,17 @@ export type HubOverview = {
   topAmbassadors: Array<
     AmbassadorMetrics & { score: number; evidenceCoverage: number }
   >;
+  activationBlueprint: ActivationBlueprint;
 };
 
 export async function getHubOverview(
   filters: HubFilters,
 ): Promise<HubOverview> {
+  const activationBlueprint =
+    filters.activationBlueprint ??
+    (await getActiveActivationDefinition(filters.organisationId));
   const [metrics, scoreConfig] = await Promise.all([
-    computeMetricsForRange(filters),
+    computeMetricsForRange({ ...filters, activationBlueprint }),
     getActiveScoreConfig(filters.organisationId),
   ]);
   const scoreMap = computeScoresForMetrics(
@@ -1457,7 +1559,7 @@ export async function getHubOverview(
     })
     .sort((a, b) => b.score - a.score || b.registrations - a.registrations)
     .slice(0, 5);
-  return { metrics, scores, scoreConfig, topAmbassadors };
+  return { metrics, scores, scoreConfig, topAmbassadors, activationBlueprint };
 }
 
 export type LeaderboardRow = {
@@ -2061,12 +2163,24 @@ export async function getRetentionCohorts(input: {
   organisationId: string;
   from?: Date | null;
   to?: Date | null;
+  activationBlueprint?: ActivationBlueprint;
 }): Promise<{ connected: boolean; cohorts: RetentionCohort[] }> {
+  const blueprint = input.activationBlueprint;
   const key = JSON.stringify([
     "hub.retention",
     input.organisationId,
     cacheDateKey(input.from),
     cacheDateKey(input.to),
+    blueprint
+      ? [
+          blueprint.id,
+          blueprint.requiredEvents,
+          blueprint.timeWindowDays,
+          blueprint.retentionCriteria.windowDays,
+          blueprint.retentionCriteria.activityEvents,
+          blueprint.verificationRules.requireVerified,
+        ]
+      : null,
   ]);
   return cachedAnalytics(key, () => getRetentionCohortsUncached(input));
 }
@@ -2075,41 +2189,55 @@ async function getRetentionCohortsUncached(input: {
   organisationId: string;
   from?: Date | null;
   to?: Date | null;
+  activationBlueprint?: ActivationBlueprint;
 }): Promise<{ connected: boolean; cohorts: RetentionCohort[] }> {
   const db = getDb();
+  const blueprint =
+    input.activationBlueprint ??
+    (await getActiveActivationDefinition(input.organisationId));
   const verifiedConditions = [
     eq(canonicalEvents.organisationId, input.organisationId),
-    inArray(canonicalEvents.verificationStatus, [
-      "integration_verified",
-      "admin_verified",
-    ]),
-    inArray(canonicalEvents.sourceType, ["integration", "admin"]),
+    ...(blueprint.verificationRules.requireVerified
+      ? [
+          inArray(canonicalEvents.verificationStatus, [
+            "integration_verified",
+            "admin_verified",
+          ]),
+          inArray(canonicalEvents.sourceType, ["integration", "admin"]),
+        ]
+      : []),
     isNotNull(canonicalEvents.participantId),
   ];
-  const [activationRows, activityRows] = await withSlowQueryLog(
+  const requiredEvents = blueprint.requiredEvents;
+  const activityEvents = blueprint.retentionCriteria.activityEvents;
+  const [activationRows, activityRows, firstTouchRows] = await withSlowQueryLog(
     "hub.getRetentionCohorts",
     { organisationId: input.organisationId },
     () =>
       Promise.all([
-        db
-          .select({
-            participantId: canonicalEvents.participantId,
-            firstActivationAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
-          })
-          .from(canonicalEvents)
-          .where(
-            and(
-              ...verifiedConditions,
-              eq(canonicalEvents.eventName, "first_api_call_succeeded"),
-              ...(input.from
-                ? [gte(canonicalEvents.occurredAt, input.from)]
-                : []),
-              ...(input.to
-                ? [lte(canonicalEvents.occurredAt, input.to)]
-                : []),
-            ),
-          )
-          .groupBy(canonicalEvents.participantId),
+        requiredEvents.length > 0
+          ? db
+              .select({
+                participantId: canonicalEvents.participantId,
+                eventName: canonicalEvents.eventName,
+                occurredAt: canonicalEvents.occurredAt,
+                sourceType: canonicalEvents.sourceType,
+                verificationStatus: canonicalEvents.verificationStatus,
+              })
+              .from(canonicalEvents)
+              .where(
+                and(
+                  ...verifiedConditions,
+                  inArray(canonicalEvents.eventName, requiredEvents),
+                  ...(input.from
+                    ? [gte(canonicalEvents.occurredAt, input.from)]
+                    : []),
+                  ...(input.to
+                    ? [lte(canonicalEvents.occurredAt, input.to)]
+                    : []),
+                ),
+              )
+          : [],
         db
           .select({
             participantId: canonicalEvents.participantId,
@@ -2119,11 +2247,20 @@ async function getRetentionCohortsUncached(input: {
           .where(
             and(
               ...verifiedConditions,
-              inArray(canonicalEvents.eventName, [
-                "api_call_succeeded",
-                "repeated_api_usage",
-                "first_api_call_succeeded",
-              ]),
+              inArray(canonicalEvents.eventName, activityEvents),
+            ),
+          )
+          .groupBy(canonicalEvents.participantId),
+        db
+          .select({
+            participantId: canonicalEvents.participantId,
+            firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
+          })
+          .from(canonicalEvents)
+          .where(
+            and(
+              eq(canonicalEvents.organisationId, input.organisationId),
+              isNotNull(canonicalEvents.participantId),
             ),
           )
           .groupBy(canonicalEvents.participantId),
@@ -2134,10 +2271,35 @@ async function getRetentionCohortsUncached(input: {
     return { connected: false, cohorts: [] };
   }
 
-  const activationByParticipant = new Map<string, Date>();
+  const firstTouchByParticipant = new Map<string, Date>();
+  for (const row of firstTouchRows) {
+    if (row.participantId) {
+      firstTouchByParticipant.set(row.participantId, row.firstTouchAt);
+    }
+  }
+  const eventsByParticipant = new Map<string, ActivationEvent[]>();
   for (const row of activationRows) {
     if (!row.participantId) continue;
-    activationByParticipant.set(row.participantId, row.firstActivationAt);
+    const list = eventsByParticipant.get(row.participantId) ?? [];
+    list.push({
+      eventName: row.eventName,
+      occurredAt: row.occurredAt,
+      sourceType: row.sourceType,
+      verificationStatus: row.verificationStatus,
+    });
+    eventsByParticipant.set(row.participantId, list);
+  }
+  const activationByParticipant = new Map<string, Date>();
+  for (const [participantId, events] of eventsByParticipant) {
+    const activationAt = activationTimeForParticipant({
+      events,
+      blueprint,
+      firstTouchAt: firstTouchByParticipant.get(participantId) ?? null,
+    });
+    if (activationAt) activationByParticipant.set(participantId, activationAt);
+  }
+  if (activationByParticipant.size === 0) {
+    return { connected: false, cohorts: [] };
   }
   const lastActivityByParticipant = new Map<string, Date>();
   for (const row of activityRows) {

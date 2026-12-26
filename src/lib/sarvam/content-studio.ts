@@ -45,6 +45,7 @@ export type ContentStudioResult = {
   languageLabel: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback: boolean;
   translated: boolean;
   caveats: string[];
 };
@@ -104,6 +105,8 @@ export async function generateContent(input: {
   language: string;
   audience?: string;
   organisationName?: string;
+  primaryModel?: string;
+  fallbackModel?: string;
 }): Promise<ContentStudioResult> {
   const brief = input.brief.trim();
   const caveats = [
@@ -135,6 +138,9 @@ export async function generateContent(input: {
         ].join("\n"),
       },
     ],
+    task: "copilot",
+    primaryModel: input.primaryModel,
+    fallbackModel: input.fallbackModel,
     maxTokens: 900,
     temperature: 0.5,
   });
@@ -149,6 +155,7 @@ export async function generateContent(input: {
       languageLabel: languageLabel(input.language),
       modelId: chat.modelId,
       liveModelCall: false,
+      usedFallback: false,
       translated: false,
       caveats,
     };
@@ -188,6 +195,7 @@ export async function generateContent(input: {
     languageLabel: languageLabel(input.language),
     modelId: chat.modelId,
     liveModelCall: true,
+    usedFallback: chat.usedFallback,
     translated,
     caveats,
   };

@@ -3,6 +3,7 @@ import { isSarvamConfigured, sarvamChatCompletion } from "./client";
 import {
   DEFAULT_CHAT_MODEL_ID,
   DEFAULT_FALLBACK_CHAT_MODEL_ID,
+  SARVAM_TASK_ROUTING,
 } from "./models";
 
 /**
@@ -462,6 +463,7 @@ export type CopilotModelResult = {
   answer: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback: boolean;
   caveats: string[];
 };
 
@@ -490,17 +492,21 @@ export async function runCopilotAnswer(input: {
       answer: deterministic,
       modelId: "deterministic-fallback",
       liveModelCall: false,
+      usedFallback: false,
       caveats,
     };
   }
 
+  const routing = SARVAM_TASK_ROUTING.copilot;
   const primaryModel =
     input.primaryModel ??
     process.env.SARVAM_MODEL_105B ??
+    routing.primary ??
     DEFAULT_CHAT_MODEL_ID;
   const fallbackModel =
     input.fallbackModel ??
     process.env.SARVAM_TOKEN_FACTORY_MODEL ??
+    routing.fallback ??
     DEFAULT_FALLBACK_CHAT_MODEL_ID;
   const prompt = buildCopilotPrompt({
     question: input.question,
@@ -519,6 +525,7 @@ export async function runCopilotAnswer(input: {
 
   try {
     let chat;
+    let usedFallback = false;
     try {
       chat = await sarvamChatCompletion({
         model: primaryModel,
@@ -526,6 +533,7 @@ export async function runCopilotAnswer(input: {
         maxTokens: 400,
       });
     } catch {
+      usedFallback = true;
       chat = await sarvamChatCompletion({
         model: fallbackModel,
         messages,
@@ -536,6 +544,7 @@ export async function runCopilotAnswer(input: {
       answer: chat.content,
       modelId: chat.model,
       liveModelCall: true,
+      usedFallback,
       caveats,
     };
   } catch (error) {
@@ -547,6 +556,7 @@ export async function runCopilotAnswer(input: {
       answer: deterministic,
       modelId: "deterministic-fallback",
       liveModelCall: false,
+      usedFallback: false,
       caveats,
     };
   }

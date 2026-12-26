@@ -79,6 +79,14 @@ export default async function CampaignsPage({
       <PageHeader
         title="Campaigns"
         description={`${membership.organisationName}. Campaigns connect tracked sources to registrations, attendance and verified developer outcomes.`}
+        actions={
+          <Link
+            href="/app/campaigns/quality"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
+          >
+            Campaign Quality Lab
+          </Link>
+        }
       />
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { loadOrganisationSnapshot } from "@/db/services/assistant";
+import { getOrganisationAiSettings } from "@/db/services/ai-settings";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { canViewAnalytics } from "@/lib/rbac";
 import {
@@ -198,6 +199,9 @@ export async function POST(request: Request) {
     const snapshot = organisationId
       ? await loadOrganisationSnapshot(organisationId)
       : null;
+    const aiSettings = organisationId
+      ? await getOrganisationAiSettings(organisationId)
+      : null;
     const result = await runChatAgent({
       message,
       history,
@@ -205,6 +209,8 @@ export async function POST(request: Request) {
       organisationName: snapshot?.organisationName,
       organisationSnapshot: snapshot?.snapshotText,
       attachment,
+      primaryModel: aiSettings?.primaryChatModel,
+      fallbackModel: aiSettings?.fallbackChatModel,
     });
     return NextResponse.json(result);
   } catch {

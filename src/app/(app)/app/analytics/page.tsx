@@ -18,6 +18,7 @@ import {
   listStates,
 } from "@/db/services/geography";
 import { formatNumber, formatPercent } from "@/lib/format";
+import { blueprintSummary } from "@/lib/activation-blueprint";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import {
   resolveHubFilters,
@@ -84,6 +85,17 @@ export default async function AnalyticsPage({
           </Link>
         }
       />
+
+      <p className="text-sm text-ink-muted">
+        Activation blueprint:{" "}
+        <Link
+          href="/app/settings/activation"
+          className="font-medium text-indigo underline underline-offset-2"
+        >
+          {overview.activationBlueprint.name}
+        </Link>{" "}
+        · {blueprintSummary(overview.activationBlueprint)}
+      </p>
 
       <HubFilterForm
         action="/app/analytics"

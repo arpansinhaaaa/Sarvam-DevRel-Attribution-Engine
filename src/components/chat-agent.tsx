@@ -18,6 +18,7 @@ type ChatAgentResult = {
   reply: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback: boolean;
   language: string;
   languageLabel: string;
   translated: boolean;
@@ -228,7 +229,9 @@ export default function ChatAgent({
                       <ProvenanceBadge
                         label={
                           message.meta.liveModelCall
-                            ? `live · ${message.meta.modelId}`
+                            ? `live · ${message.meta.modelId}${
+                                message.meta.usedFallback ? " (fallback)" : ""
+                              }`
                             : "deterministic fallback"
                         }
                         tone={message.meta.liveModelCall ? "green" : "amber"}

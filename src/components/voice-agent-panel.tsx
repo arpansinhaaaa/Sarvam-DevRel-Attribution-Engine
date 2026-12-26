@@ -16,6 +16,7 @@ type VoiceAgentResult = {
   reply: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback: boolean;
   language: string;
   languageLabel: string;
   translated: boolean;
@@ -148,7 +149,9 @@ export default function VoiceAgentPanel({
             <ProvenanceBadge
               label={
                 result.liveModelCall
-                  ? `live · ${result.modelId}`
+                  ? `live · ${result.modelId}${
+                      result.usedFallback ? " (fallback)" : ""
+                    }`
                   : "deterministic fallback"
               }
               tone={result.liveModelCall ? "green" : "amber"}

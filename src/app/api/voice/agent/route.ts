@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { loadOrganisationSnapshot } from "@/db/services/assistant";
+import { getOrganisationAiSettings } from "@/db/services/ai-settings";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   isSarvamConfigured,
@@ -150,11 +151,16 @@ export async function POST(request: Request) {
     const snapshot = organisationId
       ? await loadOrganisationSnapshot(organisationId)
       : null;
+    const aiSettings = organisationId
+      ? await getOrganisationAiSettings(organisationId)
+      : null;
     const result = await runVoiceAgentTurn({
       transcript,
       language,
       organisationName: snapshot?.organisationName,
       organisationSnapshot: snapshot?.snapshotText,
+      primaryModel: aiSettings?.primaryChatModel,
+      fallbackModel: aiSettings?.fallbackChatModel,
     });
 
     let audioBase64: string | null = null;

@@ -85,7 +85,7 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Overview dashboard** (`/app`) with date filters, ambassador stats, developer outcome funnel, product usage cards (API keys created, API calls succeeded and failed), monthly trend chart, top ambassadors, geography summary, integration health and recent activity.
 - **Ambassador directory and profile** (`/app/ambassadors`, `/app/ambassadors/[id]`) with status history, events, potential score breakdown and evidence coverage.
 - **Events** (`/app/events`, `/app/events/[id]`, `/app/events/performance`) with a review workflow, report evidence rubric, attendance and project records.
-- **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`) with sources, tracking links, QR codes, activation definition selection and first-touch / last-touch attribution.
+- **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`, `/app/campaigns/quality`) with sources, tracking links, QR codes, activation definition selection, first-touch / last-touch attribution and the Campaign Quality Lab.
 - **Projects** (`/app/projects`, `/app/projects/[id]`) for developer project submissions with evidence URLs and human review. Approving a project emits an admin-verified `project_verified` event.
 - **Developer profile** (`/app/developers/[id]`) with identity, acquisition campaign and source, registrations, ordered event timeline, product events, GitHub repositories and project submissions.
 - **Public registration** (`/register`) reached from a campaign tracking link. Records the participant, explicit consent, a consent-based visitor link and a `registration_completed` event.
@@ -97,7 +97,7 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **CSV import** (`/app/import`) with upload, column mapping, preview, validation, import history, error reporting and imported provenance.
 - **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app, unit tests, a changelog and publish configuration. Run `npm --prefix packages/sdk run check` to typecheck, test and build it.
 - **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
-- **Settings** (`/app/settings`, `/app/settings/activation`, `/app/settings/team`) for potential score weights, score snapshots, activation definitions and team management.
+- **Settings** (`/app/settings`, `/app/settings/activation`, `/app/settings/team`) for potential score weights, score snapshots, the Activation Blueprint and team management.
 - **Team management** (`/app/settings/team`) — invite teammates by email with a role, change roles, remove members, revoke pending invitations and transfer ownership. Invitations expire after seven days and only the organisation owner can manage the team.
 - **Notifications** (`/app/notifications`) — an in-app notification centre with an unread badge in the header. Event reviews, report reviews, team invitations and weekly reports appear there, and each notification can be marked read individually or all at once.
 - **Exports** (`/app/settings/exports`) — download CSV datasets for ambassadors, events, registrations, attendance, canonical events, projects, leaderboards and the weekly report summary, plus the full JSON export. Schedule recurring exports by email on a daily, weekly or monthly cadence.
@@ -622,6 +622,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Event performance | `/app/events/performance` | Performance matrix by event type |
 | Campaigns | `/app/campaigns` | Campaign directory and creation |
 | Campaign detail | `/app/campaigns/[id]` | Sources, tracking links, QR, activation definition, attribution |
+| Campaign Quality Lab | `/app/campaigns/quality` | Campaign, type and source comparison by activated developers, builders, repeat API users, retention and cost |
 | Projects | `/app/projects` | Project submissions, evidence URLs and review queue |
 | Project detail | `/app/projects/[id]` | Submission evidence, review form and review history |
 | Developer profile | `/app/developers/[id]` | Identity, acquisition, event timeline, product events, GitHub and projects |
@@ -641,7 +642,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | CoWork | `/app/integrations/cowork` | Three connection paths and commands |
 | Simulator | `/app/simulator` | Generate a labelled demo developer journey |
 | Settings | `/app/settings` | Score weights and score snapshots |
-| Activation settings | `/app/settings/activation` | Activation definitions |
+| Activation settings | `/app/settings/activation` | Current Activation Blueprint, available evidence, missing integrations, create and preview |
+| Edit blueprint | `/app/settings/activation/[id]` | Edit a saved Activation Blueprint and preview its metrics |
 | Team settings | `/app/settings/team` | Members, roles, pending invitations and ownership transfer |
 | Team invite | `/team-invite/[token]` | Team invitation acceptance |
 | Notifications | `/app/notifications` | In-app notification centre with unread count |
@@ -701,8 +703,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/hub/geography` | `GET` | Geography explorer |
 | `/api/hub/scores/config` | `POST` | Save score weights |
 | `/api/hub/scores/recalculate` | `POST` | Store score snapshots |
-| `/api/activation-definitions` | `GET`, `POST` | List and create activation definitions |
-| `/api/activation-definitions/[id]` | `PATCH` | Update an activation definition |
+| `/api/activation-definitions` | `GET`, `POST` | List and create activation blueprints |
+| `/api/activation-definitions/[id]` | `PATCH` | Update an activation blueprint |
+| `/api/activation-definitions/preview` | `POST` | Preview metrics for a candidate blueprint without saving |
 | `/api/reports/weekly` | `GET` | Weekly report JSON for CoWork |
 | `/api/simulator` | `POST` | Generate simulated events |
 | `/api/tracking/[slug]/qr` | `GET` | QR image for a tracking link |
@@ -890,6 +893,35 @@ This is the heart of the project.
 - **SQL aggregation.** Status changes, referrals, project submissions and retention cohorts are grouped in PostgreSQL instead of loading every row into memory.
 - **Short cache.** `computeMetricsForRange` and `getRetentionCohorts` cache results in-process for 10 seconds per organisation and filter set, so repeated dashboard requests share one computation on a warm instance.
 - **Slow query logs.** Queries that take longer than `SLOW_QUERY_MS` (default `1000` ms) emit a single-line JSON warning with `event: "slow_query"`, the label and the duration.
+
+---
+
+## Activation Blueprint
+
+- **One definition for the workspace.** `/app/settings/activation` shows the current blueprint: required events (what counts as activation), optional supporting events, the activation time window, what counts as a builder (approved project or any submission), what counts as retention (window and returning events) and whether only verified integration or admin events count.
+- **Metrics use the saved blueprint.** Overview, Analytics, Leaderboards, retention cohorts and the Campaign Quality Lab read the most recently saved blueprint. The built-in default (`first_api_call_succeeded` within 30 days) applies until a blueprint is saved.
+- **Preview before saving.** The form calls `POST /api/activation-definitions/preview` to show acquired developers, activated developers, activation rate, verified builders, builder conversion, retained developers, retention rate, repeat API users and data coverage for the candidate rules without saving them.
+- **Evidence and gaps.** The page lists the canonical events the workspace has recorded, connected integrations, missing integrations and missing evidence, so you can see which rules can be evaluated.
+- **Visible in the dashboard.** Overview and Analytics show the current blueprint name and summary with a link to settings.
+- **Edit and audit.** Saved blueprints can be edited at `/app/settings/activation/[id]`. Every create and update is audit-logged.
+
+---
+
+## Campaign Quality Lab
+
+- **Compare outcomes, not volume.** `/app/campaigns/quality` compares campaigns, campaign types and tracked sources by acquired developers, activated developers, activation rate, repeat API users, verified builders, builder conversion, retained developers and cost per activated developer (only when a campaign has a budget and at least one activated developer).
+- **Charts.** Activation rate, builder conversion and retention cohort charts are rendered on the server as accessible CSS bars with text labels and values.
+- **Comparability.** Campaigns are marked comparable only when they use the same Activation Blueprint and verified telemetry is connected. A note explains that comparisons depend on data coverage and attribution rules.
+- **Attribution.** Campaign outcomes use `canonical_events.campaign_id`, `registrations.campaign_id` and `project_submissions.campaign_id`; source outcomes use `campaign_source_id`. A click is never counted as activation.
+
+---
+
+## Token Factory model routing
+
+- **Task routing.** `SARVAM_TASK_ROUTING` in `src/lib/sarvam/models.ts` maps the Copilot and event report review summary to a primary model and a Token Factory fallback. `runSarvamChat`, `runCopilotAnswer` and `runLiveEventReview` read these defaults.
+- **Organisation model picker.** `/app/settings` lets owners and admins choose the primary and fallback chat model from the Token Factory list. The choice is stored in `organisation_ai_settings` and used by the Copilot, event report review, DevRel Assistant, Content Studio, Document import and Voice Agent.
+- **Automatic fallback.** When the primary model fails, the adapter retries with the fallback model and marks the answer with `usedFallback`. Every AI answer shows which model answered, and the UI adds "(fallback)" when the fallback model was used.
+- **Deterministic fallback.** When Sarvam is not configured or every model call fails, the app returns a clearly labelled deterministic result instead of pretending a live call ran.
 
 ---
 

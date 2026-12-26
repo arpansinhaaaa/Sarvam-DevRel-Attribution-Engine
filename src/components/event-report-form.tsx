@@ -428,7 +428,8 @@ export default function EventReportForm({
           </p>
           <p className="mt-1 text-xs text-ink-muted">
             Confidence {Math.round(result.confidence * 100)}% · model{" "}
-            {result.modelId} ·{" "}
+            {result.modelId}
+            {result.usedFallback ? " (fallback)" : ""} ·{" "}
             {result.liveModelCall
               ? "live model call"
               : "deterministic fallback, no live model call"}

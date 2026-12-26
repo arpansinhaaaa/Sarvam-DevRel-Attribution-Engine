@@ -4,6 +4,7 @@ export type VoiceAgentResult = {
   reply: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback: boolean;
   language: string;
   languageLabel: string;
   translated: boolean;
@@ -21,6 +22,8 @@ export async function runVoiceAgentTurn(input: {
   history?: ChatTurn[];
   organisationName?: string;
   organisationSnapshot?: string;
+  primaryModel?: string;
+  fallbackModel?: string;
 }): Promise<VoiceAgentResult> {
   const result = await runChatAgent({
     message: input.transcript,
@@ -29,12 +32,15 @@ export async function runVoiceAgentTurn(input: {
     mode: "voice",
     organisationName: input.organisationName,
     organisationSnapshot: input.organisationSnapshot,
+    primaryModel: input.primaryModel,
+    fallbackModel: input.fallbackModel,
   });
 
   return {
     reply: result.reply,
     modelId: result.modelId,
     liveModelCall: result.liveModelCall,
+    usedFallback: result.usedFallback,
     language: result.language,
     languageLabel: result.languageLabel,
     translated: result.translated,

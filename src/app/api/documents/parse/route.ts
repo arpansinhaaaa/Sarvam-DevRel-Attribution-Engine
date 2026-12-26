@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getOrganisationAiSettings } from "@/db/services/ai-settings";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SarvamError } from "@/lib/sarvam/client";
 import {
@@ -86,12 +87,17 @@ export async function POST(request: Request) {
   const summarize = form.get("summarize") !== "false";
 
   try {
+    const aiSettings = organisationId
+      ? await getOrganisationAiSettings(organisationId)
+      : null;
     const result = await parseUploadedDocument({
       file,
       filename,
       mimeType: file.type,
       language,
       summarize,
+      primaryModel: aiSettings?.primaryChatModel,
+      fallbackModel: aiSettings?.fallbackChatModel,
     });
     return NextResponse.json(result);
   } catch (error) {

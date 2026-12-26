@@ -33,11 +33,8 @@ import {
   countProductEvents,
   listRecentEvents,
 } from "@/db/services/telemetry";
-import {
-  formatDateTime,
-  formatNumber,
-  formatPercent,
-} from "@/lib/format";
+import { formatDateTime, formatNumber, formatPercent } from "@/lib/format";
+import { blueprintSummary } from "@/lib/activation-blueprint";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import { ONBOARDING_DISMISSED_COOKIE } from "@/lib/onboarding";
 import {
@@ -161,6 +158,17 @@ export default async function AppOverviewPage({
           </>
         }
       />
+
+      <p className="text-sm text-ink-muted">
+        Activation blueprint:{" "}
+        <Link
+          href="/app/settings/activation"
+          className="font-medium text-indigo underline underline-offset-2"
+        >
+          {overview.activationBlueprint.name}
+        </Link>{" "}
+        · {blueprintSummary(overview.activationBlueprint)}
+      </p>
 
       {!onboarding.allComplete && !onboardingDismissed ? (
         <OnboardingChecklist

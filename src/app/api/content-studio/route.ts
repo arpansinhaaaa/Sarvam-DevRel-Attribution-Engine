@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { loadOrganisationSnapshot } from "@/db/services/assistant";
+import { getOrganisationAiSettings } from "@/db/services/ai-settings";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { canViewAnalytics } from "@/lib/rbac";
 import { generateContent } from "@/lib/sarvam/content-studio";
@@ -82,6 +83,9 @@ export async function POST(request: Request) {
     const snapshot = await loadOrganisationSnapshot(
       parsed.data.organisationId,
     );
+    const aiSettings = await getOrganisationAiSettings(
+      parsed.data.organisationId,
+    );
     const result = await generateContent({
       brief: parsed.data.brief,
       format: parsed.data.format,
@@ -89,6 +93,8 @@ export async function POST(request: Request) {
       language: parsed.data.language,
       audience: parsed.data.audience,
       organisationName: snapshot.organisationName,
+      primaryModel: aiSettings.primaryChatModel,
+      fallbackModel: aiSettings.fallbackChatModel,
     });
     return NextResponse.json(result);
   } catch {

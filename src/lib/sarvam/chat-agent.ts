@@ -23,6 +23,7 @@ export type ChatAgentResult = {
   reply: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback: boolean;
   language: string;
   languageLabel: string;
   translated: boolean;
@@ -296,6 +297,8 @@ export async function runChatAgent(input: {
   organisationName?: string;
   organisationSnapshot?: string;
   attachment?: ChatAttachment;
+  primaryModel?: string;
+  fallbackModel?: string;
 }): Promise<ChatAgentResult> {
   const language = input.language ?? "en-IN";
   const mode = input.mode ?? "chat";
@@ -329,6 +332,9 @@ export async function runChatAgent(input: {
 
   const chat = await runSarvamChat({
     messages,
+    task: "copilot",
+    primaryModel: input.primaryModel,
+    fallbackModel: input.fallbackModel,
     maxTokens: mode === "voice" ? 220 : 700,
     temperature: 0.3,
   });
@@ -342,6 +348,7 @@ export async function runChatAgent(input: {
       }),
       modelId: chat.modelId,
       liveModelCall: false,
+      usedFallback: false,
       language,
       languageLabel: languageLabel(language),
       translated: false,
@@ -373,6 +380,7 @@ export async function runChatAgent(input: {
     reply,
     modelId: chat.modelId,
     liveModelCall: true,
+    usedFallback: chat.usedFallback,
     language,
     languageLabel: languageLabel(language),
     translated,

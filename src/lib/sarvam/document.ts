@@ -134,6 +134,7 @@ export type DocumentParseResult = {
   model: string;
   jobId: string | null;
   liveModelCall: boolean;
+  usedFallback: boolean;
 };
 
 /**
@@ -147,6 +148,8 @@ export async function parseUploadedDocument(input: {
   mimeType: string;
   language?: string;
   summarize?: boolean;
+  primaryModel?: string;
+  fallbackModel?: string;
 }): Promise<DocumentParseResult> {
   if (input.file.size > MAX_DOCUMENT_BYTES) {
     throw new DocumentError(
@@ -183,6 +186,7 @@ export async function parseUploadedDocument(input: {
 
   let summary = "";
   let liveModelCall = false;
+  let usedFallback = false;
   if (input.summarize !== false && text.trim()) {
     const chat = await runSarvamChat({
       messages: [
@@ -196,11 +200,15 @@ export async function parseUploadedDocument(input: {
           content: `File: ${input.filename}\n\n${text.slice(0, 12_000)}`,
         },
       ],
+      task: "copilot",
+      primaryModel: input.primaryModel,
+      fallbackModel: input.fallbackModel,
       maxTokens: 300,
     });
     if (chat.liveModelCall) {
       summary = chat.content;
       liveModelCall = true;
+      usedFallback = chat.usedFallback;
     }
   }
 
@@ -212,5 +220,6 @@ export async function parseUploadedDocument(input: {
     model,
     jobId,
     liveModelCall,
+    usedFallback,
   };
 }

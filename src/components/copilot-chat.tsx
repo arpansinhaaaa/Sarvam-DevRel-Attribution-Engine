@@ -23,6 +23,7 @@ export type CopilotAnswer = {
   answer: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback?: boolean;
   evidence: CopilotEvidence[];
   caveats: string[];
   periodLabel: string;
@@ -269,7 +270,9 @@ export default function CopilotChat({
                   tone={answer.liveModelCall ? "blue" : "neutral"}
                 />
                 <span className="text-xs text-muted">
-                  model {answer.modelId} · {answer.periodLabel}
+                  model {answer.modelId}
+                  {answer.usedFallback ? " (fallback)" : ""} ·{" "}
+                  {answer.periodLabel}
                 </span>
               </div>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">

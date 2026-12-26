@@ -20,6 +20,7 @@ import {
   DEFAULT_CHAT_MODEL_ID,
   DEFAULT_FALLBACK_CHAT_MODEL_ID,
   DEFAULT_PRISM_MODEL_ID,
+  SARVAM_TASK_ROUTING,
 } from "./models";
 
 export type EventReviewLiveInput = {
@@ -177,13 +178,16 @@ export async function runLiveEventReview(
   const questions = buildReviewQuestions();
   const prismModel =
     input.prismModel ?? process.env.SARVAM_PRISM_MODEL ?? DEFAULT_PRISM_MODEL_ID;
+  const routing = SARVAM_TASK_ROUTING.event_review_summary;
   const primaryModel =
     input.primaryChatModel ??
     process.env.SARVAM_MODEL_105B ??
+    routing.primary ??
     DEFAULT_CHAT_MODEL_ID;
   const fallbackModel =
     input.fallbackChatModel ??
     process.env.SARVAM_TOKEN_FACTORY_MODEL ??
+    routing.fallback ??
     DEFAULT_FALLBACK_CHAT_MODEL_ID;
 
   try {
@@ -208,6 +212,7 @@ export async function runLiveEventReview(
     ];
 
     let chat;
+    let usedFallback = false;
     try {
       chat = await sarvamChatCompletion({
         model: primaryModel,
@@ -215,6 +220,7 @@ export async function runLiveEventReview(
         maxTokens: 400,
       });
     } catch {
+      usedFallback = true;
       chat = await sarvamChatCompletion({
         model: fallbackModel,
         messages,
@@ -227,6 +233,7 @@ export async function runLiveEventReview(
       modelId: chat.model,
       prismModelId: decision.model,
       liveModelCall: true,
+      usedFallback,
       flags,
       summary: chat.content,
     };

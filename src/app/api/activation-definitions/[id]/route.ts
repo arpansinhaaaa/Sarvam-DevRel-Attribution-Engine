@@ -17,12 +17,28 @@ export const dynamic = "force-dynamic";
 
 const eventNameSchema = z.enum(CANONICAL_EVENT_NAMES);
 
+const builderCriteriaSchema = z.object({
+  projectStatus: z.enum(["approved", "any"]),
+});
+
+const retentionCriteriaSchema = z.object({
+  windowDays: z.number().int().min(1).max(365),
+  activityEvents: z.array(eventNameSchema).min(1).max(10),
+});
+
+const verificationRulesSchema = z.object({
+  requireVerified: z.boolean(),
+});
+
 const patchSchema = z.object({
   organisationId: z.string().uuid(),
   name: z.string().trim().min(2).max(100).optional(),
   requiredEvents: z.array(eventNameSchema).min(1).max(10).optional(),
   supportingEvents: z.array(eventNameSchema).max(10).optional(),
   timeWindowDays: z.number().int().min(1).max(365).optional(),
+  builderCriteria: builderCriteriaSchema.optional(),
+  retentionCriteria: retentionCriteriaSchema.optional(),
+  verificationRules: verificationRulesSchema.optional(),
 });
 
 export async function PATCH(
@@ -78,6 +94,9 @@ export async function PATCH(
       requiredEvents: parsed.data.requiredEvents,
       supportingEvents: parsed.data.supportingEvents,
       timeWindowDays: parsed.data.timeWindowDays,
+      builderCriteria: parsed.data.builderCriteria,
+      retentionCriteria: parsed.data.retentionCriteria,
+      verificationRules: parsed.data.verificationRules,
     });
     return NextResponse.json({ ok: true });
   } catch (error) {

@@ -88,6 +88,8 @@ export type EventReviewAgentResult = {
   modelId: string;
   prismModelId?: string;
   liveModelCall: boolean;
+  /** True when the primary chat model failed and the fallback answered. */
+  usedFallback?: boolean;
   rubric: EventReviewRubricItem[];
   crossChecks: EventReviewCrossCheck[];
   reasons: string[];

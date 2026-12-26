@@ -20,6 +20,7 @@ export type CopilotAnswer = {
   answer: string;
   modelId: string;
   liveModelCall: boolean;
+  usedFallback: boolean;
   evidence: CopilotEvidence[];
   caveats: string[];
   periodLabel: string;
@@ -181,6 +182,7 @@ export async function answerCopilotQuestion(input: {
       intent,
       modelId: result.modelId,
       liveModelCall: result.liveModelCall,
+      usedFallback: result.usedFallback,
       evidenceKeys: evidence.map((item) => item.key),
       questionLength: input.question.length,
     },
@@ -192,6 +194,7 @@ export async function answerCopilotQuestion(input: {
     answer: result.answer,
     modelId: result.modelId,
     liveModelCall: result.liveModelCall,
+    usedFallback: result.usedFallback,
     evidence,
     caveats: result.caveats,
     periodLabel: context.periodLabel,
