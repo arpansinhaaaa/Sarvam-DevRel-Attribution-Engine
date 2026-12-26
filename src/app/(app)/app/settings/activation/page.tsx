@@ -69,11 +69,11 @@ export default async function ActivationSettingsPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Name</th>
-                  <th className="py-2 pr-4 font-medium">Required events</th>
-                  <th className="py-2 pr-4 font-medium">Supporting events</th>
-                  <th className="py-2 pr-4 text-right font-medium">Window</th>
-                  <th className="py-2 font-medium">Created</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Name</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Required events</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Supporting events</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Window</th>
+                  <th scope="col" className="py-2 font-medium">Created</th>
                 </tr>
               </thead>
               <tbody>

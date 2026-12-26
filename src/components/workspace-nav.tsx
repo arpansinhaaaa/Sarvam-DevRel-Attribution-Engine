@@ -20,14 +20,16 @@ function isActive(pathname: string, href: string): boolean {
 
 function NavLinks({
   items,
+  label,
   onNavigate,
 }: {
   items: WorkspaceNavItem[];
+  label: string;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
   return (
-    <nav className="space-y-1" aria-label="Workspace">
+    <nav className="space-y-1" aria-label={label}>
       {items.map((item) => {
         const active = isActive(pathname, item.href);
         return (
@@ -185,7 +187,7 @@ export function SidebarNav({
         />
         {labels.workspace}
       </p>
-      <NavLinks items={items} />
+      <NavLinks items={items} label={labels.workspace} />
     </div>
   );
 }
@@ -289,7 +291,11 @@ export function MobileNav({
               </button>
             </div>
             <div className="mt-4 flex-1 overflow-y-auto">
-              <NavLinks items={items} onNavigate={() => setOpen(false)} />
+              <NavLinks
+                items={items}
+                label={labels.workspace}
+                onNavigate={() => setOpen(false)}
+              />
             </div>
           </div>
         </div>

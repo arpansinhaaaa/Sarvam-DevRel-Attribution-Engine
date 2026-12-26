@@ -123,11 +123,11 @@ export default async function ObservabilityPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Job</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 font-medium">Started</th>
-                  <th className="py-2 pr-4 font-medium">Duration</th>
-                  <th className="py-2 font-medium">Error</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Job</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Status</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Started</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Duration</th>
+                  <th scope="col" className="py-2 font-medium">Error</th>
                 </tr>
               </thead>
               <tbody>
@@ -171,11 +171,11 @@ export default async function ObservabilityPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Integration</th>
-                  <th className="py-2 pr-4 font-medium">Health</th>
-                  <th className="py-2 pr-4 font-medium">Failures</th>
-                  <th className="py-2 pr-4 font-medium">Last event</th>
-                  <th className="py-2 font-medium">Last error</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Integration</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Health</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Failures</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Last event</th>
+                  <th scope="col" className="py-2 font-medium">Last error</th>
                 </tr>
               </thead>
               <tbody>

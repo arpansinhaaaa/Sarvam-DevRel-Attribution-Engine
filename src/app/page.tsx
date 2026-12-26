@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MeetupArt } from "@/components/landing/home-artwork";
+import {
+  HeroPhoto,
+  MobileMenu,
+  Photo,
+} from "@/components/landing/landing-client";
 import {
   AtlasCampaign,
   AtlasChart,
@@ -10,13 +16,9 @@ import {
   AtlasPath,
   AtlasReport,
   AtlasTimeline,
-} from "@/components/landing/atlas-graphics";
-import { MeetupArt } from "@/components/landing/home-artwork";
-import {
-  HeroPhoto,
-  MobileMenu,
-  Photo,
-} from "@/components/landing/landing-client";
+  TrailArt,
+  TrailIcon,
+} from "@/components/landing/lazy-graphics";
 import {
   Brand,
   DEMO_URL,
@@ -39,7 +41,6 @@ import {
   textButton,
   wrap,
 } from "@/components/landing/landing-ui";
-import { TrailArt, TrailIcon } from "@/components/landing/trail-illustrations";
 
 const SITE_URL =
   process.env.APP_URL || "https://devrel-attribution-engine.vercel.app";

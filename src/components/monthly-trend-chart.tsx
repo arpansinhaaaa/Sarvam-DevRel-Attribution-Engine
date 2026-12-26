@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 
 export default function MonthlyTrendChart({
   data,
@@ -22,6 +23,8 @@ export default function MonthlyTrendChart({
     verifiedActivations: number;
   }>;
 }) {
+  const reducedMotion = usePrefersReducedMotion();
+
   if (data.length === 0) {
     return (
       <p className="text-sm text-muted">
@@ -32,7 +35,11 @@ export default function MonthlyTrendChart({
 
   return (
     <div className="space-y-3">
-      <div className="h-64 w-full">
+      <div
+        role="img"
+        aria-label="Monthly trend chart showing approved events, registrations and attendance by month. The data table below lists the exact values."
+        className="h-64 w-full"
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid
@@ -80,6 +87,7 @@ export default function MonthlyTrendChart({
               fill="var(--accent-1)"
               radius={[4, 4, 0, 0]}
               maxBarSize={28}
+              isAnimationActive={!reducedMotion}
             />
             <Bar
               dataKey="registrations"
@@ -87,6 +95,7 @@ export default function MonthlyTrendChart({
               fill="var(--accent-2)"
               radius={[4, 4, 0, 0]}
               maxBarSize={28}
+              isAnimationActive={!reducedMotion}
             />
             <Bar
               dataKey="attendance"
@@ -94,6 +103,7 @@ export default function MonthlyTrendChart({
               fill="var(--accent-3)"
               radius={[4, 4, 0, 0]}
               maxBarSize={28}
+              isAnimationActive={!reducedMotion}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -106,13 +116,13 @@ export default function MonthlyTrendChart({
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                <th className="py-2 pr-4 font-medium">Month</th>
-                <th className="py-2 pr-4 text-right font-medium">Events</th>
-                <th className="py-2 pr-4 text-right font-medium">
+                <th scope="col" className="py-2 pr-4 font-medium">Month</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">
                   Registrations
                 </th>
-                <th className="py-2 pr-4 text-right font-medium">Attendance</th>
-                <th className="py-2 text-right font-medium">
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Attendance</th>
+                <th scope="col" className="py-2 text-right font-medium">
                   Verified activations
                 </th>
               </tr>

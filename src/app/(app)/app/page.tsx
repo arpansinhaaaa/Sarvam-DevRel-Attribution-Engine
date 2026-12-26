@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import CreateOrganisationForm from "@/components/create-organisation-form";
 import HubFilterForm from "@/components/hub-filter-form";
-import MonthlyTrendChart from "@/components/monthly-trend-chart";
+import MonthlyTrendChart from "@/components/monthly-trend-chart-lazy";
 import OnboardingChecklist from "@/components/onboarding-checklist";
 import {
   Alert,
@@ -354,20 +354,20 @@ export default async function AppOverviewPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Ambassador</th>
-                  <th className="py-2 pr-4 font-medium">Location</th>
-                  <th className="py-2 pr-4 text-right font-medium">Score</th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 font-medium">Ambassador</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Location</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Score</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Evidence coverage
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">Events</th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Registrations
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Attendance
                   </th>
-                  <th className="py-2 text-right font-medium">
+                  <th scope="col" className="py-2 text-right font-medium">
                     Verified activations
                   </th>
                 </tr>
@@ -441,12 +441,12 @@ export default async function AppOverviewPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">State / UT</th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 font-medium">State / UT</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Ambassadors
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">Events</th>
-                  <th className="py-2 text-right font-medium">Registrations</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                  <th scope="col" className="py-2 text-right font-medium">Registrations</th>
                 </tr>
               </thead>
               <tbody>

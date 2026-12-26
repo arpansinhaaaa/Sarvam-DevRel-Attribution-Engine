@@ -351,11 +351,11 @@ export default function CsvImportPanel({
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
                   <tr className="border-y border-line bg-page text-muted">
-                    <th className="px-4 py-3 font-medium">Row</th>
-                    <th className="px-4 py-3 font-medium">Event ID</th>
-                    <th className="px-4 py-3 font-medium">Event name</th>
-                    <th className="px-4 py-3 font-medium">Occurred at</th>
-                    <th className="px-4 py-3 font-medium">External subject</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Row</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Event ID</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Event name</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Occurred at</th>
+                    <th scope="col" className="px-4 py-3 font-medium">External subject</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">

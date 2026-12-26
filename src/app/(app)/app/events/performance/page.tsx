@@ -304,39 +304,39 @@ export default async function EventPerformancePage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Event type</th>
-                  <th className="py-2 pr-4 text-right font-medium">Events</th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 font-medium">Event type</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Regs (total / unique)
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Attendance
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Conversion
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     New developers
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Verified activations
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Claimed activations
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Projects (verified / submitted)
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Repeat participants
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Avg regs / event
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Avg attendance / event
                   </th>
-                  <th className="py-2 text-right font-medium">
+                  <th scope="col" className="py-2 text-right font-medium">
                     Avg verified activations / event
                   </th>
                 </tr>
@@ -421,13 +421,13 @@ export default async function EventPerformancePage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Event type</th>
-                  <th className="py-2 pr-4 font-medium">Month</th>
-                  <th className="py-2 pr-4 text-right font-medium">Events</th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 font-medium">Event type</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Month</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Registrations
                   </th>
-                  <th className="py-2 text-right font-medium">Attendance</th>
+                  <th scope="col" className="py-2 text-right font-medium">Attendance</th>
                 </tr>
               </thead>
               <tbody>

@@ -137,10 +137,10 @@ export default function TeamMembersTable({
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-              <th className="py-2 pr-4 font-medium">Member</th>
-              <th className="py-2 pr-4 font-medium">Role</th>
-              <th className="py-2 pr-4 font-medium">Joined</th>
-              {canManage ? <th className="py-2 font-medium">Actions</th> : null}
+              <th scope="col" className="py-2 pr-4 font-medium">Member</th>
+              <th scope="col" className="py-2 pr-4 font-medium">Role</th>
+              <th scope="col" className="py-2 pr-4 font-medium">Joined</th>
+              {canManage ? <th scope="col" className="py-2 font-medium">Actions</th> : null}
             </tr>
           </thead>
           <tbody>

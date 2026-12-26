@@ -194,17 +194,17 @@ export default async function CampaignsPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Campaign</th>
-                  <th className="py-2 pr-4 font-medium">Type</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 font-medium">Dates</th>
-                  <th className="py-2 pr-4 text-right font-medium">Sources</th>
-                  <th className="py-2 pr-4 text-right font-medium">Regs</th>
-                  <th className="py-2 pr-4 text-right font-medium">Attended</th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 font-medium">Campaign</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Type</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Status</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Dates</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Sources</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Regs</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Attended</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Verified activations
                   </th>
-                  <th className="py-2 text-right font-medium">
+                  <th scope="col" className="py-2 text-right font-medium">
                     Verified projects
                   </th>
                 </tr>

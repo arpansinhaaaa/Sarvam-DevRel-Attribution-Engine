@@ -180,10 +180,10 @@ export default async function DeveloperProfilePage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Event</th>
-                  <th className="py-2 pr-4 font-medium">Campaign</th>
-                  <th className="py-2 pr-4 font-medium">Source</th>
-                  <th className="py-2 font-medium">Registered</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Event</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Campaign</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Source</th>
+                  <th scope="col" className="py-2 font-medium">Registered</th>
                 </tr>
               </thead>
               <tbody>
@@ -267,10 +267,10 @@ export default async function DeveloperProfilePage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Event</th>
-                  <th className="py-2 pr-4 text-right font-medium">Count</th>
-                  <th className="py-2 pr-4 font-medium">Verification</th>
-                  <th className="py-2 font-medium">Latest</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Event</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Count</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Verification</th>
+                  <th scope="col" className="py-2 font-medium">Latest</th>
                 </tr>
               </thead>
               <tbody>
@@ -337,6 +337,7 @@ export default async function DeveloperProfilePage({
                         className="underline decoration-line underline-offset-2 hover:decoration-ink"
                       >
                         {repo.fullName}
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     ) : (
                       repo.fullName

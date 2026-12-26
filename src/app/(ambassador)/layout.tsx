@@ -34,8 +34,14 @@ export default async function AmbassadorLayout({
   const uiStrings = getUiStrings(locale);
 
   return (
-    <div className="min-h-screen bg-surface-muted">
+    <div lang={locale} className="min-h-screen bg-surface-muted">
       <ScrollRestoration />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-surface"
+      >
+        Skip to content
+      </a>
       <header className="sticky top-0 z-30 border-b border-border bg-surface">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <div className="flex min-w-0 flex-wrap items-center gap-4">
@@ -56,7 +62,9 @@ export default async function AmbassadorLayout({
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">{children}</main>
+      <main id="main-content" className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        {children}
+      </main>
     </div>
   );
 }

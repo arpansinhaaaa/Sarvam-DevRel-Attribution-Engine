@@ -276,12 +276,12 @@ export default function ScheduledExportsManager({
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                <th className="py-2 pr-4 font-medium">Dataset</th>
-                <th className="py-2 pr-4 font-medium">Frequency</th>
-                <th className="py-2 pr-4 font-medium">Recipients</th>
-                <th className="py-2 pr-4 font-medium">Next run</th>
-                <th className="py-2 pr-4 font-medium">Last run</th>
-                <th className="py-2 font-medium">Actions</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Dataset</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Frequency</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Recipients</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Next run</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Last run</th>
+                <th scope="col" className="py-2 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import HubFilterForm from "@/components/hub-filter-form";
-import MonthlyTrendChart from "@/components/monthly-trend-chart";
+import MonthlyTrendChart from "@/components/monthly-trend-chart-lazy";
 import {
   EmptyState,
   NoOrganisationState,
@@ -190,13 +190,13 @@ export default async function AnalyticsPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Quarter</th>
-                  <th className="py-2 pr-4 text-right font-medium">Events</th>
-                  <th className="py-2 pr-4 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 font-medium">Quarter</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">
                     Registrations
                   </th>
-                  <th className="py-2 pr-4 text-right font-medium">Attendance</th>
-                  <th className="py-2 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Attendance</th>
+                  <th scope="col" className="py-2 text-right font-medium">
                     Verified activations
                   </th>
                 </tr>
@@ -249,11 +249,11 @@ export default async function AnalyticsPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Window</th>
-                  <th className="py-2 pr-4 text-right font-medium">Cohort</th>
-                  <th className="py-2 pr-4 text-right font-medium">Retained</th>
-                  <th className="py-2 pr-4 text-right font-medium">Rate</th>
-                  <th className="py-2 text-right font-medium">
+                  <th scope="col" className="py-2 pr-4 font-medium">Window</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Cohort</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Retained</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Rate</th>
+                  <th scope="col" className="py-2 text-right font-medium">
                     Incomplete window
                   </th>
                 </tr>
@@ -301,8 +301,8 @@ export default async function AnalyticsPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Month</th>
-                  <th className="py-2 text-right font-medium">Changes</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Month</th>
+                  <th scope="col" className="py-2 text-right font-medium">Changes</th>
                 </tr>
               </thead>
               <tbody>

@@ -198,10 +198,10 @@ export default async function GitHubIntegrationPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Repository</th>
-                  <th className="py-2 pr-4 font-medium">Provenance</th>
-                  <th className="py-2 pr-4 font-medium">Linked</th>
-                  <th className="py-2 font-medium">Last synced</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Repository</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Provenance</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Linked</th>
+                  <th scope="col" className="py-2 font-medium">Last synced</th>
                 </tr>
               </thead>
               <tbody>
@@ -219,6 +219,7 @@ export default async function GitHubIntegrationPage({
                           className="font-medium text-ink underline decoration-border-strong underline-offset-2 hover:decoration-ink"
                         >
                           {repo.fullName}
+                          <span className="sr-only"> (opens in a new tab)</span>
                         </a>
                       ) : (
                         <span className="font-medium text-ink">
@@ -265,10 +266,10 @@ export default async function GitHubIntegrationPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Event</th>
-                  <th className="py-2 pr-4 font-medium">Repository</th>
-                  <th className="py-2 pr-4 font-medium">Provenance</th>
-                  <th className="py-2 font-medium">Occurred</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Event</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Repository</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Provenance</th>
+                  <th scope="col" className="py-2 font-medium">Occurred</th>
                 </tr>
               </thead>
               <tbody>

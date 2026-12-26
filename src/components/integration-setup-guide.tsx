@@ -337,9 +337,9 @@ export function IntegrationSetupGuide({
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr className="border-y border-line bg-page text-muted">
-                  <th className="px-4 py-3 font-medium">Event</th>
-                  <th className="px-4 py-3 font-medium">When to send</th>
-                  <th className="px-4 py-3 font-medium">Example</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Event</th>
+                  <th scope="col" className="px-4 py-3 font-medium">When to send</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Example</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">

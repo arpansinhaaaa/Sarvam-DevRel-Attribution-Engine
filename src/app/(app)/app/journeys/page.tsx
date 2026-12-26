@@ -26,7 +26,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const CATEGORY_TONES: Record<JourneyStepCategory, string> = {
-  discovery: "border-chart/25 bg-chart-soft text-chart",
+  discovery: "border-chart/25 bg-chart-soft text-chart-ink",
   registration: "border-brand/25 bg-brand-soft text-brand",
   account: "border-brand/25 bg-brand-soft text-brand",
   api: "border-success/25 bg-success-bg text-success",
@@ -109,11 +109,11 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Model</th>
-                  <th className="py-2 pr-4 font-medium">Campaign</th>
-                  <th className="py-2 pr-4 font-medium">Source</th>
-                  <th className="py-2 pr-4 font-medium">Conversion</th>
-                  <th className="py-2 font-medium">Calculated</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Model</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Campaign</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Source</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Conversion</th>
+                  <th scope="col" className="py-2 font-medium">Calculated</th>
                 </tr>
               </thead>
               <tbody>
@@ -234,6 +234,7 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
                           className="text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
                         >
                           Open
+                          <span className="sr-only"> (opens in a new tab)</span>
                         </a>
                       </dd>
                     </div>

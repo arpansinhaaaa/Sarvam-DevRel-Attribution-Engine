@@ -1,6 +1,10 @@
 export default function AppLoading() {
   return (
-    <div className="max-w-6xl animate-pulse space-y-8">
+    <div
+      role="status"
+      aria-label="Loading workspace"
+      className="max-w-6xl animate-pulse space-y-8"
+    >
       <div className="space-y-3">
         <div className="h-8 w-56 rounded-lg bg-surface-subtle" />
         <div className="h-4 w-full max-w-2xl rounded bg-surface-subtle" />

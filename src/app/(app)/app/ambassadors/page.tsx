@@ -181,13 +181,13 @@ export default async function AmbassadorsPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Name</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 font-medium">Location</th>
-                  <th className="py-2 pr-4 font-medium">College</th>
-                  <th className="py-2 pr-4 font-medium">Joined</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Name</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Status</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Location</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">College</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Joined</th>
                   {canManage ? (
-                    <th className="py-2 font-medium">Status change</th>
+                    <th scope="col" className="py-2 font-medium">Status change</th>
                   ) : null}
                 </tr>
               </thead>

@@ -94,9 +94,9 @@ export default function ScoreConfigForm({
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-              <th className="py-2 pr-4 font-medium">Factor</th>
-              <th className="py-2 pr-4 font-medium">What it measures</th>
-              <th className="py-2 text-right font-medium">Weight</th>
+              <th scope="col" className="py-2 pr-4 font-medium">Factor</th>
+              <th scope="col" className="py-2 pr-4 font-medium">What it measures</th>
+              <th scope="col" className="py-2 text-right font-medium">Weight</th>
             </tr>
           </thead>
           <tbody>

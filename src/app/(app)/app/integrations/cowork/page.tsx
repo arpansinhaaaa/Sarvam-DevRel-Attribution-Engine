@@ -38,6 +38,7 @@ export default async function CoWorkIntegrationPage() {
               className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
             >
               Open CoWork
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <Link
               href="/app/integrations"

@@ -208,7 +208,10 @@ export default function AmbassadorProfileForm({
         </p>
       ) : null}
       {message ? (
-        <p className="rounded-md bg-success-bg px-3 py-2 text-sm text-success">
+        <p
+          role="status"
+          className="rounded-md bg-success-bg px-3 py-2 text-sm text-success"
+        >
           {message}
         </p>
       ) : null}

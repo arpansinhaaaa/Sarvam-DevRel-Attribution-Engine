@@ -893,6 +893,29 @@ This is the heart of the project.
 
 ---
 
+## Accessibility
+
+- **Tables.** Every table header carries `scope="col"`, so screen readers announce the column for each cell.
+- **Landmarks and skip links.** The workspace, ambassador, public and marketing shells each have a "Skip to content" link, a `<main id="main-content">` target, and labelled `<nav>` landmarks.
+- **Language.** The root document declares `lang="en"`. The workspace and ambassador shells set `lang` from the UI language cookie so translated navigation is pronounced correctly.
+- **Focus management.** The notification panel and the landing mobile menu return focus to their trigger when closed with Escape. Dialogs use the native `<dialog>` element with `showModal()`, labelled titles and focus restoration.
+- **Charts.** The monthly trend chart exposes `role="img"` with a summary label, keeps a data table fallback, and disables Recharts animations when `prefers-reduced-motion` is set. CSS transitions and animations are also reduced through the media query in `globals.css`.
+- **Links and images.** Every image has alt text. External links open with `rel="noreferrer"` and a screen-reader-only "(opens in a new tab)" hint.
+- **Contrast.** Text tokens meet WCAG AA on their backgrounds. The chart accent used as badge text has a darker `--ds-chart-ink` token (`#b81f5a`) so labels stay readable on the soft pink background.
+- **Status messages.** Loading skeletons use `role="status"`, error alerts use `role="alert"`, and form success messages use `role="status"`.
+
+---
+
+## Front-end performance
+
+- **Font preconnect.** The root layout preconnects to `fonts.googleapis.com` and `fonts.gstatic.com` so the stylesheet and font files start downloading sooner.
+- **Code-split charts.** Recharts is loaded through `monthly-trend-chart-lazy.tsx` with `next/dynamic`, keeping its chunk out of the initial bundle for the overview and analytics pages.
+- **Code-split landing graphics.** Below-the-fold illustrations in `atlas-graphics.tsx` and `trail-illustrations.tsx` load through the `lazy-graphics.tsx` client wrapper. The landing page's own JavaScript dropped from 12.3 kB to 5.93 kB (First Load JS 123 kB to 117 kB) in the production build.
+- **Images.** The hero image uses `priority` and `fetchPriority="high"` with responsive `sizes`. QR code images use `loading="lazy"` and `decoding="async"`. `next.config.ts` serves AVIF and WebP.
+- **Data fetching.** Dashboard pages fetch independent queries in parallel with `Promise.all`, and the workspace context is cached per request with React `cache`.
+
+---
+
 ## Testing and checks
 
 Run these before you commit:

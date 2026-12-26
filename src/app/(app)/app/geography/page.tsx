@@ -26,8 +26,8 @@ const HEAT_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: "border-line bg-surface-subtle text-muted",
   1: "border-warning/25 bg-warning-bg text-warning",
   2: "border-warning/40 bg-warning-bg text-warning",
-  3: "border-chart/40 bg-chart-soft text-chart",
-  4: "border-chart bg-chart text-on-brand",
+  3: "border-chart/40 bg-chart-soft text-chart-ink",
+  4: "border-chart-ink bg-chart-ink text-on-brand",
 };
 
 export default async function GeographyPage({
@@ -154,12 +154,12 @@ export default async function GeographyPage({
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                <th className="py-2 pr-4 font-medium">State / UT</th>
-                <th className="py-2 pr-4 text-right font-medium">Ambassadors</th>
-                <th className="py-2 pr-4 text-right font-medium">Events</th>
-                <th className="py-2 pr-4 text-right font-medium">Registrations</th>
-                <th className="py-2 pr-4 text-right font-medium">Attendance</th>
-                <th className="py-2 text-right font-medium">
+                <th scope="col" className="py-2 pr-4 font-medium">State / UT</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Ambassadors</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Registrations</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Attendance</th>
+                <th scope="col" className="py-2 text-right font-medium">
                   Verified activations
                 </th>
               </tr>
@@ -209,10 +209,10 @@ export default async function GeographyPage({
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                    <th className="py-2 pr-4 font-medium">City</th>
-                    <th className="py-2 pr-4 font-medium">State</th>
-                    <th className="py-2 pr-4 text-right font-medium">Events</th>
-                    <th className="py-2 text-right font-medium">Registrations</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">City</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">State</th>
+                    <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                    <th scope="col" className="py-2 text-right font-medium">Registrations</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -252,9 +252,9 @@ export default async function GeographyPage({
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                    <th className="py-2 pr-4 font-medium">College</th>
-                    <th className="py-2 pr-4 text-right font-medium">Events</th>
-                    <th className="py-2 text-right font-medium">Registrations</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">College</th>
+                    <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                    <th scope="col" className="py-2 text-right font-medium">Registrations</th>
                   </tr>
                 </thead>
                 <tbody>

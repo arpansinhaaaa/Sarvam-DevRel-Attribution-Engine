@@ -12,6 +12,7 @@
   --accent-2: #e6437e;
   --accent-3: #ffd60a;
   --ds-gold: #a16207;
+  --ds-chart-ink: #b81f5a;
   --ds-success: #15703a;
   --ds-success-bg: #eaf7ef;
   --ds-warning: #8a5300;
@@ -70,6 +71,7 @@
   --color-indigo: var(--accent-link, #3347e8);
   --color-brand: var(--accent-1, #3347e8);
   --color-chart: var(--accent-2, #e6437e);
+  --color-chart-ink: var(--ds-chart-ink);
   --color-highlight: var(--accent-3, #ffd60a);
   --color-on-brand: var(--on-accent, #ffffff);
   --color-brand-soft: color-mix(in srgb, var(--accent-1, #3347e8) 10%, var(--ds-surface));

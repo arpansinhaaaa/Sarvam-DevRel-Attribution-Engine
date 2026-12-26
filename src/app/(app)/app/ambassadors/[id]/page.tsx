@@ -109,11 +109,11 @@ export default async function AmbassadorDetailPage({
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                <th className="py-2 pr-4 font-medium">Factor</th>
-                <th className="py-2 pr-4 text-right font-medium">Score</th>
-                <th className="py-2 pr-4 text-right font-medium">Weight</th>
-                <th className="py-2 pr-4 font-medium">Source</th>
-                <th className="py-2 font-medium">Explanation</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Factor</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Score</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Weight</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Source</th>
+                <th scope="col" className="py-2 font-medium">Explanation</th>
               </tr>
             </thead>
             <tbody>
@@ -166,10 +166,10 @@ export default async function AmbassadorDetailPage({
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                    <th className="py-2 pr-4 font-medium">Event</th>
-                    <th className="py-2 pr-4 font-medium">Type</th>
-                    <th className="py-2 pr-4 font-medium">Status</th>
-                    <th className="py-2 font-medium">Date</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Event</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Type</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Status</th>
+                    <th scope="col" className="py-2 font-medium">Date</th>
                   </tr>
                 </thead>
                 <tbody>

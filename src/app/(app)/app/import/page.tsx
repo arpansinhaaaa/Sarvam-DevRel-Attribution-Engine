@@ -91,11 +91,11 @@ export default async function ImportPage({
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr className="border-y border-line bg-page text-muted">
-                  <th className="px-4 py-3 font-medium">File</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 text-right font-medium">Imported</th>
-                  <th className="px-4 py-3 text-right font-medium">Rejected</th>
-                  <th className="px-4 py-3 font-medium">Created</th>
+                  <th scope="col" className="px-4 py-3 font-medium">File</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">Imported</th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">Rejected</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Created</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">

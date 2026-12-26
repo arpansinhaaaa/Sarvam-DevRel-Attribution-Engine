@@ -71,8 +71,17 @@ export function PublicShell({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-surface-muted">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-surface"
+      >
+        Skip to content
+      </a>
       <PublicHeader actions={actions} />
-      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+      <main
+        id="main-content"
+        className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6"
+      >
         <div className="w-full max-w-md">{children}</div>
       </main>
       <footer className="px-6 py-6 text-center text-xs text-ink-muted">

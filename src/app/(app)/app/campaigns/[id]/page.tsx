@@ -249,6 +249,8 @@ export default async function CampaignDetailPage({
                         alt={`QR code for ${source.label}`}
                         width={96}
                         height={96}
+                        loading="lazy"
+                        decoding="async"
                         className="rounded border border-line"
                       />
                       <a

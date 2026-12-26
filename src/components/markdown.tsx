@@ -37,6 +37,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
             className="font-medium text-indigo underline underline-offset-2"
           >
             {linkMatch[1]}
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>,
         );
       } else {
@@ -135,7 +136,7 @@ export default function Markdown({ text }: { text: string }) {
             <thead>
               <tr>
                 {headerCells.map((cell, cellIndex) => (
-                  <th
+                  <th scope="col"
                     key={cellIndex}
                     className="border border-line bg-page px-2 py-1 text-left font-medium"
                   >

@@ -87,7 +87,7 @@ export default async function AppLayout({
   const uiStrings = getUiStrings(locale);
 
   return (
-    <div className="flex min-h-screen bg-surface-muted">
+    <div lang={locale} className="flex min-h-screen bg-surface-muted">
       <ScrollRestoration />
       <a
         href="#main-content"

@@ -70,9 +70,9 @@ export default async function StatusPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                <th className="px-4 py-3 font-medium">Component</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Detail</th>
+                <th scope="col" className="px-4 py-3 font-medium">Component</th>
+                <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                <th scope="col" className="px-4 py-3 font-medium">Detail</th>
               </tr>
             </thead>
             <tbody>

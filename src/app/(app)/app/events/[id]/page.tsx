@@ -204,6 +204,7 @@ export default async function EventDetailPage({
                   className="underline decoration-line underline-offset-2 hover:decoration-ink"
                 >
                   {event.registrationUrl}
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ) : (
                 "Not set"
@@ -443,6 +444,7 @@ export default async function EventDetailPage({
                         className="inline-block rounded border border-line px-2 py-1 text-xs text-ink hover:bg-surface-subtle"
                       >
                         {link.label}
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     </li>
                   ))}

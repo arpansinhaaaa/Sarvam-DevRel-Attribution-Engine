@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui-icons";
 import { notificationLink } from "@/lib/notifications";
 
@@ -44,6 +44,8 @@ export default function NotificationBell({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   const refreshCount = useCallback(async () => {
     try {
@@ -74,7 +76,10 @@ export default function NotificationBell({
       }
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
     }
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -167,6 +172,7 @@ export default function NotificationBell({
   return (
     <div ref={containerRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         onClick={toggle}
         aria-label={
@@ -176,6 +182,7 @@ export default function NotificationBell({
         }
         aria-haspopup="true"
         aria-expanded={open}
+        aria-controls={panelId}
         className="relative inline-flex size-11 items-center justify-center rounded-control border border-border-strong bg-surface text-ink-muted hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <Icon name="bell" size={20} />
@@ -186,7 +193,12 @@ export default function NotificationBell({
         ) : null}
       </button>
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-[min(92vw,360px)] rounded-xl border border-border bg-surface p-3 shadow-overlay">
+        <div
+          id={panelId}
+          role="region"
+          aria-label={copy.notifications}
+          className="absolute right-0 z-50 mt-2 w-[min(92vw,360px)] rounded-xl border border-border bg-surface p-3 shadow-overlay"
+        >
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-ink">
               {copy.notifications}

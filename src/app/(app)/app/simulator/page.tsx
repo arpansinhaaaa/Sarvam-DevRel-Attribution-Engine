@@ -97,11 +97,11 @@ export default async function SimulatorPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Event</th>
-                  <th className="py-2 pr-4 font-medium">Developer</th>
-                  <th className="py-2 pr-4 font-medium">Campaign / source</th>
-                  <th className="py-2 pr-4 font-medium">Provenance</th>
-                  <th className="py-2 font-medium">Occurred</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Event</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Developer</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Campaign / source</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Provenance</th>
+                  <th scope="col" className="py-2 font-medium">Occurred</th>
                 </tr>
               </thead>
               <tbody>

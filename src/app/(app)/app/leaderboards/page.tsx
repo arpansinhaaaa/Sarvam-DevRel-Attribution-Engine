@@ -140,19 +140,19 @@ export default async function LeaderboardsPage({
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                      <th className="py-2 pr-4 font-medium">Rank</th>
-                      <th className="py-2 pr-4 font-medium">Ambassador</th>
-                      <th className="py-2 pr-4 font-medium">Location</th>
-                      <th className="py-2 pr-4 text-right font-medium">
+                      <th scope="col" className="py-2 pr-4 font-medium">Rank</th>
+                      <th scope="col" className="py-2 pr-4 font-medium">Ambassador</th>
+                      <th scope="col" className="py-2 pr-4 font-medium">Location</th>
+                      <th scope="col" className="py-2 pr-4 text-right font-medium">
                         Value
                       </th>
-                      <th className="py-2 pr-4 text-right font-medium">
+                      <th scope="col" className="py-2 pr-4 text-right font-medium">
                         Change
                       </th>
-                      <th className="py-2 pr-4 text-right font-medium">
+                      <th scope="col" className="py-2 pr-4 text-right font-medium">
                         Sample
                       </th>
-                      <th className="py-2 font-medium">Provenance</th>
+                      <th scope="col" className="py-2 font-medium">Provenance</th>
                     </tr>
                   </thead>
                   <tbody>

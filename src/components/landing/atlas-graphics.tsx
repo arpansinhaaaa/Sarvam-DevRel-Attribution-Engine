@@ -257,6 +257,8 @@ export function AtlasCampaign() {
             alt="Sample QR code for the Atlas campaign link"
             width="44"
             height="44"
+            loading="lazy"
+            decoding="async"
             className="size-11"
           />
           <span className={label}>QR poster</span>

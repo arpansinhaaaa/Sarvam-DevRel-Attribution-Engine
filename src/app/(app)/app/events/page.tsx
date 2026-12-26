@@ -345,14 +345,14 @@ export default async function EventsPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Event</th>
-                  <th className="py-2 pr-4 font-medium">Type</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 font-medium">Starts</th>
-                  <th className="py-2 pr-4 font-medium">Organiser</th>
-                  <th className="py-2 pr-4 font-medium">Location</th>
-                  <th className="py-2 pr-4 text-right font-medium">Regs</th>
-                  <th className="py-2 text-right font-medium">Attended</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Event</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Type</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Status</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Starts</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Organiser</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Location</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Regs</th>
+                  <th scope="col" className="py-2 text-right font-medium">Attended</th>
                 </tr>
               </thead>
               <tbody>

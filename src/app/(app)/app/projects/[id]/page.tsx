@@ -124,6 +124,7 @@ export default async function ProjectDetailPage({
                   className="underline decoration-line underline-offset-2 hover:decoration-ink"
                 >
                   {submission.repositoryUrl}
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ) : (
                 "Not supplied"
@@ -143,6 +144,7 @@ export default async function ProjectDetailPage({
                   className="underline decoration-line underline-offset-2 hover:decoration-ink"
                 >
                   {submission.demoUrl}
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ) : (
                 "Not supplied"
@@ -193,10 +195,10 @@ export default async function ProjectDetailPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Decision</th>
-                  <th className="py-2 pr-4 font-medium">Reviewer</th>
-                  <th className="py-2 pr-4 font-medium">Reason</th>
-                  <th className="py-2 font-medium">When</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Decision</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Reviewer</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Reason</th>
+                  <th scope="col" className="py-2 font-medium">When</th>
                 </tr>
               </thead>
               <tbody>
