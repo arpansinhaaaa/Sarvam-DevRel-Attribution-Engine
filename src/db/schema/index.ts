@@ -10,3 +10,4 @@ export * from "./outcomes";
 export * from "./scoring";
 export * from "./ops";
 export * from "./ai";
+export * from "./team";

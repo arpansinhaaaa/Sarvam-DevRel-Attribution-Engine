@@ -16,9 +16,11 @@ import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
  */
 export default function SignupForm({
   inviteToken,
+  nextPath = null,
   googleEnabled,
 }: {
   inviteToken: string | null;
+  nextPath?: string | null;
   googleEnabled: boolean;
 }) {
   const router = useRouter();
@@ -32,6 +34,7 @@ export default function SignupForm({
   const submittingRef = useRef(false);
 
   const invited = inviteToken !== null;
+  const joiningTeam = !invited && nextPath !== null;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,7 +50,7 @@ export default function SignupForm({
         password,
         callbackURL: invited
           ? `/invite/${encodeURIComponent(inviteToken)}`
-          : "/app",
+          : nextPath ?? "/app",
       });
       if (signUpError) {
         submittingRef.current = false;
@@ -70,6 +73,14 @@ export default function SignupForm({
           return;
         }
         router.push("/ambassador");
+        router.refresh();
+        return;
+      }
+
+      if (nextPath) {
+        // Team invitation: the account joins an existing organisation on the
+        // next page instead of creating a new workspace here.
+        router.push(nextPath);
         router.refresh();
         return;
       }
@@ -107,7 +118,7 @@ export default function SignupForm({
         provider: "google",
         callbackURL: invited
           ? `/invite/${encodeURIComponent(inviteToken)}`
-          : "/app",
+          : nextPath ?? "/app",
       });
       if (socialError) {
         submittingRef.current = false;
@@ -127,12 +138,14 @@ export default function SignupForm({
   return (
     <PublicCard>
       <h1 className="[font-family:var(--ds-font-heading)] text-[24px] leading-[1.2] font-semibold tracking-tight text-ink">
-        {invited ? "Create your account" : "Create your workspace"}
+        {invited || joiningTeam ? "Create your account" : "Create your workspace"}
       </h1>
       <p className="mt-1 text-sm text-ink-muted">
         {invited
           ? "You are joining as an ambassador through a programme invitation."
-          : "One BuildTrail account for your DevRel team, with the Ambassador Intelligence Hub inside."}
+          : joiningTeam
+            ? "Create your BuildTrail account to accept your team invitation."
+            : "One BuildTrail account for your DevRel team, with the Ambassador Intelligence Hub inside."}
       </p>
       {googleEnabled ? (
         <>
@@ -227,7 +240,7 @@ export default function SignupForm({
               </span>
             </label>
           </div>
-        ) : (
+        ) : joiningTeam ? null : (
           <div>
             <label
               htmlFor="organisation"
@@ -256,13 +269,19 @@ export default function SignupForm({
             ? "Creating account..."
             : invited
               ? "Create account and join"
-              : "Create workspace"}
+              : joiningTeam
+                ? "Create account"
+                : "Create workspace"}
         </button>
       </form>
       <p className="mt-5 text-sm text-ink-muted">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href={
+            nextPath
+              ? `/login?next=${encodeURIComponent(nextPath)}`
+              : "/login"
+          }
           className="font-semibold text-(--accent-1) underline decoration-border underline-offset-2 hover:decoration-brand"
         >
           Sign in

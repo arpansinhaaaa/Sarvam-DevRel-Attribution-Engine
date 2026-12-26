@@ -100,6 +100,11 @@ export function canExportData(role: OrganisationRole): boolean {
   );
 }
 
+/** View the team directory and pending invitations. */
+export function canViewTeam(role: OrganisationRole): boolean {
+  return role === "organisation_owner" || role === "organisation_admin";
+}
+
 /** Invite and manage team members. */
 export function canManageTeam(role: OrganisationRole): boolean {
   return role === "organisation_owner";

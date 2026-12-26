@@ -134,3 +134,24 @@ export async function deliverPasswordResetEmail(input: {
     text: `Hi ${input.name}, reset your BuildTrail password: ${input.url}`,
   });
 }
+
+export async function deliverTeamInviteEmail(input: {
+  to: string;
+  organisationName: string;
+  roleLabel: string;
+  inviterName: string;
+  url: string;
+}): Promise<SendEmailResult> {
+  const html = emailLayout({
+    heading: `Join ${input.organisationName} on BuildTrail`,
+    body: `Hi, ${escapeHtml(input.inviterName)} invited you to join ${escapeHtml(input.organisationName)} as ${escapeHtml(input.roleLabel)}. This link expires in seven days.`,
+    ctaLabel: "Accept invitation",
+    ctaUrl: input.url,
+  });
+  return sendEmail({
+    to: input.to,
+    subject: `You are invited to ${input.organisationName} on BuildTrail`,
+    html,
+    text: `${input.inviterName} invited you to ${input.organisationName} on BuildTrail as ${input.roleLabel}: ${input.url}`,
+  });
+}

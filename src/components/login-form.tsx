@@ -8,7 +8,13 @@ import { PublicCard } from "@/components/public-shell";
 import { Alert, buttonPrimary } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 
-export default function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
+export default function LoginForm({
+  googleEnabled,
+  nextPath = null,
+}: {
+  googleEnabled: boolean;
+  nextPath?: string | null;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,7 +42,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
         );
         return;
       }
-      router.push("/app");
+      router.push(nextPath ?? "/app");
       router.refresh();
     } catch {
       submittingRef.current = false;
@@ -53,7 +59,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
     try {
       const { error: socialError } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/app",
+        callbackURL: nextPath ?? "/app",
       });
       if (socialError) {
         submittingRef.current = false;
@@ -151,7 +157,11 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
       <p className="mt-5 text-sm text-ink-muted">
         New here?{" "}
         <Link
-          href="/signup"
+          href={
+            nextPath
+              ? `/signup?next=${encodeURIComponent(nextPath)}`
+              : "/signup"
+          }
           className="font-semibold text-(--accent-1) underline decoration-border underline-offset-2 hover:decoration-brand"
         >
           Create a workspace

@@ -71,6 +71,13 @@
       "when": 1798305975979,
       "tag": "0009_careless_cassandra_nova",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798312943755,
+      "tag": "0010_marvelous_corsair",
+      "breakpoints": true
     }
   ]
 }

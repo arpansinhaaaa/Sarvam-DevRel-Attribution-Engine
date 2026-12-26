@@ -17,6 +17,7 @@ import {
   canDeleteOrganisation,
   canExportData,
   canViewAuditLogs,
+  canViewTeam,
 } from "@/lib/rbac";
 import { getChatModels } from "@/lib/sarvam/models";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
@@ -44,6 +45,7 @@ export default async function SettingsPage() {
   const canRunRetention = canDeleteData(membership.role);
   const canDeleteOrg = canDeleteOrganisation(membership.role);
   const canViewAudit = canViewAuditLogs(membership.role);
+  const canViewTeamMembers = canViewTeam(membership.role);
   const retentionPolicy = getRetentionPolicy();
   const chatModels = getChatModels().map((model) => ({
     id: model.id,
@@ -59,6 +61,14 @@ export default async function SettingsPage() {
         description={`${membership.organisationName} · Configure how the potential score is calculated and which events count as activation.`}
         actions={
           <span className="flex flex-wrap items-center gap-2">
+            {canViewTeamMembers ? (
+              <Link
+                href="/app/settings/team"
+                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              >
+                Team
+              </Link>
+            ) : null}
             <Link
               href="/app/settings/activation"
               className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"

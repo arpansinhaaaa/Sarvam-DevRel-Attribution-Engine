@@ -97,7 +97,8 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **CSV import** (`/app/import`) with upload, column mapping, preview, validation, import history, error reporting and imported provenance.
 - **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app, unit tests, a changelog and publish configuration. Run `npm --prefix packages/sdk run check` to typecheck, test and build it.
 - **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
-- **Settings** (`/app/settings`, `/app/settings/activation`) for potential score weights, score snapshots and activation definitions.
+- **Settings** (`/app/settings`, `/app/settings/activation`, `/app/settings/team`) for potential score weights, score snapshots, activation definitions and team management.
+- **Team management** (`/app/settings/team`) — invite teammates by email with a role, change roles, remove members, revoke pending invitations and transfer ownership. Invitations expire after seven days and only the organisation owner can manage the team.
 - **DevRel Assistant** (`/app/assistant`) — a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language. Images and PDFs use Document AI (Sarvam Vision).
 - **Translate** (`/app/translate`) — translate text between English and 23 Indian languages with Mayura and Sarvam Translate, and play the result with Bulbul.
 - **Documents** (`/app/documents`) — read attendance sheets, event PDFs, images and CSV exports with Document AI (Sarvam Vision).
@@ -633,6 +634,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Simulator | `/app/simulator` | Generate a labelled demo developer journey |
 | Settings | `/app/settings` | Score weights and score snapshots |
 | Activation settings | `/app/settings/activation` | Activation definitions |
+| Team settings | `/app/settings/team` | Members, roles, pending invitations and ownership transfer |
+| Team invite | `/team-invite/[token]` | Team invitation acceptance |
 | Ambassador workspace | `/ambassador/events` | Ambassador events and reports |
 | Login and signup | `/login`, `/signup` | Authentication |
 | Invite | `/invite/[token]` | Ambassador invite acceptance |
@@ -697,6 +700,12 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/organisations/[id]` | `DELETE` | Delete an organisation (owner only, typed confirmation) |
 | `/api/organisations/[id]/export` | `GET` | Download all organisation data as JSON |
 | `/api/organisations/[id]/retention` | `POST` | Run the retention policy for an organisation |
+| `/api/team` | `GET` | List team members and pending invitations |
+| `/api/team/invites` | `POST` | Invite a teammate with a role (owner only) |
+| `/api/team/invites/[id]` | `DELETE` | Revoke a pending team invitation |
+| `/api/team/invites/accept` | `POST` | Accept a team invitation and switch to that organisation |
+| `/api/team/members/[id]` | `PATCH`, `DELETE` | Change a member role or remove a member |
+| `/api/team/transfer` | `POST` | Transfer organisation ownership |
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
 | `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
 | `/api/integrations/[id]/health` | `GET` | Delivery health: last event, failure count and last error |
@@ -754,6 +763,16 @@ This is the heart of the project.
 - **Download all data.** Owners, admins, managers and analysts can download a JSON export of the organisation from Settings. Integration secrets, encrypted configuration and encrypted email fields are excluded.
 - **Retention policy.** Configurable windows delete old raw events, visitors, audit logs and import batches. Retention is manual and owner/admin-only, and every run is recorded.
 - **Deletion audit.** `deletion_audit_logs` has no foreign keys, so deletion records survive organisation deletion.
+
+---
+
+## Team management
+
+- **Roles.** Organisation members have one of five roles: owner, admin, manager, analyst or read-only. Only the owner can invite, change roles, remove members or transfer ownership. Owners and admins can view the team directory.
+- **Invitations.** The owner invites a teammate by email and role from Settings → Team. The invite link is stored hashed and expires after seven days. The invitee must sign in with the invited email address to accept.
+- **Accepting an invite.** `/team-invite/[token]` shows the organisation and role, then asks the invitee to sign in or create an account with the invited email. Accepting adds the membership, marks the invitation accepted and switches the active organisation.
+- **Removing and transferring.** Non-owner members can be removed or have their role changed. Ownership moves only through an explicit transfer, which demotes the current owner to admin and promotes the chosen member to owner.
+- **Audit trail.** Invite creation, revocation, acceptance, role changes, removal and ownership transfer each write an audit log entry.
 
 ---
 
