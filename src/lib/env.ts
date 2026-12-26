@@ -13,6 +13,7 @@ const serverEnvSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   RESEND_FROM_EMAIL: z.string().min(1).optional(),
+  EMAIL_NOTIFICATIONS_ENABLED: z.enum(["true", "false"]).optional(),
   SARVAM_API_KEY: z.string().min(1).optional(),
   SARVAM_MODEL_105B: z.string().default("sarvam-105b"),
   SARVAM_MODEL_105B_CONVERSATIONS: z

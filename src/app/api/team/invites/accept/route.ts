@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { acceptTeamInvite } from "@/db/services/team";
+import {
+  acceptTeamInvite,
+  getOrganisationName,
+  teamRoleLabel,
+} from "@/db/services/team";
+import { deliverNotificationEmail } from "@/lib/email";
+import { getServerEnv } from "@/lib/env";
+import { logger } from "@/lib/logger";
 import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { getRequestId } from "@/lib/request-id";
 import {
@@ -52,6 +59,25 @@ export async function POST(request: Request) {
       token: parsed.data.token,
       userId: user.id,
     });
+    if (result.inviter) {
+      try {
+        const organisationName = await getOrganisationName(
+          result.organisationId,
+        );
+        await deliverNotificationEmail({
+          to: result.inviter.email,
+          name: result.inviter.name,
+          title: "Team invitation accepted",
+          body: `${user.name} joined ${organisationName} as ${teamRoleLabel(result.role)}.`,
+          url: `${getServerEnv().APP_URL.replace(/\/+$/, "")}/app/settings/team`,
+        });
+      } catch (error) {
+        logger.warn("Team invite acceptance email failed.", {
+          organisationId: result.organisationId,
+          error: error instanceof Error ? error.message : "Unknown error",
+        });
+      }
+    }
     const response = NextResponse.json({
       ok: true,
       organisationId: result.organisationId,

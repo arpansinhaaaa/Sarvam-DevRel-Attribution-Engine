@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import LanguageSwitcher from "@/components/language-switcher";
+import NotificationBell from "@/components/notification-bell";
 import OrganisationSwitcher from "@/components/organisation-switcher";
 import ScrollRestoration from "@/components/scroll-restoration";
 import SignOutButton from "@/components/sign-out-button";
@@ -169,6 +170,12 @@ export default async function AppLayout({
             </span>
           </div>
           <div className="flex items-center gap-3">
+            {activeMembership ? (
+              <NotificationBell
+                organisationId={activeMembership.organisationId}
+                role={activeMembership.role}
+              />
+            ) : null}
             <div className="hidden sm:block">
               <LanguageSwitcher current={locale} />
             </div>

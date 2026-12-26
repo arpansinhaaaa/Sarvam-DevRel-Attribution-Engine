@@ -9,7 +9,7 @@ type SendEmailInput = {
 
 export type SendEmailResult =
   | { sent: true; id: string | null }
-  | { sent: false; reason: "not_configured" };
+  | { sent: false; reason: "not_configured" | "disabled" };
 
 /**
  * Email is optional locally so demo mode and tests keep working without
@@ -20,6 +20,15 @@ export function isEmailConfigured(): boolean {
     process.env.RESEND_API_KEY?.trim() &&
       process.env.RESEND_FROM_EMAIL?.trim(),
   );
+}
+
+/**
+ * Notification and weekly report emails are opt-in. Setting Resend keys
+ * alone does not start sending them; set EMAIL_NOTIFICATIONS_ENABLED=true
+ * when the team is ready to receive them.
+ */
+export function areNotificationEmailsEnabled(): boolean {
+  return process.env.EMAIL_NOTIFICATIONS_ENABLED?.trim() === "true";
 }
 
 /**
@@ -153,5 +162,91 @@ export async function deliverTeamInviteEmail(input: {
     subject: `You are invited to ${input.organisationName} on BuildTrail`,
     html,
     text: `${input.inviterName} invited you to ${input.organisationName} on BuildTrail as ${input.roleLabel}: ${input.url}`,
+  });
+}
+
+export async function deliverNotificationEmail(input: {
+  to: string;
+  name: string;
+  title: string;
+  body: string;
+  url: string;
+}): Promise<SendEmailResult> {
+  if (!areNotificationEmailsEnabled()) {
+    return { sent: false, reason: "disabled" };
+  }
+  const html = emailLayout({
+    heading: input.title,
+    body: `Hi ${escapeHtml(input.name)}, ${escapeHtml(input.body)}`,
+    ctaLabel: "Open BuildTrail",
+    ctaUrl: input.url,
+  });
+  return sendEmail({
+    to: input.to,
+    subject: input.title,
+    html,
+    text: `Hi ${input.name}, ${input.body} ${input.url}`,
+  });
+}
+
+export type WeeklyReportEmailSummary = {
+  totalAmbassadors: number;
+  activeAmbassadors: number;
+  events: number;
+  uniqueRegistrations: number;
+  attendance: number;
+  attendanceConversionPercent: number | null;
+  verifiedApiActivations: number | null;
+  projectSubmissions: number;
+  verifiedProjects: number;
+};
+
+export async function deliverWeeklyReportEmail(input: {
+  to: string;
+  name: string;
+  organisationName: string;
+  summary: WeeklyReportEmailSummary;
+  url: string;
+}): Promise<SendEmailResult> {
+  if (!areNotificationEmailsEnabled()) {
+    return { sent: false, reason: "disabled" };
+  }
+  const summary = input.summary;
+  const rows: Array<[string, string]> = [
+    [
+      "Ambassadors",
+      `${summary.activeAmbassadors} active of ${summary.totalAmbassadors}`,
+    ],
+    ["Events", String(summary.events)],
+    ["Unique registrations", String(summary.uniqueRegistrations)],
+    ["Attendance", String(summary.attendance)],
+    [
+      "Verified API activations",
+      summary.verifiedApiActivations === null
+        ? "Not connected"
+        : String(summary.verifiedApiActivations),
+    ],
+    [
+      "Projects",
+      `${summary.verifiedProjects} verified of ${summary.projectSubmissions}`,
+    ],
+  ];
+  const list = rows
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:4px 12px 4px 0;color:#5b6472;">${escapeHtml(label)}</td><td style="padding:4px 0;font-weight:600;color:#111827;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join("");
+  const html = emailLayout({
+    heading: `Weekly report for ${input.organisationName}`,
+    body: `Hi ${escapeHtml(input.name)}, here is the last 7 days for ${escapeHtml(input.organisationName)}.<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:12px;font-size:14px;">${list}</table>`,
+    ctaLabel: "Open weekly report",
+    ctaUrl: input.url,
+  });
+  return sendEmail({
+    to: input.to,
+    subject: `Weekly report for ${input.organisationName}`,
+    html,
+    text: `Hi ${input.name}, the weekly report for ${input.organisationName} is ready: ${rows.map(([label, value]) => `${label}: ${value}`).join(", ")}. ${input.url}`,
   });
 }

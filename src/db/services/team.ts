@@ -2,6 +2,7 @@ import { and, desc, eq, gt, lte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   auditLogs,
+  notifications,
   organisationInvites,
   organisationMembers,
   organisations,
@@ -314,7 +315,11 @@ export async function getTeamInvitePreview(
 export async function acceptTeamInvite(input: {
   token: string;
   userId: string;
-}): Promise<{ organisationId: string; role: TeamRole }> {
+}): Promise<{
+  organisationId: string;
+  role: TeamRole;
+  inviter: { id: string; name: string; email: string } | null;
+}> {
   const db = getDb();
   const tokenHash = hashToken(input.token);
   return db.transaction(async (tx) => {
@@ -379,7 +384,29 @@ export async function acceptTeamInvite(input: {
       resourceId: invite.id,
       metadata: { role: invite.role },
     });
-    return { organisationId: invite.organisationId, role: invite.role };
+    if (invite.invitedByUserId) {
+      await tx.insert(notifications).values({
+        organisationId: invite.organisationId,
+        userId: invite.invitedByUserId,
+        type: "team_invite_accepted",
+        title: "Team invitation accepted",
+        body: `${user.email} joined the organisation as ${teamRoleLabel(invite.role)}.`,
+      });
+    }
+    let inviter: { id: string; name: string; email: string } | null = null;
+    if (invite.invitedByUserId) {
+      const [inviterRow] = await tx
+        .select({ id: users.id, name: users.name, email: users.email })
+        .from(users)
+        .where(eq(users.id, invite.invitedByUserId))
+        .limit(1);
+      inviter = inviterRow ?? null;
+    }
+    return {
+      organisationId: invite.organisationId,
+      role: invite.role,
+      inviter,
+    };
   });
 }
 

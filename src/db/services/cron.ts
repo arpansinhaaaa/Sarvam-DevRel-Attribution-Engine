@@ -6,11 +6,18 @@ import {
   storeScoreSnapshots,
 } from "@/db/services/hub";
 import {
+  createNotification,
+  listReportRecipients,
+} from "@/db/services/notifications";
+import {
   applyRetentionPolicy,
   getRetentionPolicy,
   type RetentionResult,
 } from "@/db/services/retention";
 import { buildWeeklyReport, type WeeklyReport } from "@/lib/cowork";
+import { deliverWeeklyReportEmail } from "@/lib/email";
+import { getServerEnv } from "@/lib/env";
+import { logger } from "@/lib/logger";
 
 export type CronOrganisationResult = {
   organisationId: string;
@@ -117,12 +124,16 @@ export async function runRetentionCleanupCron(): Promise<{
 export type WeeklyReportCronResult = CronOrganisationResult & {
   generatedAt?: string;
   summary?: WeeklyReport["summary"];
+  notified?: number;
+  emailed?: number;
+  deliveryError?: string;
 };
 
 /**
- * Builds the grounded weekly report for every organisation. Delivery (email
- * or in-app notification) is added separately; the cron response carries the
- * summaries so the run is observable from the scheduler logs.
+ * Builds the grounded weekly report for every organisation, then creates an
+ * in-app notification and sends the report email to owners, admins and
+ * managers. Delivery failures are recorded per organisation and never stop
+ * the rest of the run.
  */
 export async function runWeeklyReportsCron(): Promise<{
   organisations: number;
@@ -131,6 +142,7 @@ export async function runWeeklyReportsCron(): Promise<{
   const orgs = await listOrganisations();
   const to = new Date();
   const from = new Date(to.getTime() - 7 * 86_400_000);
+  const appUrl = getServerEnv().APP_URL.replace(/\/+$/, "");
   const reports: WeeklyReportCronResult[] = [];
   for (const org of orgs) {
     try {
@@ -158,11 +170,46 @@ export async function runWeeklyReportsCron(): Promise<{
         })),
         retention,
       });
+
+      let notified = 0;
+      let emailed = 0;
+      let deliveryError: string | undefined;
+      try {
+        const recipients = await listReportRecipients(org.id);
+        for (const recipient of recipients) {
+          await createNotification({
+            organisationId: org.id,
+            userId: recipient.userId,
+            type: "weekly_report",
+            title: "Weekly report ready",
+            body: `${org.name}: ${report.summary.events} events, ${report.summary.uniqueRegistrations} registrations and ${report.summary.attendance} attendance in the last 7 days.`,
+          });
+          notified += 1;
+          const emailResult = await deliverWeeklyReportEmail({
+            to: recipient.email,
+            name: recipient.name,
+            organisationName: org.name,
+            summary: report.summary,
+            url: `${appUrl}/app/reports`,
+          });
+          if (emailResult.sent) emailed += 1;
+        }
+      } catch (error) {
+        deliveryError = errorMessage(error);
+        logger.warn("Weekly report delivery failed.", {
+          organisationId: org.id,
+          error: deliveryError,
+        });
+      }
+
       reports.push({
         organisationId: org.id,
         ok: true,
         generatedAt: report.generatedAt,
         summary: report.summary,
+        notified,
+        emailed,
+        ...(deliveryError ? { deliveryError } : {}),
       });
     } catch (error) {
       reports.push({

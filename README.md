@@ -99,6 +99,7 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
 - **Settings** (`/app/settings`, `/app/settings/activation`, `/app/settings/team`) for potential score weights, score snapshots, activation definitions and team management.
 - **Team management** (`/app/settings/team`) — invite teammates by email with a role, change roles, remove members, revoke pending invitations and transfer ownership. Invitations expire after seven days and only the organisation owner can manage the team.
+- **Notifications** (`/app/notifications`) — an in-app notification centre with an unread badge in the header. Event reviews, report reviews, team invitations and weekly reports appear there, and each notification can be marked read individually or all at once.
 - **DevRel Assistant** (`/app/assistant`) — a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language. Images and PDFs use Document AI (Sarvam Vision).
 - **Translate** (`/app/translate`) — translate text between English and 23 Indian languages with Mayura and Sarvam Translate, and play the result with Bulbul.
 - **Documents** (`/app/documents`) — read attendance sheets, event PDFs, images and CSV exports with Document AI (Sarvam Vision).
@@ -535,8 +536,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `GITHUB_CLIENT_SECRET` | No | GitHub OAuth client secret |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID for Better Auth sign-in |
 | `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret for Better Auth sign-in |
-| `RESEND_API_KEY` | Recommended | Resend API key for verification and password reset emails |
+| `RESEND_API_KEY` | Recommended | Resend API key for verification, password reset, team invite and weekly report emails |
 | `RESEND_FROM_EMAIL` | Recommended | Verified sender, for example `BuildTrail <noreply@your-domain.com>` |
+| `EMAIL_NOTIFICATIONS_ENABLED` | No | Set to `true` to send notification and weekly report emails once Resend is configured. Default `false` |
 | `SARVAM_API_KEY` | No | Sarvam API key. Server-side only. Never use `NEXT_PUBLIC_` |
 | `SARVAM_MODEL_105B` | No | Model ID for Sarvam 105B. Default `sarvam-105b` |
 | `SARVAM_PRISM_MODEL` | No | Model ID for Sarvam Prism. Default `sarvam-prism` |
@@ -636,6 +638,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Activation settings | `/app/settings/activation` | Activation definitions |
 | Team settings | `/app/settings/team` | Members, roles, pending invitations and ownership transfer |
 | Team invite | `/team-invite/[token]` | Team invitation acceptance |
+| Notifications | `/app/notifications` | In-app notification centre with unread count |
 | Ambassador workspace | `/ambassador/events` | Ambassador events and reports |
 | Login and signup | `/login`, `/signup` | Authentication |
 | Invite | `/invite/[token]` | Ambassador invite acceptance |
@@ -706,6 +709,10 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/team/invites/accept` | `POST` | Accept a team invitation and switch to that organisation |
 | `/api/team/members/[id]` | `PATCH`, `DELETE` | Change a member role or remove a member |
 | `/api/team/transfer` | `POST` | Transfer organisation ownership |
+| `/api/notifications` | `GET` | List the signed-in user's notifications with pagination and unread count |
+| `/api/notifications/[id]` | `PATCH` | Mark one notification read |
+| `/api/notifications/read-all` | `POST` | Mark all visible notifications read |
+| `/api/notifications/unread-count` | `GET` | Unread notification count for the header badge |
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
 | `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
 | `/api/integrations/[id]/health` | `GET` | Delivery health: last event, failure count and last error |
@@ -773,6 +780,16 @@ This is the heart of the project.
 - **Accepting an invite.** `/team-invite/[token]` shows the organisation and role, then asks the invitee to sign in or create an account with the invited email. Accepting adds the membership, marks the invitation accepted and switches the active organisation.
 - **Removing and transferring.** Non-owner members can be removed or have their role changed. Ownership moves only through an explicit transfer, which demotes the current owner to admin and promotes the chosen member to owner.
 - **Audit trail.** Invite creation, revocation, acceptance, role changes, removal and ownership transfer each write an audit log entry.
+
+---
+
+## Notifications and email
+
+- **In-app notifications.** The header bell shows an unread count and the latest notifications. `/app/notifications` lists every notification for the signed-in user with pagination, mark-read and mark-all-read actions.
+- **Who sees what.** Ambassadors see notifications addressed to their ambassador record. Owners, admins and managers also see organisation-wide review notifications. Analysts and read-only users see only notifications addressed to their own account.
+- **Notification sources.** Event submissions and reviews, event report submissions and reviews, accepted team invitations and weekly reports each create a notification.
+- **Email delivery.** Verification, password reset and team invite emails send whenever Resend is configured. Notification and weekly report emails are opt-in: set `EMAIL_NOTIFICATIONS_ENABLED=true` and configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
+- **Weekly reports.** The weekly cron builds the grounded report for every organisation, creates an in-app notification for owners, admins and managers, and emails the summary when notification emails are enabled. Delivery failures are recorded per organisation and never stop the report run.
 
 ---
 
