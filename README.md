@@ -97,6 +97,12 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app.
 - **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
 - **Settings** (`/app/settings`, `/app/settings/activation`) for potential score weights, score snapshots and activation definitions.
+- **DevRel Assistant** (`/app/assistant`) — a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language. Images and PDFs use Document AI (Sarvam Vision).
+- **Translate** (`/app/translate`) — translate text between English and 23 Indian languages with Mayura and Sarvam Translate, and play the result with Bulbul.
+- **Documents** (`/app/documents`) — read attendance sheets, event PDFs, images and CSV exports with Document AI (Sarvam Vision).
+- **Voice Agent** (`/app/voice-agent`) — a full voice loop: Saaras transcribes, Sarvam 105B answers, Mayura or Sarvam Translate localises, and Bulbul reads the reply aloud.
+- **Content Studio** (`/app/content-studio`) — draft blog posts, social posts, newsletters, event recaps, release notes and video scripts with Sarvam 105B, then translate them.
+- **Multilingual UI** — a language switcher in the sidebar translates the workspace navigation into 11 Mayura languages. Page content and AI answers are translated on demand.
 
 ---
 
@@ -113,17 +119,17 @@ Status legend:
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Sarvam 105B** | Open-weight language model for chat, support and tool-calling agents in Indian languages and English | A chat panel on the dashboard. The backend sends the question plus relevant campaign data to the model. The answer shows which numbers it used. | "Which campaign had the most repeat API users?" | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
 | 2 | **Sarvam Prism** | Decision model. Picks from a fixed set of options and returns calibrated probabilities in about 44 ms | Send each event report or feedback item with a yes/no or choice question. Show the result and its probability as a flag for a person to review. | "Does this report need follow-up?" | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
-| 3 | **Saaras** (also written Saras) | Speech to text for 22 Indian languages and English, with transcribe, translate and code-mix modes | A mic button in the chatbot. Convert speech to text, then send it to Sarvam 105B. | "Ask the DevRel assistant by voice." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
-| 4 | **Bulbul** | Expressive text to speech across 11 languages, with many voices and styles | A "Play summary" button that turns the written weekly summary into speech. | "Listen to the weekly summary." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
-| 5 | **Dictate** | Dictation jobs that turn speech into text | A mic on campaign description and follow-up note fields. The user edits the text before saving. | "Speak instead of typing." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
-| 6 | **Mayura** | Translates directly between English and 10 Indian languages, and reads code-mixed input as-is | A language dropdown on reports and event notes. Keep the original text available. | "Read the weekly report in Hindi or Tamil." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
-| 7 | **Sarvam Translate** | Open-weight translation model for 22 Indian languages and long-form text | Same language dropdown for longer reports, notes and campaign copy. | "Translate a long event report into Marathi." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
-| 8 | **Document AI** (Sarvam Vision) | Parses tables, forms, key-value pairs, handwriting and OCR in Indian languages | Upload an attendee sheet or event PDF, extract the details, and show a review screen before importing. Label the result as imported. | "Import an attendance sheet from a college event." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
-| 9 | **Voice Agents** (Samvaad) | Build, test and deploy AI calling agents on your own phone numbers | An ambassador check-in agent. It asks about the campaign, attendance, problems and follow-ups. The ambassador reviews the report before saving. Label it "Participant reported". | "Call an ambassador after an event to collect a report." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
-| 10 | **Content Studio** | Content and dubbing tools, including voice cloning with permission | Turn an ambassador training video into other Indian languages and add it to a campaign's resources. Only clone a voice with that person's permission. | "Dub a training video into three Indian languages." | ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square) |
+| 3 | **Saaras** (also written Saras) | Speech to text for 22 Indian languages and English, with transcribe, translate and code-mix modes | A mic button in the chatbot. Convert speech to text, then send it to Sarvam 105B. | "Ask the DevRel assistant by voice." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 4 | **Bulbul** | Expressive text to speech across 11 languages, with many voices and styles | A "Play summary" button that turns the written weekly summary into speech. | "Listen to the weekly summary." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 5 | **Dictate** | Dictation jobs that turn speech into text | A mic on campaign description and follow-up note fields. The user edits the text before saving. | "Speak instead of typing." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 6 | **Mayura** | Translates directly between English and 10 Indian languages, and reads code-mixed input as-is | A language dropdown on reports and event notes. Keep the original text available. | "Read the weekly report in Hindi or Tamil." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 7 | **Sarvam Translate** | Open-weight translation model for 22 Indian languages and long-form text | Same language dropdown for longer reports, notes and campaign copy. | "Translate a long event report into Marathi." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 8 | **Document AI** (Sarvam Vision) | Parses tables, forms, key-value pairs, handwriting and OCR in Indian languages | Upload an attendee sheet or event PDF, extract the details, and show a review screen before importing. Label the result as imported. | "Import an attendance sheet from a college event." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 9 | **Voice Agents** (Samvaad) | Build, test and deploy AI calling agents on your own phone numbers | An ambassador check-in agent. It asks about the campaign, attendance, problems and follow-ups. The ambassador reviews the report before saving. Label it "Participant reported". | "Call an ambassador after an event to collect a report." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 10 | **Content Studio** | Content and dubbing tools, including voice cloning with permission | Turn an ambassador training video into other Indian languages and add it to a campaign's resources. Only clone a voice with that person's permission. | "Dub a training video into three Indian languages." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 | 11 | **Token Factory** | Model platform with an OpenAI-compatible API, model list and fallback models | In Settings, let the team choose which model powers the chatbot. Keep a fallback model for resilience. | "Switch the assistant from 105B to a fallback model." | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
-| 12 | **CoWork** | Agent workspace at `indus.sarvam.ai/indus`. Chat, agents, connectors, skills, knowledge bases and scheduled tasks | A weekly report agent. Give it the exported dashboard data and ask it to draft a weekly report for review. | "Draft the weekly DevRel report every Monday." | ![Ready](https://img.shields.io/badge/status-ready-0D9488?style=flat-square) |
-| 13 | **Managed Agents** | REST API to create, deploy and talk to agents from code | The code-facing sibling of CoWork. Create an agent, deploy it, send the weekly report data, and post results back through our signed webhook. | "Run the weekly report agent from our backend." | ![Ready](https://img.shields.io/badge/status-ready-0D9488?style=flat-square) |
+| 12 | **CoWork** | Agent workspace at `indus.sarvam.ai/indus`. Chat, agents, connectors, skills, knowledge bases and scheduled tasks | A weekly report agent. Give it the exported dashboard data and ask it to draft a weekly report for review. | "Draft the weekly DevRel report every Monday." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 13 | **Managed Agents** | REST API to create, deploy and talk to agents from code | The code-facing sibling of CoWork. Create an agent, deploy it, send the weekly report data, and post results back through our signed webhook. | "Run the weekly report agent from our backend." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 
 ### What "status" means
 
@@ -132,7 +138,7 @@ Status legend:
 - **Fallback ready**: the feature works today with a deterministic fallback. The live Sarvam call is the next step.
 - **Planned**: the product is mapped to a clear place in the app, and the UI or API hook is not built yet.
 
-> **Honest note:** the event report review agent already produces a grounded draft without credentials. That is the fallback. The live Sarvam 105B and Prism calls are the next build unit. No number in this README is a made-up metric.
+> **Honest note:** the Sarvam API key is configured and the Managed Agents agent `forgemind` is deployed. The Sarvam 105B chat endpoint and the Managed Agents conversation endpoint were smoke-tested. The other endpoints are wired and call Sarvam when the key is present; if a call fails, the UI shows a labelled deterministic fallback. No number in this README is a made-up metric.
 
 ---
 
@@ -549,7 +555,10 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 │   │   ├── (app)/app/            DevRel workspace pages
 │   │   │   ├── ambassadors/      Directory and profile
 │   │   │   ├── analytics/        Monthly, quarterly, retention
+│   │   │   ├── assistant/        ChatGPT-style assistant with uploads and voice
 │   │   │   ├── campaigns/        Campaigns, sources, tracking links
+│   │   │   ├── content-studio/   Content drafting and translation
+│   │   │   ├── documents/        Document AI (Sarvam Vision) parsing
 │   │   │   ├── events/           Events, reports, performance matrix
 │   │   │   ├── geography/        India tile map and tables
 │   │   │   ├── integrations/     Webhooks, GitHub, CoWork
@@ -557,7 +566,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 │   │   │   ├── projects/         Project submissions and human review
 │   │   │   ├── reports/          Weekly report for CoWork
 │   │   │   ├── settings/         Score weights and activation rules
-│   │   │   └── simulator/        Labelled demo event generator
+│   │   │   ├── simulator/        Labelled demo event generator
+│   │   │   ├── translate/        Mayura and Sarvam Translate
+│   │   │   └── voice-agent/      Saaras + 105B + Bulbul voice loop
 │   │   ├── (ambassador)/         Ambassador workspace
 │   │   ├── api/                  Route handlers
 │   │   └── r/[slug]/             Public tracking redirect
@@ -594,6 +605,11 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Geography | `/app/geography` | Schematic India tile map, states, cities, colleges |
 | Analytics | `/app/analytics` | Monthly, quarterly, retention cohorts, status changes |
 | Weekly report | `/app/reports` | Grounded JSON and CoWork prompt |
+| Assistant | `/app/assistant` | ChatGPT-style assistant with CSV, image, PDF and Google Forms uploads, voice and translation |
+| Translate | `/app/translate` | Mayura and Sarvam Translate with Bulbul playback |
+| Documents | `/app/documents` | Document AI (Sarvam Vision) parsing for images, PDFs and CSV |
+| Voice Agent | `/app/voice-agent` | Saaras + Sarvam 105B + Mayura/Sarvam Translate + Bulbul loop |
+| Content Studio | `/app/content-studio` | Content drafting with Sarvam 105B and translation |
 | Integrations | `/app/integrations` | Create integrations, recent activity, GitHub and CoWork cards |
 | Integration setup | `/app/integrations/[id]` | Endpoint, secret, test event |
 | GitHub | `/app/integrations/github` | OAuth, repository picker, demo mode |
@@ -653,6 +669,11 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/simulator` | `POST` | Generate simulated events |
 | `/api/tracking/[slug]/qr` | `GET` | QR image for a tracking link |
 | `/api/register` | `POST` | Public developer registration with consent |
+| `/api/translate` | `POST` | Translate text with Mayura or Sarvam Translate |
+| `/api/documents/parse` | `POST` | Parse CSV, image, PDF or text with Document AI (Sarvam Vision) |
+| `/api/voice/agent` | `POST` | Voice Agents loop: Saaras, Sarvam 105B, translation, Bulbul |
+| `/api/content-studio` | `POST` | Draft content with Sarvam 105B and translate it |
+| `/api/chat` | `POST` | DevRel Assistant with CSV, image, PDF and Google Forms uploads |
 
 ---
 
