@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export type AiModelOption = {
   id: string;
@@ -29,6 +29,7 @@ export default function AiModelPicker({
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   if (!canConfigure) {
     return (
@@ -42,28 +43,38 @@ export default function AiModelPicker({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     setMessage(null);
-    const response = await fetch("/api/settings/ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        organisationId,
-        primaryChatModel: primary,
-        fallbackChatModel: fallback,
-      }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not save the AI model settings.");
-      return;
+    try {
+      const response = await fetch("/api/settings/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organisationId,
+          primaryChatModel: primary,
+          fallbackChatModel: fallback,
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not save the AI model settings.");
+        return;
+      }
+      setMessage("AI model settings saved.");
+      router.refresh();
+    } catch {
+      setError(
+        "Could not save the AI model settings. Check your connection and try again.",
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    setMessage("AI model settings saved.");
-    router.refresh();
   }
 
   const selectClass =

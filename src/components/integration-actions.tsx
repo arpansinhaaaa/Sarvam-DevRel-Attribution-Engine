@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import CopyButton from "@/components/copy-button";
 
 export default function IntegrationActions({
@@ -25,69 +25,100 @@ export default function IntegrationActions({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
+  const actionRef = useRef(false);
 
   async function sendTest() {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending("test");
     setError(null);
     setMessage(null);
-    const response = await fetch(`/api/integrations/${integrationId}/test`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId, eventName }),
-    });
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not send the test event.");
-      return;
+    try {
+      const response = await fetch(`/api/integrations/${integrationId}/test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId, eventName }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not send the test event.");
+        return;
+      }
+      const body = (await response.json()) as { eventId: string };
+      setMessage(`Test event ingested: ${body.eventId}`);
+      router.refresh();
+    } catch {
+      setError(
+        "Could not send the test event. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    const body = (await response.json()) as { eventId: string };
-    setMessage(`Test event ingested: ${body.eventId}`);
-    router.refresh();
   }
 
   async function rotateSecret() {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending("rotate");
     setError(null);
     setMessage(null);
     setNewSecret(null);
-    const response = await fetch(`/api/integrations/${integrationId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId, action: "rotate_secret" }),
-    });
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not rotate the secret.");
-      return;
+    try {
+      const response = await fetch(`/api/integrations/${integrationId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId, action: "rotate_secret" }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not rotate the secret.");
+        return;
+      }
+      const body = (await response.json()) as { secret: string };
+      setNewSecret(body.secret);
+    } catch {
+      setError(
+        "Could not rotate the secret. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    const body = (await response.json()) as { secret: string };
-    setNewSecret(body.secret);
   }
 
   async function revoke() {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending("revoke");
     setError(null);
     setMessage(null);
-    const response = await fetch(`/api/integrations/${integrationId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId, action: "revoke" }),
-    });
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not revoke the integration.");
-      return;
+    try {
+      const response = await fetch(`/api/integrations/${integrationId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId, action: "revoke" }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not revoke the integration.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError(
+        "Could not revoke the integration. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    router.refresh();
   }
 
   if (status !== "active") {

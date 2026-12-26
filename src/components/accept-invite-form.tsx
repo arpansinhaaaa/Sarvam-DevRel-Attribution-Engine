@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
 
 /** Accepts a single-use ambassador invitation and opens the workspace. */
@@ -10,25 +10,37 @@ export default function AcceptInviteForm({ token }: { token: string }) {
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   async function handleAccept() {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
-    const response = await fetch("/api/ambassadors/invites/accept", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, consentAccepted }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not accept the invitation.");
-      return;
+    try {
+      const response = await fetch("/api/ambassadors/invites/accept", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, consentAccepted }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not accept the invitation.");
+        submittingRef.current = false;
+        setPending(false);
+        return;
+      }
+      router.push("/ambassador");
+      router.refresh();
+    } catch {
+      setError(
+        "Could not accept the invitation. Check your connection and try again.",
+      );
+      submittingRef.current = false;
+      setPending(false);
     }
-    router.push("/ambassador");
-    router.refresh();
   }
 
   return (

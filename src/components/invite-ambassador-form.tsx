@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 /**
  * Invites a new ambassador. The one-time link is displayed exactly once
@@ -18,33 +18,44 @@ export default function InviteAmbassadorForm({
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
-    const response = await fetch("/api/ambassadors/invites", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        organisationId,
-        email,
-        ...(displayName.trim() ? { displayName: displayName.trim() } : {}),
-      }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not create the invitation.");
-      return;
+    try {
+      const response = await fetch("/api/ambassadors/invites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organisationId,
+          email,
+          ...(displayName.trim() ? { displayName: displayName.trim() } : {}),
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not create the invitation.");
+        return;
+      }
+      const body = (await response.json()) as { inviteUrl: string };
+      setInviteUrl(body.inviteUrl);
+      setEmail("");
+      setDisplayName("");
+      router.refresh();
+    } catch {
+      setError(
+        "Could not create the invitation. Check your connection and try again.",
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as { inviteUrl: string };
-    setInviteUrl(body.inviteUrl);
-    setEmail("");
-    setDisplayName("");
-    router.refresh();
   }
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 const ACTIONS = [
   { value: "full_journey", label: "Full developer journey (9 events)" },
@@ -46,6 +46,7 @@ export default function SimulatorPanel({
   const [result, setResult] = useState<ActionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   const filteredSources = useMemo(
     () =>
@@ -57,6 +58,8 @@ export default function SimulatorPanel({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     setResult(null);
@@ -69,22 +72,30 @@ export default function SimulatorPanel({
     if (ambassadorId) payload.ambassadorId = ambassadorId;
     if (eventRecordId) payload.eventRecordId = eventRecordId;
 
-    const response = await fetch("/api/simulator", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not run the simulator.");
-      return;
+    try {
+      const response = await fetch("/api/simulator", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not run the simulator.");
+        return;
+      }
+      const body = (await response.json()) as ActionResult;
+      setResult(body);
+      router.refresh();
+    } catch {
+      setError(
+        "Could not run the simulator. Check your connection and try again.",
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as ActionResult;
-    setResult(body);
-    router.refresh();
   }
 
   const inputClass =

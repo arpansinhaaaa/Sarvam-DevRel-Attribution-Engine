@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export default function RecalculateScoresButton({
   organisationId,
@@ -14,29 +14,40 @@ export default function RecalculateScoresButton({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const actionRef = useRef(false);
 
   if (!canConfigure) return null;
 
   async function handleClick() {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending(true);
     setError(null);
     setMessage(null);
-    const response = await fetch("/api/hub/scores/recalculate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not recalculate scores.");
-      return;
+    try {
+      const response = await fetch("/api/hub/scores/recalculate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not recalculate scores.");
+        return;
+      }
+      const body = (await response.json()) as { stored: number };
+      setMessage(`Stored ${body.stored} score snapshot(s).`);
+      router.refresh();
+    } catch {
+      setError(
+        "Could not recalculate scores. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as { stored: number };
-    setMessage(`Stored ${body.stored} score snapshot(s).`);
-    router.refresh();
   }
 
   return (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type WorkspaceNavItem = {
   label: string;
@@ -154,6 +154,9 @@ export function SidebarNav({ items }: { items: WorkspaceNavItem[] }) {
 export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setOpen(false);
@@ -161,21 +164,51 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
 
   useEffect(() => {
     if (!open) return;
+    closeButtonRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        openButtonRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const drawer = drawerRef.current;
+      if (!drawer) return;
+      const focusable = Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  function closeNav() {
+    setOpen(false);
+    openButtonRef.current?.focus();
+  }
+
   return (
     <div className="md:hidden">
       <button
+        ref={openButtonRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open navigation"
         aria-expanded={open}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"
+        aria-controls="mobile-navigation"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-border-strong bg-surface text-ink-muted hover:bg-surface-subtle"
       >
         <svg
           aria-hidden="true"
@@ -195,19 +228,27 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
           <button
             type="button"
             aria-label="Close navigation"
-            onClick={() => setOpen(false)}
+            onClick={closeNav}
             className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm"
           />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-white p-4 shadow-xl">
+          <div
+            ref={drawerRef}
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Workspace navigation"
+            className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface p-4 shadow-overlay"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+              <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 DevRel workspace
               </span>
               <button
+                ref={closeButtonRef}
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={closeNav}
                 aria-label="Close navigation"
-                className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100"
+                className="rounded-md p-1 text-ink-muted hover:bg-surface-subtle"
               >
                 <svg
                   aria-hidden="true"

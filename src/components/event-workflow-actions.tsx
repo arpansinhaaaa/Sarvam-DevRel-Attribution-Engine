@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Action =
   | "submit"
@@ -26,29 +26,40 @@ export default function EventWorkflowActions({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<Action | null>(null);
+  const actionRef = useRef(false);
 
   async function run(action: Action) {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending(action);
     setError(null);
-    const response = await fetch(`/api/events/${eventId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        organisationId,
-        action,
-        ...(reason.trim() ? { reason: reason.trim() } : {}),
-      }),
-    });
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not update the event.");
-      return;
+    try {
+      const response = await fetch(`/api/events/${eventId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organisationId,
+          action,
+          ...(reason.trim() ? { reason: reason.trim() } : {}),
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not update the event.");
+        return;
+      }
+      setReason("");
+      router.refresh();
+    } catch {
+      setError(
+        "Could not update the event. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    setReason("");
-    router.refresh();
   }
 
   const canSubmit = mode === "ambassador" && status === "draft";

@@ -1,17 +1,15 @@
-import Link from "next/link";
 import ProjectSubmissionForm from "@/components/project-submission-form";
+import ProjectSubmissionsTable from "@/components/project-submissions-table";
 import {
   EmptyState,
   NoOrganisationState,
   PageHeader,
   SectionCard,
   StatCard,
-  StatusBadge,
 } from "@/components/ui";
 import { listCampaigns } from "@/db/services/campaigns";
 import { listEvents, listParticipants } from "@/db/services/events";
 import { listProjectSubmissions } from "@/db/services/projects";
-import { formatDateTime } from "@/lib/format";
 import {
   PROJECT_SUBMISSION_STATUSES,
   projectStatusLabel,
@@ -190,57 +188,19 @@ export default async function ProjectsPage({
             />
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
-                  <th className="py-2 pr-4 font-medium">Developer</th>
-                  <th className="py-2 pr-4 font-medium">Project</th>
-                  <th className="py-2 pr-4 font-medium">Campaign</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 font-medium">Submitted</th>
-                  <th className="py-2 font-medium">Review</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b border-neutral-100 align-top"
-                  >
-                    <td className="py-3 pr-4 font-medium text-neutral-900">
-                      {row.participantName ?? "Unnamed developer"}
-                    </td>
-                    <td className="py-3 pr-4 text-neutral-700">
-                      <Link
-                        href={`/app/projects/${row.id}`}
-                        className="underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900"
-                      >
-                        {row.description?.slice(0, 80) ??
-                          row.repositoryUrl ??
-                          row.demoUrl ??
-                          `Project ${row.id.slice(0, 8)}`}
-                      </Link>
-                    </td>
-                    <td className="py-3 pr-4 text-neutral-600">
-                      {row.campaignName ?? "None"}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <StatusBadge status={row.status} />
-                    </td>
-                    <td className="py-3 pr-4 text-neutral-600">
-                      {formatDateTime(row.submittedAt)}
-                    </td>
-                    <td className="py-3 text-neutral-600">
-                      {row.latestReviewDecision
-                        ? row.latestReviewDecision.replaceAll("_", " ")
-                        : "Not reviewed"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ProjectSubmissionsTable
+            rows={rows.map((row) => ({
+              id: row.id,
+              participantName: row.participantName,
+              description: row.description,
+              repositoryUrl: row.repositoryUrl,
+              demoUrl: row.demoUrl,
+              campaignName: row.campaignName,
+              status: row.status,
+              submittedAt: row.submittedAt.toISOString(),
+              latestReviewDecision: row.latestReviewDecision,
+            }))}
+          />
         )}
       </SectionCard>
     </div>

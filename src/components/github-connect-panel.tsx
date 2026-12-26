@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export default function GitHubConnectPanel({
   organisationId,
@@ -21,43 +21,64 @@ export default function GitHubConnectPanel({
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
+  const actionRef = useRef(false);
 
   async function enableDemo() {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending("demo");
     setError(null);
-    const response = await fetch("/api/github/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId }),
-    });
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not enable GitHub demo mode.");
-      return;
+    try {
+      const response = await fetch("/api/github/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not enable GitHub demo mode.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError(
+        "Could not enable GitHub demo mode. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    router.refresh();
   }
 
   async function disconnect() {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending("disconnect");
     setError(null);
-    const response = await fetch("/api/integrations/github/disconnect", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId }),
-    });
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not disconnect GitHub.");
-      return;
+    try {
+      const response = await fetch("/api/integrations/github/disconnect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not disconnect GitHub.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError(
+        "Could not disconnect GitHub. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    router.refresh();
   }
 
   return (

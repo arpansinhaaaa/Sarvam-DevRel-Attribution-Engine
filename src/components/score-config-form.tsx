@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   SCORE_FACTOR_DEFINITIONS,
   type ScoreFactorKey,
@@ -25,6 +25,7 @@ export default function ScoreConfigForm({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   if (!canConfigure) {
     return (
@@ -41,24 +42,34 @@ export default function ScoreConfigForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     setMessage(null);
-    const response = await fetch("/api/hub/scores/config", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId, name, weights }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not save the score weights.");
-      return;
+    try {
+      const response = await fetch("/api/hub/scores/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId, name, weights }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not save the score weights.");
+        return;
+      }
+      setMessage("Score weights saved. New scores use these weights.");
+      router.refresh();
+    } catch {
+      setError(
+        "Could not save the score weights. Check your connection and try again.",
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    setMessage("Score weights saved. New scores use these weights.");
-    router.refresh();
   }
 
   return (

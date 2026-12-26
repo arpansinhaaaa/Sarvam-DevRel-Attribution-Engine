@@ -37,12 +37,14 @@ export default function CopilotChat({
   suggestedQuestions: string[];
 }) {
   const [question, setQuestion] = useState("");
+  const [lastQuestion, setLastQuestion] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<CopilotAnswer[]>([]);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const askRef = useRef(false);
 
   async function ask(text: string) {
     const trimmed = text.trim();
@@ -50,25 +52,36 @@ export default function CopilotChat({
       setError("Ask a question with at least 3 characters.");
       return;
     }
+    if (askRef.current) return;
+    askRef.current = true;
+    setLastQuestion(trimmed);
     setPending(true);
     setError(null);
     setAudioError(null);
-    const response = await fetch("/api/copilot", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId, question: trimmed }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not answer the question.");
-      return;
+    try {
+      const response = await fetch("/api/copilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId, question: trimmed }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not answer the question.");
+        return;
+      }
+      const body = (await response.json()) as CopilotAnswer;
+      setAnswers((current) => [body, ...current]);
+      setQuestion("");
+    } catch {
+      setError(
+        "Could not answer the question. Check your connection and try again.",
+      );
+    } finally {
+      askRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as CopilotAnswer;
-    setAnswers((current) => [body, ...current]);
-    setQuestion("");
   }
 
   async function listen(answer: CopilotAnswer, index: number) {
@@ -82,37 +95,44 @@ export default function CopilotChat({
       return;
     }
     setSpeakingIndex(index);
-    const response = await fetch("/api/voice/speak", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: answer.answer }),
-    });
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setSpeakingIndex(null);
-      setAudioError(body?.error ?? "Could not create the audio summary.");
-      return;
-    }
-    const body = (await response.json()) as {
-      audioBase64: string;
-      mimeType: string;
-    };
-    const audio = new Audio(
-      `data:${body.mimeType};base64,${body.audioBase64}`,
-    );
-    audioRef.current = audio;
-    audio.onended = () => setSpeakingIndex(null);
-    audio.onerror = () => {
-      setSpeakingIndex(null);
-      setAudioError("Could not play the audio summary.");
-    };
     try {
-      await audio.play();
+      const response = await fetch("/api/voice/speak", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: answer.answer }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setSpeakingIndex(null);
+        setAudioError(body?.error ?? "Could not create the audio summary.");
+        return;
+      }
+      const body = (await response.json()) as {
+        audioBase64: string;
+        mimeType: string;
+      };
+      const audio = new Audio(
+        `data:${body.mimeType};base64,${body.audioBase64}`,
+      );
+      audioRef.current = audio;
+      audio.onended = () => setSpeakingIndex(null);
+      audio.onerror = () => {
+        setSpeakingIndex(null);
+        setAudioError("Could not play the audio summary.");
+      };
+      try {
+        await audio.play();
+      } catch {
+        setSpeakingIndex(null);
+        setAudioError("The browser blocked audio playback. Try again.");
+      }
     } catch {
       setSpeakingIndex(null);
-      setAudioError("The browser blocked audio playback. Try again.");
+      setAudioError(
+        "Could not create the audio summary. Check your connection and try again.",
+      );
     }
   }
 
@@ -177,7 +197,20 @@ export default function CopilotChat({
         </div>
       </form>
 
-      {error ? <Alert tone="danger">{error}</Alert> : null}
+      {error ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Alert tone="danger">{error}</Alert>
+          {lastQuestion && !pending ? (
+            <button
+              type="button"
+              onClick={() => void ask(lastQuestion)}
+              className="rounded-control border border-border-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
+            >
+              Retry
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {audioError ? <Alert tone="warning">{audioError}</Alert> : null}
 
       {pending ? (

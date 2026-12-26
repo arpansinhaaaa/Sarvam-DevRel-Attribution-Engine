@@ -1,10 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import PublicRegistrationForm from "@/components/public-registration-form";
 import { buttonSecondary } from "@/components/ui";
 import { getCampaignSourceBySlug } from "@/db/services/campaigns";
 import { DEVELOPER_REGISTRATION_PRIVACY_NOTICE } from "@/lib/consent";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Public developer registration page reached from a campaign tracking

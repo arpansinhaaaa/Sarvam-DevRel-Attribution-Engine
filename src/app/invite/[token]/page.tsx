@@ -1,10 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { lookupInvite } from "@/db/services/ambassadors";
 import AcceptInviteForm from "@/components/accept-invite-form";
 import { buttonPrimary, buttonSecondary } from "@/components/ui";
 import { getCurrentUser } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Public landing page for ambassador invitations. The token itself is the

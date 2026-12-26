@@ -2,13 +2,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium transition-[background-color,border-color,color,transform,opacity] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
-export const buttonPrimary = `${buttonBase} bg-neutral-900 text-white hover:bg-neutral-800`;
+export const buttonPrimary = `${buttonBase} bg-brand text-brand-contrast hover:bg-brand-hover`;
 
-export const buttonSecondary = `${buttonBase} border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50`;
+export const buttonSecondary = `${buttonBase} border border-border-strong bg-surface text-ink hover:bg-surface-subtle`;
 
-export const buttonGhost = `${buttonBase} text-neutral-700 hover:bg-neutral-100`;
+export const buttonGhost = `${buttonBase} text-ink-muted hover:bg-surface-subtle`;
 
 export function PageHeader({
   title,
@@ -22,11 +22,11 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-neutral-600">
+          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-ink-muted">
             {description}
           </p>
         ) : null}
@@ -48,14 +48,14 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+    <div className="rounded-card border border-border bg-surface p-4 shadow-card">
+      <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
         {label}
       </p>
-      <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-neutral-900">
+      <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-ink">
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs text-neutral-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-ink-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -72,14 +72,14 @@ export function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+    <section className="rounded-card border border-border bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold tracking-tight text-neutral-900">
+          <h2 className="text-base font-semibold tracking-tight text-ink">
             {title}
           </h2>
           {description ? (
-            <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+            <p className="mt-1 text-sm leading-relaxed text-ink-muted">
               {description}
             </p>
           ) : null}
@@ -103,8 +103,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-neutral-50/60 px-6 py-10 text-center">
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-400 shadow-sm ring-1 ring-neutral-200">
+    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-border-strong bg-surface-muted/60 px-6 py-10 text-center">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-neutral-400 shadow-card ring-1 ring-border">
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
@@ -119,9 +119,9 @@ export function EmptyState({
           <path d="M3 11.5h4l1 2h4l1-2h4" />
         </svg>
       </div>
-      <p className="mt-3 text-sm font-medium text-neutral-900">{title}</p>
+      <p className="mt-3 text-sm font-medium text-ink">{title}</p>
       {description ? (
-        <p className="mt-1 max-w-md text-sm text-neutral-600">{description}</p>
+        <p className="mt-1 max-w-md text-sm text-ink-muted">{description}</p>
       ) : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -145,7 +145,7 @@ export function Alert({
   return (
     <div
       role={tone === "danger" ? "alert" : undefined}
-      className={`rounded-lg border px-3 py-2 text-sm ${ALERT_TONES[tone]}`}
+      className={`rounded-control border px-3 py-2 text-sm ${ALERT_TONES[tone]}`}
     >
       {children}
     </div>
@@ -160,8 +160,8 @@ export function NoOrganisationState({
   description?: string;
 }) {
   return (
-    <div className="mx-auto max-w-xl rounded-xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
-      <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
+    <div className="mx-auto max-w-xl rounded-card border border-border bg-surface p-8 text-center shadow-card">
+      <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-ink-muted">
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
@@ -176,8 +176,8 @@ export function NoOrganisationState({
           <path d="M7 17v-5h6v5M7 8h.01M10 8h.01M13 8h.01" />
         </svg>
       </div>
-      <h1 className="mt-4 text-lg font-semibold text-neutral-900">{title}</h1>
-      <p className="mt-2 text-sm text-neutral-600">{description}</p>
+      <h1 className="mt-4 text-lg font-semibold text-ink">{title}</h1>
+      <p className="mt-2 text-sm text-ink-muted">{description}</p>
       <Link href="/app" className={`mt-5 ${buttonPrimary}`}>
         Go to overview
       </Link>

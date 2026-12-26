@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 
@@ -12,25 +12,35 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
-    const { error: signInError } = await authClient.signIn.email({
-      email,
-      password,
-    });
-    setPending(false);
-    if (signInError) {
-      setError(
-        signInError.message ??
-          "Sign-in failed. Check your email and password.",
-      );
-      return;
+    try {
+      const { error: signInError } = await authClient.signIn.email({
+        email,
+        password,
+      });
+      if (signInError) {
+        submittingRef.current = false;
+        setPending(false);
+        setError(
+          signInError.message ??
+            "Sign-in failed. Check your email and password.",
+        );
+        return;
+      }
+      router.push("/app");
+      router.refresh();
+    } catch {
+      submittingRef.current = false;
+      setPending(false);
+      setError("Sign-in failed. Check your connection and try again.");
     }
-    router.push("/app");
-    router.refresh();
   }
 
   const inputClass =

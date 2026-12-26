@@ -48,6 +48,8 @@ export default function VoiceNoteButton({
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const lastBlobRef = useRef<Blob | null>(null);
+  const uploadingRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -118,7 +120,11 @@ export default function VoiceNoteButton({
   }
 
   async function uploadRecording(blob: Blob) {
+    if (uploadingRef.current) return;
+    uploadingRef.current = true;
+    lastBlobRef.current = blob;
     setState("uploading");
+    setError(null);
     const form = new FormData();
     form.append(
       "file",
@@ -126,25 +132,33 @@ export default function VoiceNoteButton({
       `voice-note.${extensionForMimeType(blob.type)}`,
     );
     if (organisationId) form.append("organisationId", organisationId);
-    const response = await fetch(endpoint, {
-      method: "POST",
-      body: form,
-    });
-    setState("idle");
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not transcribe the voice note.");
-      return;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        body: form,
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not transcribe the voice note.");
+        return;
+      }
+      const body = (await response.json()) as { transcript?: string };
+      const transcript = body.transcript?.trim();
+      if (!transcript) {
+        setError("No speech was detected. Try again or type the note.");
+        return;
+      }
+      onTranscript(transcript);
+    } catch {
+      setError(
+        "Could not transcribe the voice note. Check your connection and try again.",
+      );
+    } finally {
+      uploadingRef.current = false;
+      setState("idle");
     }
-    const body = (await response.json()) as { transcript?: string };
-    const transcript = body.transcript?.trim();
-    if (!transcript) {
-      setError("No speech was detected. Try again or type the note.");
-      return;
-    }
-    onTranscript(transcript);
   }
 
   return (
@@ -188,7 +202,20 @@ export default function VoiceNoteButton({
         </span>
       ) : null}
       {error ? (
-        <span className="text-xs text-red-700">{error}</span>
+        <span className="flex flex-wrap items-center gap-2 text-xs text-red-700" role="alert">
+          <span>{error}</span>
+          {lastBlobRef.current && state === "idle" ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (lastBlobRef.current) void uploadRecording(lastBlobRef.current);
+              }}
+              className="rounded-control border border-red-300 bg-white px-2 py-0.5 text-xs font-medium text-red-700 hover:bg-red-50"
+            >
+              Retry
+            </button>
+          ) : null}
+        </span>
       ) : null}
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { AmbassadorStatus } from "@/lib/rbac";
 
 const STATUS_OPTIONS: AmbassadorStatus[] = [
@@ -30,33 +30,44 @@ export default function AmbassadorStatusForm({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
-    const response = await fetch(
-      `/api/ambassadors/${ambassadorId}/status`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          organisationId,
-          status,
-          ...(reason.trim() ? { reason: reason.trim() } : {}),
-        }),
-      },
-    );
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not update the status.");
-      return;
+    try {
+      const response = await fetch(
+        `/api/ambassadors/${ambassadorId}/status`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            organisationId,
+            status,
+            ...(reason.trim() ? { reason: reason.trim() } : {}),
+          }),
+        },
+      );
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not update the status.");
+        return;
+      }
+      setReason("");
+      router.refresh();
+    } catch {
+      setError(
+        "Could not update the status. Check your connection and try again.",
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    setReason("");
-    router.refresh();
   }
 
   return (

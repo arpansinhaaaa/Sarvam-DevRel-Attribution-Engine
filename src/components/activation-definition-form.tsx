@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export default function ActivationDefinitionForm({
   organisationId,
@@ -24,6 +24,7 @@ export default function ActivationDefinitionForm({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   if (!canConfigure) {
     return (
@@ -47,31 +48,41 @@ export default function ActivationDefinitionForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     setMessage(null);
-    const response = await fetch("/api/activation-definitions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        organisationId,
-        name,
-        requiredEvents,
-        supportingEvents,
-        timeWindowDays,
-      }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not create the activation definition.");
-      return;
+    try {
+      const response = await fetch("/api/activation-definitions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organisationId,
+          name,
+          requiredEvents,
+          supportingEvents,
+          timeWindowDays,
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not create the activation definition.");
+        return;
+      }
+      setMessage("Activation definition created.");
+      setName("");
+      router.refresh();
+    } catch {
+      setError(
+        "Could not create the activation definition. Check your connection and try again.",
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    setMessage("Activation definition created.");
-    setName("");
-    router.refresh();
   }
 
   return (

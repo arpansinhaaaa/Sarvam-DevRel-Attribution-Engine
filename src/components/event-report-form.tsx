@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import VoiceNoteButton from "@/components/voice-note-button";
 import type {
   EventEvidence,
@@ -84,9 +84,12 @@ export default function EventReportForm({
   const [result, setResult] = useState<EventReviewAgentResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     setResult(null);
@@ -105,45 +108,53 @@ export default function EventReportForm({
     const projects = linesToArray(projectLinks);
     if (projects.length > 0) evidence.projectLinks = projects;
 
-    const response = await fetch(`/api/events/${eventId}/report`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        organisationId,
-        attendanceCount: Number.parseInt(attendanceCount || "0", 10),
-        newDevelopersCount: Number.parseInt(newDevelopersCount || "0", 10),
-        activatedDevelopersCount: Number.parseInt(
-          activatedDevelopersCount || "0",
-          10,
-        ),
-        projectSubmissionsCount: Number.parseInt(
-          projectSubmissionsCount || "0",
-          10,
-        ),
-        verifiedProjectsCount: Number.parseInt(
-          verifiedProjectsCount || "0",
-          10,
-        ),
-        ...(reportText.trim() ? { reportText: reportText.trim() } : {}),
-        ...(lessonsLearned.trim()
-          ? { lessonsLearned: lessonsLearned.trim() }
-          : {}),
-        ...(Object.keys(evidence).length > 0 ? { evidence } : {}),
-      }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not submit the event report.");
-      return;
+    try {
+      const response = await fetch(`/api/events/${eventId}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organisationId,
+          attendanceCount: Number.parseInt(attendanceCount || "0", 10),
+          newDevelopersCount: Number.parseInt(newDevelopersCount || "0", 10),
+          activatedDevelopersCount: Number.parseInt(
+            activatedDevelopersCount || "0",
+            10,
+          ),
+          projectSubmissionsCount: Number.parseInt(
+            projectSubmissionsCount || "0",
+            10,
+          ),
+          verifiedProjectsCount: Number.parseInt(
+            verifiedProjectsCount || "0",
+            10,
+          ),
+          ...(reportText.trim() ? { reportText: reportText.trim() } : {}),
+          ...(lessonsLearned.trim()
+            ? { lessonsLearned: lessonsLearned.trim() }
+            : {}),
+          ...(Object.keys(evidence).length > 0 ? { evidence } : {}),
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not submit the event report.");
+        return;
+      }
+      const body = (await response.json()) as {
+        agentReview: EventReviewAgentResult;
+      };
+      setResult(body.agentReview);
+      router.refresh();
+    } catch {
+      setError(
+        "Could not submit the event report. Check your connection and try again.",
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as {
-      agentReview: EventReviewAgentResult;
-    };
-    setResult(body.agentReview);
-    router.refresh();
   }
 
   const inputClass =

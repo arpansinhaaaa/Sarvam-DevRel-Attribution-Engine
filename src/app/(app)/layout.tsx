@@ -1,6 +1,8 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import OrganisationSwitcher from "@/components/organisation-switcher";
+import ScrollRestoration from "@/components/scroll-restoration";
 import SignOutButton from "@/components/sign-out-button";
 import {
   MobileNav,
@@ -13,6 +15,10 @@ import {
 } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Main DevRel workspace navigation. Every linked section is finished;
@@ -58,7 +64,8 @@ export default async function AppLayout({
   const initials = initialsFor(context.user.name);
 
   return (
-    <div className="flex min-h-screen bg-neutral-50">
+    <div className="flex min-h-screen bg-surface-muted">
+      <ScrollRestoration />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-neutral-900 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"

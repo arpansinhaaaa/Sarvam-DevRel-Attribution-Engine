@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import CopyButton from "@/components/copy-button";
 
 const PROVIDERS = [
@@ -30,6 +30,7 @@ export default function CreateIntegrationForm({
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   if (!canManage) {
     return (
@@ -41,26 +42,36 @@ export default function CreateIntegrationForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     setCreated(null);
-    const response = await fetch("/api/integrations", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId, provider, name }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not create the integration.");
-      return;
+    try {
+      const response = await fetch("/api/integrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId, provider, name }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not create the integration.");
+        return;
+      }
+      const body = (await response.json()) as { id: string; secret: string };
+      setCreated(body);
+      setName("");
+      router.refresh();
+    } catch {
+      setError(
+        "Could not create the integration. Check your connection and try again.",
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as { id: string; secret: string };
-    setCreated(body);
-    setName("");
-    router.refresh();
   }
 
   return (

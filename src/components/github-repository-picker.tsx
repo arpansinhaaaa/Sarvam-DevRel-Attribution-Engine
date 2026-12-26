@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { GitHubRepository } from "@/lib/github";
 
 type LinkedRepository = {
@@ -30,27 +30,35 @@ export default function GitHubRepositoryPicker({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [participantId, setParticipantId] = useState("");
+  const actionRef = useRef(false);
 
   const loadRepositories = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const response = await fetch(
-      `/api/github/repositories?organisationId=${organisationId}`,
-    );
-    setLoading(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not load repositories.");
-      return;
+    try {
+      const response = await fetch(
+        `/api/github/repositories?organisationId=${organisationId}`,
+      );
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not load repositories.");
+        return;
+      }
+      const body = (await response.json()) as {
+        repositories: GitHubRepository[];
+        demo: boolean;
+      };
+      setRepositories(body.repositories);
+      setDemo(body.demo);
+    } catch {
+      setError(
+        "Could not load repositories. Check your connection and try again.",
+      );
+    } finally {
+      setLoading(false);
     }
-    const body = (await response.json()) as {
-      repositories: GitHubRepository[];
-      demo: boolean;
-    };
-    setRepositories(body.repositories);
-    setDemo(body.demo);
   }, [organisationId]);
 
   useEffect(() => {
@@ -62,69 +70,93 @@ export default function GitHubRepositoryPicker({
   );
 
   async function linkRepository(repo: GitHubRepository) {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending(`link:${repo.id}`);
     setError(null);
-    const response = await fetch(
-      `/api/github/repositories/${encodeURIComponent(repo.id)}/link`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          organisationId,
-          fullName: repo.fullName,
-          ...(participantId ? { participantId } : {}),
-        }),
-      },
-    );
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not link the repository.");
-      return;
+    try {
+      const response = await fetch(
+        `/api/github/repositories/${encodeURIComponent(repo.id)}/link`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            organisationId,
+            fullName: repo.fullName,
+            ...(participantId ? { participantId } : {}),
+          }),
+        },
+      );
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not link the repository.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("Could not link the repository. Check your connection and try again.");
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    router.refresh();
   }
 
   async function unlinkRepository(linked: LinkedRepository) {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending(`unlink:${linked.id}`);
     setError(null);
-    const response = await fetch(
-      `/api/github/repositories/${linked.id}/link?organisationId=${organisationId}`,
-      { method: "DELETE" },
-    );
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not unlink the repository.");
-      return;
+    try {
+      const response = await fetch(
+        `/api/github/repositories/${linked.id}/link?organisationId=${organisationId}`,
+        { method: "DELETE" },
+      );
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not unlink the repository.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("Could not unlink the repository. Check your connection and try again.");
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    router.refresh();
   }
 
   async function syncRepository(linked: LinkedRepository) {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending(`sync:${linked.id}`);
     setError(null);
-    const response = await fetch(
-      `/api/github/repositories/${linked.id}/sync`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ organisationId }),
-      },
-    );
-    setPending(null);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not sync the repository.");
-      return;
+    try {
+      const response = await fetch(
+        `/api/github/repositories/${linked.id}/sync`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ organisationId }),
+        },
+      );
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not sync the repository.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("Could not sync the repository. Check your connection and try again.");
+    } finally {
+      actionRef.current = false;
+      setPending(null);
     }
-    router.refresh();
   }
 
   return (
@@ -160,9 +192,21 @@ export default function GitHubRepositoryPicker({
       ) : null}
 
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
+          <span>{error}</span>
+          {!loading ? (
+            <button
+              type="button"
+              onClick={() => void loadRepositories()}
+              className="rounded-md border border-red-300 bg-white px-2 py-0.5 text-xs font-medium text-red-700 hover:bg-red-50"
+            >
+              Retry
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       {loading ? (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { maskEmail } from "@/lib/consent";
 
 export default function ParticipantRecordForm({
@@ -26,6 +26,7 @@ export default function ParticipantRecordForm({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   const endpoint =
     kind === "registration"
@@ -34,6 +35,8 @@ export default function ParticipantRecordForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     setMessage(null);
@@ -48,29 +51,37 @@ export default function ParticipantRecordForm({
       };
     }
 
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? `Could not record ${kind}.`);
-      return;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? `Could not record ${kind}.`);
+        return;
+      }
+      const body = (await response.json()) as { created: boolean };
+      setMessage(
+        body.created
+          ? `${kind === "registration" ? "Registration" : "Attendance"} recorded.`
+          : "Already recorded for this participant; duplicate ignored.",
+      );
+      setParticipantId("");
+      setDisplayName("");
+      setEmail("");
+      router.refresh();
+    } catch {
+      setError(
+        `Could not record ${kind}. Check your connection and try again.`,
+      );
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as { created: boolean };
-    setMessage(
-      body.created
-        ? `${kind === "registration" ? "Registration" : "Attendance"} recorded.`
-        : "Already recorded for this participant; duplicate ignored.",
-    );
-    setParticipantId("");
-    setDisplayName("");
-    setEmail("");
-    router.refresh();
   }
 
   const inputClass =

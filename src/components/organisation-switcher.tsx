@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export default function OrganisationSwitcher({
   memberships,
@@ -17,6 +17,7 @@ export default function OrganisationSwitcher({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const actionRef = useRef(false);
 
   if (memberships.length === 0) return null;
 
@@ -39,22 +40,32 @@ export default function OrganisationSwitcher({
     )?.role ?? memberships[0].role;
 
   async function handleChange(organisationId: string) {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending(true);
     setError(null);
-    const response = await fetch("/api/organisations/active", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not switch organisation.");
-      return;
+    try {
+      const response = await fetch("/api/organisations/active", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not switch organisation.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError(
+        "Could not switch organisation. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(false);
     }
-    router.refresh();
   }
 
   return (

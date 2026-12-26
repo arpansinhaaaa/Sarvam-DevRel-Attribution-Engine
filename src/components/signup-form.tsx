@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
@@ -25,59 +25,69 @@ export default function SignupForm({
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   const invited = inviteToken !== null;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
 
-    const { error: signUpError } = await authClient.signUp.email({
-      name,
-      email,
-      password,
-    });
-    if (signUpError) {
-      setPending(false);
-      setError(signUpError.message ?? "Could not create your account.");
-      return;
-    }
-
-    if (invited) {
-      const response = await fetch("/api/ambassadors/invites/accept", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: inviteToken, consentAccepted }),
+    try {
+      const { error: signUpError } = await authClient.signUp.email({
+        name,
+        email,
+        password,
       });
-      setPending(false);
-      if (!response.ok) {
-        // The account exists. Send the user to the invite page so they can
-        // see why the invitation failed and retry if it is still valid.
-        router.push(`/invite/${encodeURIComponent(inviteToken)}`);
+      if (signUpError) {
+        submittingRef.current = false;
+        setPending(false);
+        setError(signUpError.message ?? "Could not create your account.");
+        return;
+      }
+
+      if (invited) {
+        const response = await fetch("/api/ambassadors/invites/accept", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: inviteToken, consentAccepted }),
+        });
+        if (!response.ok) {
+          // The account exists. Send the user to the invite page so they can
+          // see why the invitation failed and retry if it is still valid.
+          router.push(`/invite/${encodeURIComponent(inviteToken)}`);
+          router.refresh();
+          return;
+        }
+        router.push("/ambassador");
         router.refresh();
         return;
       }
-      router.push("/ambassador");
-      router.refresh();
-      return;
-    }
 
-    const response = await fetch("/api/organisations", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: organisationName }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      // The account exists; the overview page offers organisation creation.
+      const response = await fetch("/api/organisations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: organisationName }),
+      });
+      if (!response.ok) {
+        // The account exists; the overview page offers organisation creation.
+        router.push("/app");
+        router.refresh();
+        return;
+      }
+
       router.push("/app");
       router.refresh();
-      return;
+    } catch {
+      submittingRef.current = false;
+      setPending(false);
+      setError(
+        "Could not create your account. Check your connection and try again.",
+      );
     }
-
-    router.push("/app");
-    router.refresh();
   }
 
   const inputClass =

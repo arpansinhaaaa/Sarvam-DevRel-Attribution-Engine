@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DeveloperList from "@/components/developer-list";
 import {
   Alert,
   EmptyState,
@@ -340,37 +341,13 @@ export default async function JourneysPage({
               description="Add participants through event registrations, imports or the simulator."
             />
           ) : (
-            <ul className="divide-y divide-neutral-100">
-              {filtered.slice(0, 100).map((participant) => (
-                <li
-                  key={participant.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">
-                      {participant.displayName ?? "Unnamed developer"}
-                    </p>
-                    <p className="text-xs text-neutral-500">
-                      Added {formatDateTime(participant.createdAt)}
-                    </p>
-                  </div>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/app/developers/${participant.id}`}
-                      className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
-                    >
-                      Profile
-                    </Link>
-                    <Link
-                      href={`/app/journeys?participantId=${participant.id}`}
-                      className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
-                    >
-                      View journey
-                    </Link>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <DeveloperList
+              participants={filtered.slice(0, 100).map((participant) => ({
+                id: participant.id,
+                displayName: participant.displayName,
+                createdAt: participant.createdAt.toISOString(),
+              }))}
+            />
           )}
           {filtered.length > 100 ? (
             <p className="mt-2 text-xs text-neutral-500">

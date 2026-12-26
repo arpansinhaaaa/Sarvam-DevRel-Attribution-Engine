@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ProvenanceBadge } from "@/components/ui";
 
 type CoworkDraft = {
@@ -19,26 +19,37 @@ export default function CoworkDraftButton({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CoworkDraft | null>(null);
   const [copied, setCopied] = useState(false);
+  const actionRef = useRef(false);
 
   async function draft() {
+    if (actionRef.current) return;
+    actionRef.current = true;
     setPending(true);
     setError(null);
     setCopied(false);
-    const response = await fetch("/api/cowork/draft", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ organisationId }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not draft the weekly report with CoWork.");
-      return;
+    try {
+      const response = await fetch("/api/cowork/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organisationId }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not draft the weekly report with CoWork.");
+        return;
+      }
+      const body = (await response.json()) as CoworkDraft;
+      setResult(body);
+    } catch {
+      setError(
+        "Could not draft the weekly report with CoWork. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as CoworkDraft;
-    setResult(body);
   }
 
   async function copyDraft() {
