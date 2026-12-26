@@ -10,6 +10,7 @@ import {
   getCurrentUser,
   getOrganisationAccess,
 } from "@/lib/server/session";
+import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json({ error: "Invalid project id." }, { status: 400 });
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(

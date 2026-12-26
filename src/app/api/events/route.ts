@@ -9,6 +9,7 @@ import {
   canManageProgramme,
   canViewAnalytics,
 } from "@/lib/rbac";
+import { httpUrlSchema } from "@/lib/validation";
 import {
   getCurrentUser,
   getOrganisationAccess,
@@ -51,7 +52,7 @@ const createEventSchema = z.object({
   format: z.enum(["online", "offline", "hybrid"]),
   startsAt: z.string().datetime().optional(),
   endsAt: z.string().datetime().optional(),
-  registrationUrl: z.string().trim().url().max(500).optional(),
+  registrationUrl: httpUrlSchema.optional(),
   capacity: z.number().int().min(0).max(100000).optional(),
   primaryAmbassadorId: z.string().uuid().optional(),
   coOrganiserAmbassadorIds: z.array(z.string().uuid()).max(10).optional(),

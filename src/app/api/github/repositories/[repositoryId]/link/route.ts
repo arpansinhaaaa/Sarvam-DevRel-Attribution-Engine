@@ -17,6 +17,7 @@ import {
   getCurrentUser,
   getOrganisationAccess,
 } from "@/lib/server/session";
+import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,18 @@ export async function POST(
   { params }: { params: Promise<{ repositoryId: string }> },
 ) {
   const { repositoryId } = await params;
+  // The link route accepts a GitHub repository id (numeric or demo id) or a
+  // linked repository UUID, but never an arbitrary string.
+  const isKnownDemoRepository = DEMO_GITHUB_REPOSITORIES.some(
+    (repo) => repo.id === repositoryId,
+  );
+  const isNumericGitHubId = /^\d{1,30}$/.test(repositoryId);
+  if (!isUuid(repositoryId) && !isKnownDemoRepository && !isNumericGitHubId) {
+    return NextResponse.json(
+      { error: "Invalid repository id." },
+      { status: 400 },
+    );
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
@@ -132,6 +145,12 @@ export async function DELETE(
   { params }: { params: Promise<{ repositoryId: string }> },
 ) {
   const { repositoryId } = await params;
+  if (!isUuid(repositoryId)) {
+    return NextResponse.json(
+      { error: "Invalid repository id." },
+      { status: 400 },
+    );
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(

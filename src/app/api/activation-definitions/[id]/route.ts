@@ -11,6 +11,7 @@ import {
   getOrganisationAccess,
 } from "@/lib/server/session";
 import { CANONICAL_EVENT_NAMES } from "@/lib/telemetry";
+import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,12 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json(
+      { error: "Invalid activation definition id." },
+      { status: 400 },
+    );
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(

@@ -6,6 +6,7 @@ import {
   webhookEventToCanonical,
   webhookPayloadSchema,
 } from "@/lib/telemetry";
+import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,12 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json(
+      { error: "Invalid integration id." },
+      { status: 400 },
+    );
+  }
 
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {

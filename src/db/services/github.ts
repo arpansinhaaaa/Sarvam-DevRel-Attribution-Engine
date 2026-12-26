@@ -4,6 +4,7 @@ import {
   auditLogs,
   githubRepositories,
   integrations,
+  participants,
 } from "@/db/schema";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import {
@@ -273,6 +274,23 @@ export async function linkGitHubRepository(input: {
 }): Promise<{ id: string }> {
   const db = getDb();
   return db.transaction(async (tx) => {
+    if (input.participantId) {
+      const [participant] = await tx
+        .select({ id: participants.id })
+        .from(participants)
+        .where(
+          and(
+            eq(participants.id, input.participantId),
+            eq(participants.organisationId, input.organisationId),
+          ),
+        )
+        .limit(1);
+      if (!participant) {
+        throw new GitHubNotFoundError(
+          "Participant not found in this organisation.",
+        );
+      }
+    }
     const [repo] = await tx
       .insert(githubRepositories)
       .values({

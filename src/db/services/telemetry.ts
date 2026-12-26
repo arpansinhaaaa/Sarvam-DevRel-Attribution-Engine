@@ -70,9 +70,11 @@ async function assertReferencesInOrganisation(
       );
     }
   }
+
+  let campaignId = refs.campaignId ?? null;
   if (refs.eventRecordId) {
     const [row] = await tx
-      .select({ id: events.id })
+      .select({ id: events.id, campaignId: events.campaignId })
       .from(events)
       .where(
         and(
@@ -85,6 +87,11 @@ async function assertReferencesInOrganisation(
       throw new TelemetryValidationError(
         "Event record not found in this organisation.",
       );
+    }
+    // Events linked to an ambassador event record inherit that event's
+    // campaign so campaign attribution, evidence graph and hub filters see it.
+    if (!campaignId && row.campaignId) {
+      campaignId = row.campaignId;
     }
   }
   if (integrationId) {
@@ -105,7 +112,6 @@ async function assertReferencesInOrganisation(
     }
   }
 
-  let campaignId = refs.campaignId ?? null;
   if (refs.campaignSourceId) {
     const [source] = await tx
       .select({
@@ -186,11 +192,12 @@ export type IngestEventInput = {
 };
 
 /**
- * Ingests one canonical event with idempotency on
- * (organisation, external event id). Duplicate deliveries return the
- * existing record with created=false.
+ * Ingests one canonical event inside an existing transaction so callers can
+ * keep the event atomic with their own records. Duplicate deliveries return
+ * the existing record with created=false.
  */
-export async function ingestCanonicalEvent(
+export async function ingestCanonicalEventInTransaction(
+  tx: Tx,
   input: IngestEventInput,
 ): Promise<{ id: string; created: boolean }> {
   const parsed = canonicalEventInputSchema.safeParse(input.event);
@@ -208,71 +215,81 @@ export async function ingestCanonicalEvent(
     );
   }
   const event = parsed.data;
-  const db = getDb();
+  const { campaignId } = await assertReferencesInOrganisation(
+    tx,
+    input.organisationId,
+    event,
+    input.integrationId,
+  );
 
-  return db.transaction(async (tx) => {
-    const { campaignId } = await assertReferencesInOrganisation(
-      tx,
-      input.organisationId,
-      event,
-      input.integrationId,
-    );
+  const [inserted] = await tx
+    .insert(canonicalEvents)
+    .values({
+      organisationId: input.organisationId,
+      externalEventId: event.eventId,
+      eventName: event.eventName,
+      ambassadorId: event.ambassadorId ?? null,
+      campaignId,
+      campaignSourceId: event.campaignSourceId ?? null,
+      eventRecordId: event.eventRecordId ?? null,
+      participantId: event.participantId ?? null,
+      integrationId: input.integrationId ?? null,
+      sourceType: input.sourceType,
+      verificationStatus: input.verificationStatus,
+      occurredAt: new Date(event.occurredAt),
+      metadata: {
+        ...event.metadata,
+        ...(event.externalSubjectId
+          ? { external_subject_id: event.externalSubjectId }
+          : {}),
+        ...(event.projectId ? { project_id: event.projectId } : {}),
+        environment: event.environment,
+      },
+    })
+    .onConflictDoNothing({
+      target: [canonicalEvents.organisationId, canonicalEvents.externalEventId],
+    })
+    .returning({ id: canonicalEvents.id });
 
-    const [inserted] = await tx
-      .insert(canonicalEvents)
-      .values({
-        organisationId: input.organisationId,
-        externalEventId: event.eventId,
-        eventName: event.eventName,
-        ambassadorId: event.ambassadorId ?? null,
-        campaignId,
-        campaignSourceId: event.campaignSourceId ?? null,
-        eventRecordId: event.eventRecordId ?? null,
-        participantId: event.participantId ?? null,
-        integrationId: input.integrationId ?? null,
-        sourceType: input.sourceType,
-        verificationStatus: input.verificationStatus,
-        occurredAt: new Date(event.occurredAt),
-        metadata: {
-          ...event.metadata,
-          ...(event.externalSubjectId
-            ? { external_subject_id: event.externalSubjectId }
-            : {}),
-          ...(event.projectId ? { project_id: event.projectId } : {}),
-          environment: event.environment,
-        },
-      })
-      .onConflictDoNothing({
-        target: [canonicalEvents.organisationId, canonicalEvents.externalEventId],
-      })
-      .returning({ id: canonicalEvents.id });
-
-    if (inserted) {
-      if (input.integrationId) {
-        await tx
-          .update(integrations)
-          .set({ lastEventAt: new Date() })
-          .where(
-            and(
-              eq(integrations.id, input.integrationId),
-              eq(integrations.organisationId, input.organisationId),
-            ),
-          );
-      }
-      return { id: inserted.id, created: true };
+  if (inserted) {
+    if (input.integrationId) {
+      await tx
+        .update(integrations)
+        .set({ lastEventAt: new Date() })
+        .where(
+          and(
+            eq(integrations.id, input.integrationId),
+            eq(integrations.organisationId, input.organisationId),
+          ),
+        );
     }
-    const [existing] = await tx
-      .select({ id: canonicalEvents.id })
-      .from(canonicalEvents)
-      .where(
-        and(
-          eq(canonicalEvents.organisationId, input.organisationId),
-          eq(canonicalEvents.externalEventId, event.eventId),
-        ),
-      )
-      .limit(1);
-    return { id: existing.id, created: false };
-  });
+    return { id: inserted.id, created: true };
+  }
+  const [existing] = await tx
+    .select({ id: canonicalEvents.id })
+    .from(canonicalEvents)
+    .where(
+      and(
+        eq(canonicalEvents.organisationId, input.organisationId),
+        eq(canonicalEvents.externalEventId, event.eventId),
+      ),
+    )
+    .limit(1);
+  return { id: existing.id, created: false };
+}
+
+/**
+ * Ingests one canonical event with idempotency on
+ * (organisation, external event id). Duplicate deliveries return the
+ * existing record with created=false.
+ */
+export async function ingestCanonicalEvent(
+  input: IngestEventInput,
+): Promise<{ id: string; created: boolean }> {
+  const db = getDb();
+  return db.transaction(async (tx) =>
+    ingestCanonicalEventInTransaction(tx, input),
+  );
 }
 
 export type BatchIngestResult = {

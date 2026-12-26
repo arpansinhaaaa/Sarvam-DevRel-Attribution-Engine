@@ -9,6 +9,7 @@ import {
   getCurrentUser,
   getOrganisationAccess,
 } from "@/lib/server/session";
+import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,12 @@ export async function POST(
   { params }: { params: Promise<{ repositoryId: string }> },
 ) {
   const { repositoryId } = await params;
+  if (!isUuid(repositoryId)) {
+    return NextResponse.json(
+      { error: "Invalid repository id." },
+      { status: 400 },
+    );
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(

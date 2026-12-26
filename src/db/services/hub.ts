@@ -6,6 +6,7 @@ import {
   inArray,
   isNotNull,
   lte,
+  ne,
   sql,
 } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -196,20 +197,24 @@ function emptyGeoStat(): GeoStat {
   };
 }
 
-function monthKeysBetween(from: Date, to: Date): string[] {
+export function monthKeysBetween(from: Date, to: Date): string[] {
   const keys: string[] = [];
-  let year = from.getUTCFullYear();
-  let month = from.getUTCMonth();
-  const endYear = to.getUTCFullYear();
-  const endMonth = to.getUTCMonth();
+  const [startYear, startMonth] = monthKeyInIndia(from)
+    .split("-")
+    .map((part) => Number.parseInt(part, 10));
+  const [endYear, endMonth] = monthKeyInIndia(to)
+    .split("-")
+    .map((part) => Number.parseInt(part, 10));
+  let year = startYear;
+  let month = startMonth;
   while (
     (year < endYear || (year === endYear && month <= endMonth)) &&
     keys.length < 120
   ) {
-    keys.push(monthKeyInIndia(new Date(Date.UTC(year, month, 15))));
+    keys.push(`${year}-${String(month).padStart(2, "0")}`);
     month += 1;
-    if (month > 11) {
-      month = 0;
+    if (month > 12) {
+      month = 1;
       year += 1;
     }
   }
@@ -379,6 +384,7 @@ export async function computeMetricsForRange(
 
   const [
     registrationRows,
+    publicRegistrationRows,
     attendanceRows,
     reportRows,
     activationRows,
@@ -401,6 +407,34 @@ export async function computeMetricsForRange(
             ),
           )
       : [],
+    db
+      .select({
+        eventRecordId: canonicalEvents.eventRecordId,
+        ambassadorId: canonicalEvents.ambassadorId,
+        participantId: canonicalEvents.participantId,
+        campaignId: canonicalEvents.campaignId,
+        campaignSourceId: canonicalEvents.campaignSourceId,
+        occurredAt: canonicalEvents.occurredAt,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, organisationId),
+          eq(canonicalEvents.eventName, "registration_completed"),
+          isNotNull(canonicalEvents.participantId),
+          ne(canonicalEvents.sourceType, "simulated"),
+          ne(canonicalEvents.verificationStatus, "simulated"),
+          ...(filters.campaignId
+            ? [eq(canonicalEvents.campaignId, filters.campaignId)]
+            : []),
+          ...(filters.from
+            ? [gte(canonicalEvents.occurredAt, filters.from)]
+            : []),
+          ...(filters.to
+            ? [lte(canonicalEvents.occurredAt, filters.to)]
+            : []),
+        ),
+      ),
     attributedEventIds.length > 0
       ? db
           .select({
@@ -634,6 +668,50 @@ export async function computeMetricsForRange(
     }
   }
 
+  // Public campaign registrations arrive as registration_completed canonical
+  // events rather than registrations rows. Count them once, skipping any
+  // participant already represented by a registrations row.
+  const registrationParticipantIds = new Set(
+    registrationRows.map((row) => row.participantId),
+  );
+  const hasEventScopedFilter = Boolean(
+    filters.stateId ||
+      filters.cityId ||
+      filters.collegeId ||
+      filters.eventType,
+  );
+  const scopedPublicRegistrationRows = publicRegistrationRows.filter((row) => {
+    if (!row.participantId) return false;
+    if (hasEventScopedFilter) {
+      return Boolean(row.eventRecordId && eventById.has(row.eventRecordId));
+    }
+    return true;
+  });
+  const extraPublicRegistrations = scopedPublicRegistrationRows.filter(
+    (row) =>
+      row.participantId && !registrationParticipantIds.has(row.participantId),
+  );
+  for (const row of extraPublicRegistrations) {
+    if (!row.participantId) continue;
+    let ambassadorId: string | null = null;
+    if (row.eventRecordId && primaryAmbassadorByEvent.has(row.eventRecordId)) {
+      ambassadorId = primaryAmbassadorByEvent.get(row.eventRecordId) ?? null;
+    } else if (row.ambassadorId && accByAmbassador.has(row.ambassadorId)) {
+      ambassadorId = row.ambassadorId;
+    }
+    if (ambassadorId) {
+      const acc = accByAmbassador.get(ambassadorId);
+      if (acc && !acc.registrationParticipants.has(row.participantId)) {
+        acc.registrations += 1;
+        acc.registrationParticipants.add(row.participantId);
+        ensureMonthly(acc, monthKeyInIndia(row.occurredAt)).registrations += 1;
+      }
+    }
+    if (row.eventRecordId && eventById.has(row.eventRecordId)) {
+      ensureEventStats(row.eventRecordId).registrations += 1;
+    }
+  }
+
   for (const row of attendanceRows) {
     const ambassadorId = primaryAmbassadorByEvent.get(row.eventId);
     if (!ambassadorId) continue;
@@ -757,10 +835,12 @@ export async function computeMetricsForRange(
     },
   );
 
-  const totalRegistrations = registrationRows.length;
-  const uniqueRegistrationParticipants = new Set(
-    registrationRows.map((row) => row.participantId),
-  );
+  const totalRegistrations =
+    registrationRows.length + extraPublicRegistrations.length;
+  const uniqueRegistrationParticipants = new Set([
+    ...registrationParticipantIds,
+    ...extraPublicRegistrations.map((row) => row.participantId as string),
+  ]);
   const attendanceEventsByParticipant = new Map<string, Set<string>>();
   for (const row of attendanceRows) {
     const set =
@@ -833,13 +913,16 @@ export async function computeMetricsForRange(
     filters.from && filters.to
       ? monthKeysBetween(filters.from, filters.to)
       : Array.from(
-          new Set(
-            attributedEvents
+          new Set([
+            ...attributedEvents
               .map((event) =>
                 event.startsAt ? monthKeyInIndia(event.startsAt) : null,
               )
               .filter((key): key is string => key !== null),
-          ),
+            ...extraPublicRegistrations.map((row) =>
+              monthKeyInIndia(row.occurredAt),
+            ),
+          ]),
         ).sort();
   const monthlyMap = new Map(
     monthKeys.map((month) => [
@@ -857,6 +940,11 @@ export async function computeMetricsForRange(
     const event = eventById.get(row.eventId);
     if (!event?.startsAt) continue;
     const bucket = monthlyMap.get(monthKeyInIndia(event.startsAt));
+    if (bucket) bucket.registrations += 1;
+  }
+  for (const row of extraPublicRegistrations) {
+    if (!row.participantId) continue;
+    const bucket = monthlyMap.get(monthKeyInIndia(row.occurredAt));
     if (bucket) bucket.registrations += 1;
   }
   for (const row of attendanceRows) {

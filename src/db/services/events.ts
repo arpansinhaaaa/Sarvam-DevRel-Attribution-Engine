@@ -12,8 +12,10 @@ import {
 } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
+  ambassadorCohorts,
   ambassadors,
   auditLogs,
+  campaignSources,
   campaigns,
   canonicalEvents,
   cities,
@@ -82,6 +84,57 @@ async function assertCampaignInOrganisation(
     throw new EventValidationError(
       "Campaign not found in this organisation.",
     );
+  }
+}
+
+async function assertCampaignSourceInOrganisation(
+  tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],
+  organisationId: string,
+  campaignSourceId: string,
+  campaignId?: string | null,
+) {
+  const [source] = await tx
+    .select({
+      id: campaignSources.id,
+      campaignId: campaignSources.campaignId,
+    })
+    .from(campaignSources)
+    .where(
+      and(
+        eq(campaignSources.id, campaignSourceId),
+        eq(campaignSources.organisationId, organisationId),
+      ),
+    )
+    .limit(1);
+  if (!source) {
+    throw new EventValidationError(
+      "Campaign source not found in this organisation.",
+    );
+  }
+  if (campaignId && campaignId !== source.campaignId) {
+    throw new EventValidationError(
+      "Campaign source does not belong to the supplied campaign.",
+    );
+  }
+}
+
+async function assertCohortInOrganisation(
+  tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],
+  organisationId: string,
+  cohortId: string,
+) {
+  const [cohort] = await tx
+    .select({ id: ambassadorCohorts.id })
+    .from(ambassadorCohorts)
+    .where(
+      and(
+        eq(ambassadorCohorts.id, cohortId),
+        eq(ambassadorCohorts.organisationId, organisationId),
+      ),
+    )
+    .limit(1);
+  if (!cohort) {
+    throw new EventValidationError("Cohort not found in this organisation.");
   }
 }
 
@@ -165,6 +218,13 @@ export async function createEvent(
         tx,
         input.organisationId,
         input.campaignId,
+      );
+    }
+    if (input.cohortId) {
+      await assertCohortInOrganisation(
+        tx,
+        input.organisationId,
+        input.cohortId,
       );
     }
     if (input.primaryAmbassadorId) {
@@ -509,62 +569,89 @@ export async function getEventDetail(input: {
     .where(eq(eventReports.eventId, event.id))
     .limit(1);
 
-  const [registrationRows, attendanceRows, activationRows, projectRows] =
-    await Promise.all([
-      db
-        .select({
-          id: registrations.id,
-          participantId: registrations.participantId,
-          participantName: participants.displayName,
-          registeredAt: registrations.registeredAt,
-        })
-        .from(registrations)
-        .leftJoin(
-          participants,
-          eq(registrations.participantId, participants.id),
-        )
-        .where(eq(registrations.eventId, event.id))
-        .orderBy(desc(registrations.registeredAt))
-        .limit(200),
-      db
-        .select({
-          id: eventAttendance.id,
-          participantId: eventAttendance.participantId,
-          participantName: participants.displayName,
-          checkedInAt: eventAttendance.checkedInAt,
-          method: eventAttendance.method,
-        })
-        .from(eventAttendance)
-        .leftJoin(
-          participants,
-          eq(eventAttendance.participantId, participants.id),
-        )
-        .where(eq(eventAttendance.eventId, event.id))
-        .orderBy(desc(eventAttendance.checkedInAt))
-        .limit(200),
-      db
-        .select({
-          participantId: canonicalEvents.participantId,
-          eventName: canonicalEvents.eventName,
-          sourceType: canonicalEvents.sourceType,
-          verificationStatus: canonicalEvents.verificationStatus,
-        })
-        .from(canonicalEvents)
-        .where(
-          and(
-            eq(canonicalEvents.organisationId, input.organisationId),
-            eq(canonicalEvents.eventRecordId, event.id),
-            eq(canonicalEvents.eventName, "first_api_call_succeeded"),
-          ),
+  const [
+    registrationRows,
+    attendanceRows,
+    activationRows,
+    projectRows,
+    registrationCountRows,
+    attendanceCountRows,
+  ] = await Promise.all([
+    db
+      .select({
+        id: registrations.id,
+        participantId: registrations.participantId,
+        participantName: participants.displayName,
+        registeredAt: registrations.registeredAt,
+      })
+      .from(registrations)
+      .leftJoin(
+        participants,
+        eq(registrations.participantId, participants.id),
+      )
+      .where(eq(registrations.eventId, event.id))
+      .orderBy(desc(registrations.registeredAt))
+      .limit(200),
+    db
+      .select({
+        id: eventAttendance.id,
+        participantId: eventAttendance.participantId,
+        participantName: participants.displayName,
+        checkedInAt: eventAttendance.checkedInAt,
+        method: eventAttendance.method,
+      })
+      .from(eventAttendance)
+      .leftJoin(
+        participants,
+        eq(eventAttendance.participantId, participants.id),
+      )
+      .where(eq(eventAttendance.eventId, event.id))
+      .orderBy(desc(eventAttendance.checkedInAt))
+      .limit(200),
+    db
+      .select({
+        participantId: canonicalEvents.participantId,
+        eventName: canonicalEvents.eventName,
+        sourceType: canonicalEvents.sourceType,
+        verificationStatus: canonicalEvents.verificationStatus,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          eq(canonicalEvents.eventRecordId, event.id),
+          eq(canonicalEvents.eventName, "first_api_call_succeeded"),
         ),
-      db
-        .select({
-          id: projectSubmissions.id,
-          status: projectSubmissions.status,
-        })
-        .from(projectSubmissions)
-        .where(eq(projectSubmissions.eventId, event.id)),
-    ]);
+      ),
+    db
+      .select({
+        id: projectSubmissions.id,
+        status: projectSubmissions.status,
+      })
+      .from(projectSubmissions)
+      .where(eq(projectSubmissions.eventId, event.id)),
+    db
+      .select({
+        registrations: sql<number>`count(*)::int`,
+        uniqueRegistrations: sql<number>`count(distinct ${registrations.participantId})::int`,
+      })
+      .from(registrations)
+      .where(
+        and(
+          eq(registrations.organisationId, input.organisationId),
+          eq(registrations.eventId, event.id),
+        ),
+      ),
+    db
+      .select({ attendance: sql<number>`count(*)::int` })
+      .from(eventAttendance)
+      .where(
+        and(
+          eq(eventAttendance.organisationId, input.organisationId),
+          eq(eventAttendance.eventId, event.id),
+        ),
+      ),
+  ]);
 
   const verifiedActivationParticipants = new Set<string>();
   for (const row of activationRows) {
@@ -608,11 +695,10 @@ export async function getEventDetail(input: {
         }
       : null,
     counts: {
-      registrations: registrationRows.length,
-      uniqueRegistrations: new Set(
-        registrationRows.map((row) => row.participantId),
-      ).size,
-      attendance: attendanceRows.length,
+      registrations: registrationCountRows[0]?.registrations ?? 0,
+      uniqueRegistrations:
+        registrationCountRows[0]?.uniqueRegistrations ?? 0,
+      attendance: attendanceCountRows[0]?.attendance ?? 0,
       verifiedApiActivations: verifiedActivationParticipants.size,
       projectSubmissions: projectRows.length,
       verifiedProjects: projectRows.filter((row) => row.status === "approved")
@@ -1244,6 +1330,21 @@ export async function addRegistration(input: {
       input.eventId,
       input.participantId,
     );
+    if (input.campaignId) {
+      await assertCampaignInOrganisation(
+        tx,
+        input.organisationId,
+        input.campaignId,
+      );
+    }
+    if (input.campaignSourceId) {
+      await assertCampaignSourceInOrganisation(
+        tx,
+        input.organisationId,
+        input.campaignSourceId,
+        input.campaignId ?? null,
+      );
+    }
     const [inserted] = await tx
       .insert(registrations)
       .values({

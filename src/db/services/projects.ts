@@ -3,13 +3,17 @@ import { getDb } from "@/db";
 import {
   auditLogs,
   campaigns,
+  canonicalEvents,
   events,
   participants,
   projectReviews,
   projectSubmissions,
   users,
 } from "@/db/schema";
-import { ingestCanonicalEvent } from "@/db/services/telemetry";
+import {
+  ingestCanonicalEventInTransaction,
+  TelemetryValidationError,
+} from "@/db/services/telemetry";
 import {
   hasProjectEvidence,
   projectStatusForDecision,
@@ -75,102 +79,117 @@ export async function submitProject(input: {
     );
   }
 
-  const [participant] = await db
-    .select({ id: participants.id })
-    .from(participants)
-    .where(
-      and(
-        eq(participants.id, input.participantId),
-        eq(participants.organisationId, input.organisationId),
-      ),
-    )
-    .limit(1);
-  if (!participant) {
-    throw new ProjectValidationError(
-      "Participant not found in this organisation.",
-    );
-  }
-  if (input.campaignId) {
-    const [campaign] = await db
-      .select({ id: campaigns.id })
-      .from(campaigns)
+  return db.transaction(async (tx) => {
+    const [participant] = await tx
+      .select({ id: participants.id })
+      .from(participants)
       .where(
         and(
-          eq(campaigns.id, input.campaignId),
-          eq(campaigns.organisationId, input.organisationId),
+          eq(participants.id, input.participantId),
+          eq(participants.organisationId, input.organisationId),
         ),
       )
       .limit(1);
-    if (!campaign) {
+    if (!participant) {
       throw new ProjectValidationError(
-        "Campaign not found in this organisation.",
+        "Participant not found in this organisation.",
       );
     }
-  }
-  if (input.eventId) {
-    const [event] = await db
-      .select({ id: events.id })
-      .from(events)
-      .where(
-        and(
-          eq(events.id, input.eventId),
-          eq(events.organisationId, input.organisationId),
-        ),
-      )
-      .limit(1);
-    if (!event) {
-      throw new ProjectValidationError("Event not found in this organisation.");
+    if (input.campaignId) {
+      const [campaign] = await tx
+        .select({ id: campaigns.id })
+        .from(campaigns)
+        .where(
+          and(
+            eq(campaigns.id, input.campaignId),
+            eq(campaigns.organisationId, input.organisationId),
+          ),
+        )
+        .limit(1);
+      if (!campaign) {
+        throw new ProjectValidationError(
+          "Campaign not found in this organisation.",
+        );
+      }
     }
-  }
+    if (input.eventId) {
+      const [event] = await tx
+        .select({ id: events.id })
+        .from(events)
+        .where(
+          and(
+            eq(events.id, input.eventId),
+            eq(events.organisationId, input.organisationId),
+          ),
+        )
+        .limit(1);
+      if (!event) {
+        throw new ProjectValidationError(
+          "Event not found in this organisation.",
+        );
+      }
+    }
 
-  const [submission] = await db
-    .insert(projectSubmissions)
-    .values({
+    const [submission] = await tx
+      .insert(projectSubmissions)
+      .values({
+        organisationId: input.organisationId,
+        participantId: input.participantId,
+        campaignId: input.campaignId ?? null,
+        eventId: input.eventId ?? null,
+        repositoryUrl,
+        demoUrl,
+        description,
+        status: "submitted",
+      })
+      .returning({ id: projectSubmissions.id });
+
+    try {
+      await ingestCanonicalEventInTransaction(tx, {
+        organisationId: input.organisationId,
+        sourceType: "native",
+        verificationStatus: "observed",
+        event: {
+          eventId: `project-submitted:${submission.id}`,
+          eventName: "project_submitted",
+          participantId: input.participantId,
+          projectId: submission.id,
+          campaignId: input.campaignId ?? undefined,
+          eventRecordId: input.eventId ?? undefined,
+          occurredAt: new Date().toISOString(),
+          environment: "production",
+          metadata: {
+            project: submission.id,
+            // Metadata values are capped at 200 characters; omit longer URLs
+            // instead of failing the submission.
+            ...(repositoryUrl && repositoryUrl.length <= 200
+              ? { repository: repositoryUrl }
+              : {}),
+          },
+        },
+      });
+    } catch (error) {
+      if (error instanceof TelemetryValidationError) {
+        throw new ProjectValidationError(error.message);
+      }
+      throw error;
+    }
+
+    await tx.insert(auditLogs).values({
       organisationId: input.organisationId,
-      participantId: input.participantId,
-      campaignId: input.campaignId ?? null,
-      eventId: input.eventId ?? null,
-      repositoryUrl,
-      demoUrl,
-      description,
-      status: "submitted",
-    })
-    .returning({ id: projectSubmissions.id });
-
-  await ingestCanonicalEvent({
-    organisationId: input.organisationId,
-    sourceType: "native",
-    verificationStatus: "observed",
-    event: {
-      eventId: `project-submitted:${submission.id}`,
-      eventName: "project_submitted",
-      participantId: input.participantId,
-      projectId: submission.id,
-      campaignId: input.campaignId ?? undefined,
-      eventRecordId: input.eventId ?? undefined,
-      occurredAt: new Date().toISOString(),
-      environment: "production",
+      actorUserId: input.actorUserId,
+      action: "project.submitted",
+      resourceType: "project_submission",
+      resourceId: submission.id,
       metadata: {
-        project: submission.id,
-        ...(repositoryUrl ? { repository: repositoryUrl } : {}),
+        participantId: input.participantId,
+        campaignId: input.campaignId ?? null,
+        eventId: input.eventId ?? null,
       },
-    },
-  });
+    });
 
-  await db.insert(auditLogs).values({
-    organisationId: input.organisationId,
-    actorUserId: input.actorUserId,
-    action: "project.submitted",
-    resourceType: "project_submission",
-    resourceId: submission.id,
-    metadata: {
-      participantId: input.participantId,
-      campaignId: input.campaignId ?? null,
-      eventId: input.eventId ?? null,
-    },
+    return { id: submission.id };
   });
-
-  return { id: submission.id };
 }
 
 /**
@@ -185,31 +204,31 @@ export async function reviewProject(input: {
   reason?: string | null;
 }): Promise<{ id: string; status: ProjectSubmissionStatus }> {
   const db = getDb();
-  const [submission] = await db
-    .select({
-      id: projectSubmissions.id,
-      participantId: projectSubmissions.participantId,
-      campaignId: projectSubmissions.campaignId,
-      eventId: projectSubmissions.eventId,
-    })
-    .from(projectSubmissions)
-    .where(
-      and(
-        eq(projectSubmissions.id, input.submissionId),
-        eq(projectSubmissions.organisationId, input.organisationId),
-      ),
-    )
-    .limit(1);
-  if (!submission) {
-    throw new ProjectNotFoundError(
-      "Project submission not found in this organisation.",
-    );
-  }
-
   const status = projectStatusForDecision(input.decision);
   const reason = input.reason?.trim() || null;
 
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    const [submission] = await tx
+      .select({
+        id: projectSubmissions.id,
+        participantId: projectSubmissions.participantId,
+        campaignId: projectSubmissions.campaignId,
+        eventId: projectSubmissions.eventId,
+      })
+      .from(projectSubmissions)
+      .where(
+        and(
+          eq(projectSubmissions.id, input.submissionId),
+          eq(projectSubmissions.organisationId, input.organisationId),
+        ),
+      )
+      .limit(1);
+    if (!submission) {
+      throw new ProjectNotFoundError(
+        "Project submission not found in this organisation.",
+      );
+    }
+
     await tx
       .update(projectSubmissions)
       .set({ status })
@@ -234,28 +253,41 @@ export async function reviewProject(input: {
       resourceId: input.submissionId,
       metadata: { decision: input.decision, status },
     });
+
+    const verifiedEventId = `project-verified:${submission.id}`;
+    if (status === "approved") {
+      await ingestCanonicalEventInTransaction(tx, {
+        organisationId: input.organisationId,
+        sourceType: "admin",
+        verificationStatus: "admin_verified",
+        event: {
+          eventId: verifiedEventId,
+          eventName: "project_verified",
+          participantId: submission.participantId,
+          projectId: submission.id,
+          campaignId: submission.campaignId ?? undefined,
+          eventRecordId: submission.eventId ?? undefined,
+          occurredAt: new Date().toISOString(),
+          environment: "production",
+          metadata: { project: submission.id },
+        },
+      });
+    } else {
+      // Re-reviewing away from approved removes the verification event so the
+      // journey and evidence graph stop showing project_verified. Re-approval
+      // re-ingests the same external event id.
+      await tx
+        .delete(canonicalEvents)
+        .where(
+          and(
+            eq(canonicalEvents.organisationId, input.organisationId),
+            eq(canonicalEvents.externalEventId, verifiedEventId),
+          ),
+        );
+    }
+
+    return { id: submission.id, status };
   });
-
-  if (input.decision === "approve") {
-    await ingestCanonicalEvent({
-      organisationId: input.organisationId,
-      sourceType: "admin",
-      verificationStatus: "admin_verified",
-      event: {
-        eventId: `project-verified:${submission.id}`,
-        eventName: "project_verified",
-        participantId: submission.participantId,
-        projectId: submission.id,
-        campaignId: submission.campaignId ?? undefined,
-        eventRecordId: submission.eventId ?? undefined,
-        occurredAt: new Date().toISOString(),
-        environment: "production",
-        metadata: { project: submission.id },
-      },
-    });
-  }
-
-  return { id: submission.id, status };
 }
 
 export async function listProjectSubmissions(input: {

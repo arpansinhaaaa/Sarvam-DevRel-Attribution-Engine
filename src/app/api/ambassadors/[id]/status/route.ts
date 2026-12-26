@@ -9,6 +9,7 @@ import { getAuth } from "@/lib/auth";
 import { canManageAmbassadors } from "@/lib/rbac";
 import type { OrganisationRole } from "@/lib/rbac";
 import { requireOrganisationRole } from "@/lib/server/session";
+import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,12 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json(
+      { error: "Invalid ambassador id." },
+      { status: 400 },
+    );
+  }
 
   const session = await getAuth().api.getSession({
     headers: await headers(),

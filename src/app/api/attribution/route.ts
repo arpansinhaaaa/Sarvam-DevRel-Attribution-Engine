@@ -15,11 +15,13 @@ export const dynamic = "force-dynamic";
 
 const querySchema = z.object({
   organisationId: z.string().uuid(),
+  campaignId: z.string().uuid().optional(),
   model: z.enum(ATTRIBUTION_MODELS).default("first_touch"),
 });
 
 const calculateSchema = z.object({
   organisationId: z.string().uuid(),
+  campaignId: z.string().uuid().optional(),
   model: z.enum(ATTRIBUTION_MODELS),
   conversionWindowDays: z.number().int().min(1).max(365).optional(),
 });
@@ -35,6 +37,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const parsed = querySchema.safeParse({
     organisationId: url.searchParams.get("organisationId") ?? undefined,
+    campaignId: url.searchParams.get("campaignId") ?? undefined,
     model: url.searchParams.get("model") ?? undefined,
   });
   if (!parsed.success) {
@@ -52,6 +55,7 @@ export async function GET(request: Request) {
   }
   const summary = await getAttributionSummary({
     organisationId: parsed.data.organisationId,
+    campaignId: parsed.data.campaignId,
     model: parsed.data.model,
   });
   return NextResponse.json({ summary });
@@ -93,6 +97,7 @@ export async function POST(request: Request) {
   }
   const summary = await calculateAttributions({
     organisationId: parsed.data.organisationId,
+    campaignId: parsed.data.campaignId,
     model: parsed.data.model,
     conversionWindowDays: parsed.data.conversionWindowDays,
   });

@@ -73,6 +73,22 @@ export async function createAmbassadorInvite(input: {
     );
   }
 
+  const [existingAmbassador] = await db
+    .select({ id: ambassadors.id })
+    .from(ambassadors)
+    .where(
+      and(
+        eq(ambassadors.organisationId, input.organisationId),
+        sql`lower(${ambassadors.emailProtected}) = ${normalisedEmail}`,
+      ),
+    )
+    .limit(1);
+  if (existingAmbassador) {
+    throw new InviteError(
+      "An ambassador profile already exists for this email.",
+    );
+  }
+
   const ambassadorId = await db.transaction(async (tx) => {
     const [ambassador] = await tx
       .insert(ambassadors)

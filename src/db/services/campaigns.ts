@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   activationDefinitions,
@@ -344,79 +344,102 @@ export async function getCampaignDetail(input: {
     throw new CampaignNotFoundError("Campaign not found in this organisation.");
   }
 
-  const [sources, visitRows, registrationRows, attendanceRows, activationRows, projectRows] =
-    await Promise.all([
-      listCampaignSources({
-        organisationId: input.organisationId,
-        campaignId: campaign.id,
-      }),
-      db
-        .select({ campaignSourceId: canonicalEvents.campaignSourceId })
-        .from(canonicalEvents)
-        .where(
-          and(
-            eq(canonicalEvents.organisationId, input.organisationId),
-            eq(canonicalEvents.campaignId, campaign.id),
-            eq(canonicalEvents.eventName, "landing_page_visit"),
-          ),
+  const [
+    sources,
+    visitRows,
+    registrationRows,
+    publicRegistrationRows,
+    attendanceRows,
+    activationRows,
+    projectRows,
+  ] = await Promise.all([
+    listCampaignSources({
+      organisationId: input.organisationId,
+      campaignId: campaign.id,
+    }),
+    db
+      .select({ campaignSourceId: canonicalEvents.campaignSourceId })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          eq(canonicalEvents.campaignId, campaign.id),
+          eq(canonicalEvents.eventName, "landing_page_visit"),
         ),
-      db
-        .select({
-          participantId: registrations.participantId,
-          campaignSourceId: registrations.campaignSourceId,
-        })
-        .from(registrations)
-        .where(
-          and(
-            eq(registrations.organisationId, input.organisationId),
-            eq(registrations.campaignId, campaign.id),
-          ),
+      ),
+    db
+      .select({
+        participantId: registrations.participantId,
+        campaignSourceId: registrations.campaignSourceId,
+      })
+      .from(registrations)
+      .where(
+        and(
+          eq(registrations.organisationId, input.organisationId),
+          eq(registrations.campaignId, campaign.id),
         ),
-      db
-        .select({
-          eventId: eventAttendance.eventId,
-          participantId: eventAttendance.participantId,
-          campaignSourceId: registrations.campaignSourceId,
-        })
-        .from(eventAttendance)
-        .innerJoin(
-          registrations,
-          and(
-            eq(eventAttendance.eventId, registrations.eventId),
-            eq(eventAttendance.participantId, registrations.participantId),
-          ),
-        )
-        .where(
-          and(
-            eq(registrations.organisationId, input.organisationId),
-            eq(registrations.campaignId, campaign.id),
-          ),
+      ),
+    db
+      .select({
+        participantId: canonicalEvents.participantId,
+        campaignSourceId: canonicalEvents.campaignSourceId,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          eq(canonicalEvents.campaignId, campaign.id),
+          eq(canonicalEvents.eventName, "registration_completed"),
+          isNotNull(canonicalEvents.participantId),
+          ne(canonicalEvents.sourceType, "simulated"),
+          ne(canonicalEvents.verificationStatus, "simulated"),
         ),
-      db
-        .select({
-          participantId: canonicalEvents.participantId,
-          eventName: canonicalEvents.eventName,
-          sourceType: canonicalEvents.sourceType,
-          verificationStatus: canonicalEvents.verificationStatus,
-        })
-        .from(canonicalEvents)
-        .where(
-          and(
-            eq(canonicalEvents.organisationId, input.organisationId),
-            eq(canonicalEvents.campaignId, campaign.id),
-            eq(canonicalEvents.eventName, "first_api_call_succeeded"),
-          ),
+      ),
+    db
+      .select({
+        eventId: eventAttendance.eventId,
+        participantId: eventAttendance.participantId,
+        campaignSourceId: registrations.campaignSourceId,
+      })
+      .from(eventAttendance)
+      .innerJoin(
+        registrations,
+        and(
+          eq(eventAttendance.eventId, registrations.eventId),
+          eq(eventAttendance.participantId, registrations.participantId),
         ),
-      db
-        .select({ status: projectSubmissions.status })
-        .from(projectSubmissions)
-        .where(
-          and(
-            eq(projectSubmissions.organisationId, input.organisationId),
-            eq(projectSubmissions.campaignId, campaign.id),
-          ),
+      )
+      .where(
+        and(
+          eq(registrations.organisationId, input.organisationId),
+          eq(registrations.campaignId, campaign.id),
         ),
-    ]);
+      ),
+    db
+      .select({
+        participantId: canonicalEvents.participantId,
+        eventName: canonicalEvents.eventName,
+        sourceType: canonicalEvents.sourceType,
+        verificationStatus: canonicalEvents.verificationStatus,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          eq(canonicalEvents.campaignId, campaign.id),
+          eq(canonicalEvents.eventName, "first_api_call_succeeded"),
+        ),
+      ),
+    db
+      .select({ status: projectSubmissions.status })
+      .from(projectSubmissions)
+      .where(
+        and(
+          eq(projectSubmissions.organisationId, input.organisationId),
+          eq(projectSubmissions.campaignId, campaign.id),
+        ),
+      ),
+  ]);
 
   const verifiedActivationParticipants = new Set<string>();
   for (const row of activationRows) {
@@ -442,9 +465,19 @@ export async function getCampaignDetail(input: {
     attendanceEventsByParticipant.values(),
   ).filter((set) => set.size > 1).length;
 
-  const uniqueRegistrations = new Set(
+  const registrationParticipantIds = new Set(
     registrationRows.map((row) => row.participantId),
-  ).size;
+  );
+  const extraPublicRegistrations = publicRegistrationRows.filter(
+    (row) =>
+      row.participantId && !registrationParticipantIds.has(row.participantId),
+  );
+  const registrationsCount =
+    registrationRows.length + extraPublicRegistrations.length;
+  const uniqueRegistrations = new Set([
+    ...registrationRows.map((row) => row.participantId),
+    ...extraPublicRegistrations.map((row) => row.participantId as string),
+  ]).size;
   const attendanceConversion =
     uniqueRegistrations > 0
       ? attendanceRows.length / uniqueRegistrations
@@ -454,7 +487,7 @@ export async function getCampaignDetail(input: {
     ...campaign,
     counts: {
       visits: visitRows.length,
-      registrations: registrationRows.length,
+      registrations: registrationsCount,
       uniqueRegistrations,
       attendance: attendanceRows.length,
       attendanceConversion,
@@ -505,6 +538,23 @@ export async function updateCampaign(input: {
   }
   if (input.status && !CAMPAIGN_STATUSES.includes(input.status)) {
     throw new CampaignValidationError("Invalid campaign status.");
+  }
+  if (input.activationDefinitionId) {
+    const [definition] = await db
+      .select({ id: activationDefinitions.id })
+      .from(activationDefinitions)
+      .where(
+        and(
+          eq(activationDefinitions.id, input.activationDefinitionId),
+          eq(activationDefinitions.organisationId, input.organisationId),
+        ),
+      )
+      .limit(1);
+    if (!definition) {
+      throw new CampaignValidationError(
+        "Activation definition not found in this organisation.",
+      );
+    }
   }
   const nextStartsAt =
     input.startsAt !== undefined ? input.startsAt : existing.startsAt;

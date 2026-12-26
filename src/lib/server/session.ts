@@ -9,6 +9,7 @@ import {
   organisations,
 } from "@/db/schema";
 import {
+  ambassadorWorkspaceAccess,
   resolveOrganisationAccess,
   type AmbassadorStatus,
   type OrganisationAccess,
@@ -131,7 +132,7 @@ export async function getOrganisationAccess(
   }
 
   const [ambassador] = await db
-    .select({ id: ambassadors.id })
+    .select({ id: ambassadors.id, status: ambassadors.status })
     .from(ambassadors)
     .where(
       and(
@@ -140,9 +141,12 @@ export async function getOrganisationAccess(
       ),
     )
     .limit(1);
+  if (!ambassador || !ambassadorWorkspaceAccess(ambassador.status)) {
+    return null;
+  }
   return resolveOrganisationAccess({
     membershipRole: null,
-    ambassadorId: ambassador?.id ?? null,
+    ambassadorId: ambassador.id,
   });
 }
 

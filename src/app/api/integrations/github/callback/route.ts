@@ -15,6 +15,7 @@ import {
   getCurrentUser,
   getOrganisationAccess,
 } from "@/lib/server/session";
+import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -30,16 +31,23 @@ export async function GET(request: Request) {
     );
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
   const code = url.searchParams.get("code") ?? "";
   const state = url.searchParams.get("state") ?? "";
   const cookieStore = await cookies();
   const cookieState = cookieStore.get("github_oauth_state")?.value;
   const organisationId = cookieStore.get("github_oauth_org")?.value;
+
+  if (organisationId && !isUuid(organisationId)) {
+    return NextResponse.json(
+      { error: "Invalid organisation." },
+      { status: 400 },
+    );
+  }
+
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
   if (
     !code ||

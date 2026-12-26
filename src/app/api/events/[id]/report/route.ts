@@ -12,19 +12,20 @@ import {
   getCurrentUser,
   getOrganisationAccess,
 } from "@/lib/server/session";
+import { httpUrlSchema, isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 const evidenceSchema = z
   .object({
-    agendaUrl: z.string().trim().url().max(500).optional(),
-    photosUrls: z.array(z.string().trim().url().max(500)).max(20).optional(),
-    eventPageUrl: z.string().trim().url().max(500).optional(),
-    attendanceExportUrl: z.string().trim().url().max(500).optional(),
-    slidesUrl: z.string().trim().url().max(500).optional(),
-    recordingUrl: z.string().trim().url().max(500).optional(),
-    reportUrl: z.string().trim().url().max(500).optional(),
-    projectLinks: z.array(z.string().trim().url().max(500)).max(20).optional(),
+    agendaUrl: httpUrlSchema.optional(),
+    photosUrls: z.array(httpUrlSchema).max(20).optional(),
+    eventPageUrl: httpUrlSchema.optional(),
+    attendanceExportUrl: httpUrlSchema.optional(),
+    slidesUrl: httpUrlSchema.optional(),
+    recordingUrl: httpUrlSchema.optional(),
+    reportUrl: httpUrlSchema.optional(),
+    projectLinks: z.array(httpUrlSchema).max(20).optional(),
   })
   .optional();
 
@@ -51,6 +52,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json({ error: "Invalid event id." }, { status: 400 });
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
@@ -130,6 +134,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json({ error: "Invalid event id." }, { status: 400 });
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(

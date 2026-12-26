@@ -11,6 +11,7 @@ import {
   getCurrentUser,
   getOrganisationAccess,
 } from "@/lib/server/session";
+import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,12 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json(
+      { error: "Invalid integration id." },
+      { status: 400 },
+    );
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
@@ -65,6 +72,12 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json(
+      { error: "Invalid integration id." },
+      { status: 400 },
+    );
+  }
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(

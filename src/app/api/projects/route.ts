@@ -5,8 +5,10 @@ import {
   ProjectValidationError,
   submitProject,
 } from "@/db/services/projects";
+import { TelemetryValidationError } from "@/db/services/telemetry";
 import { PROJECT_SUBMISSION_STATUSES } from "@/lib/projects";
 import { canManageProgramme, canViewAnalytics } from "@/lib/rbac";
+import { httpUrlSchema } from "@/lib/validation";
 import {
   getCurrentUser,
   getOrganisationAccess,
@@ -27,8 +29,8 @@ const submitProjectSchema = z.object({
   participantId: z.string().uuid(),
   campaignId: z.string().uuid().optional(),
   eventId: z.string().uuid().optional(),
-  repositoryUrl: z.string().trim().url().max(500).optional(),
-  demoUrl: z.string().trim().url().max(500).optional(),
+  repositoryUrl: httpUrlSchema.optional(),
+  demoUrl: httpUrlSchema.optional(),
   description: z.string().trim().max(2000).optional(),
 });
 
@@ -118,7 +120,10 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
-    if (error instanceof ProjectValidationError) {
+    if (
+      error instanceof ProjectValidationError ||
+      error instanceof TelemetryValidationError
+    ) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
     throw error;

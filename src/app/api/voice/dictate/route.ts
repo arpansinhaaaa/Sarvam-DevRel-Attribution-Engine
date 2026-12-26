@@ -46,6 +46,14 @@ export async function POST(request: Request) {
     );
   }
 
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BYTES) {
+    return NextResponse.json(
+      { error: "The recording is too large. Keep it under 30 seconds." },
+      { status: 413 },
+    );
+  }
+
   if (!isSarvamConfigured()) {
     return NextResponse.json(
       {

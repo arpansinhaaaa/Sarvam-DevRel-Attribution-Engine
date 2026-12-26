@@ -239,6 +239,25 @@ function hasCanonicalEventNear(
 }
 
 /**
+ * A project can be approved long after it was submitted, so the canonical
+ * project_verified event may fall outside the near-submission dedupe window.
+ * Match it by the stored project id as well as by proximity.
+ */
+function hasCanonicalProjectVerified(
+  events: JourneyCanonicalEvent[],
+  submission: JourneyProjectSubmission,
+): boolean {
+  return events.some(
+    (event) =>
+      event.eventName === "project_verified" &&
+      (event.metadata.project === submission.id ||
+        event.metadata.project_id === submission.id ||
+        Math.abs(event.occurredAt.getTime() - submission.submittedAt.getTime()) <=
+          DEDUPE_WINDOW_MS),
+  );
+}
+
+/**
  * Builds a chronological developer journey from stored records only.
  * Every step carries provenance and verification status. Relationships
  * that are not stored are not invented.
@@ -458,11 +477,7 @@ export function buildJourneySteps(input: JourneyBuildInput): JourneyStep[] {
     }
     if (
       submission.status === "approved" &&
-      !hasCanonicalEventNear(
-        input.canonicalEvents,
-        "project_verified",
-        submission.submittedAt,
-      )
+      !hasCanonicalProjectVerified(input.canonicalEvents, submission)
     ) {
       steps.push({
         id: `submission-verified:${submission.id}`,

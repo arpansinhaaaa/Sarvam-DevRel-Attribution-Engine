@@ -69,6 +69,13 @@ export async function registerDeveloper(
   const db = getDb();
 
   const result = await db.transaction(async (tx) => {
+    // Serialise concurrent registrations for the same organisation and email
+    // without requiring a unique-index migration. The transaction-scoped lock
+    // is released on commit or rollback.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${source.organisationId}), hashtext(${email}))`,
+    );
+
     const [existing] = await tx
       .select({ id: participants.id })
       .from(participants)

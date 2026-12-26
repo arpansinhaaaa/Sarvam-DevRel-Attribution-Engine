@@ -3,15 +3,24 @@ import { NextResponse } from "next/server";
 import { getCampaignSourceBySlug } from "@/db/services/campaigns";
 import { buildTrackingUrl } from "@/lib/campaigns";
 import { getServerEnv } from "@/lib/env";
+import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 /** PNG QR code for a campaign source tracking link. */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
+  const ip = clientIpFromHeaders(request.headers);
+  const limit = checkRateLimit(`qr:${ip}`, 60, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many QR code requests. Try again shortly." },
+      { status: 429 },
+    );
+  }
   const source = await getCampaignSourceBySlug(slug);
   if (!source) {
     return NextResponse.json(

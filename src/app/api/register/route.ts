@@ -61,7 +61,14 @@ export async function POST(request: Request) {
   const match = cookieHeader.match(
     new RegExp(`(?:^|; )${VISITOR_COOKIE}=([^;]+)`),
   );
-  const visitorAnonymousId = match ? decodeURIComponent(match[1]) : null;
+  let visitorAnonymousId: string | null = null;
+  if (match) {
+    try {
+      visitorAnonymousId = decodeURIComponent(match[1]);
+    } catch {
+      visitorAnonymousId = null;
+    }
+  }
 
   try {
     const result = await registerDeveloper({

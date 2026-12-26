@@ -1,7 +1,8 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   attributionRecords,
+  campaigns,
   canonicalEvents,
   registrations,
 } from "@/db/schema";
@@ -10,6 +11,8 @@ import {
   type Touchpoint,
 } from "@/lib/attribution";
 import type { AttributionModel } from "@/lib/campaigns";
+
+export class AttributionValidationError extends Error {}
 
 export const DEFAULT_CONVERSION_EVENTS = [
   "developer_account_created",
@@ -25,6 +28,28 @@ export type AttributionCalculationSummary = {
   unattributed: number;
 };
 
+async function assertCampaignInOrganisation(
+  organisationId: string,
+  campaignId: string,
+): Promise<void> {
+  const db = getDb();
+  const [campaign] = await db
+    .select({ id: campaigns.id })
+    .from(campaigns)
+    .where(
+      and(
+        eq(campaigns.id, campaignId),
+        eq(campaigns.organisationId, organisationId),
+      ),
+    )
+    .limit(1);
+  if (!campaign) {
+    throw new AttributionValidationError(
+      "Campaign not found in this organisation.",
+    );
+  }
+}
+
 /**
  * Recomputes attribution records for one organisation and model from
  * stored touchpoints and canonical conversion events. Results are
@@ -33,6 +58,7 @@ export type AttributionCalculationSummary = {
  */
 export async function calculateAttributions(input: {
   organisationId: string;
+  campaignId?: string;
   model: AttributionModel;
   conversionWindowDays?: number;
   conversionEventNames?: string[];
@@ -41,6 +67,12 @@ export async function calculateAttributions(input: {
   const windowDays = input.conversionWindowDays ?? 30;
   const conversionEventNames =
     input.conversionEventNames ?? DEFAULT_CONVERSION_EVENTS;
+  if (input.campaignId) {
+    await assertCampaignInOrganisation(
+      input.organisationId,
+      input.campaignId,
+    );
+  }
 
   const [
     registrationTouches,
@@ -76,6 +108,8 @@ export async function calculateAttributions(input: {
           eq(canonicalEvents.eventName, "registration_completed"),
           sql`${canonicalEvents.participantId} is not null`,
           sql`${canonicalEvents.campaignId} is not null`,
+          ne(canonicalEvents.sourceType, "simulated"),
+          ne(canonicalEvents.verificationStatus, "simulated"),
         ),
       ),
     db
@@ -92,6 +126,8 @@ export async function calculateAttributions(input: {
           eq(canonicalEvents.eventName, "landing_page_visit"),
           sql`${canonicalEvents.participantId} is not null`,
           sql`${canonicalEvents.campaignId} is not null`,
+          ne(canonicalEvents.sourceType, "simulated"),
+          ne(canonicalEvents.verificationStatus, "simulated"),
         ),
       ),
     db
@@ -106,6 +142,8 @@ export async function calculateAttributions(input: {
           eq(canonicalEvents.organisationId, input.organisationId),
           inArray(canonicalEvents.eventName, conversionEventNames),
           sql`${canonicalEvents.participantId} is not null`,
+          ne(canonicalEvents.sourceType, "simulated"),
+          ne(canonicalEvents.verificationStatus, "simulated"),
         ),
       ),
   ]);
@@ -180,13 +218,16 @@ export async function calculateAttributions(input: {
       });
   }
 
-  const attributed = results.filter((result) => result.attributed).length;
+  const scopedResults = input.campaignId
+    ? results.filter((result) => result.campaignId === input.campaignId)
+    : results;
+  const attributed = scopedResults.filter((result) => result.attributed).length;
   return {
     model: input.model,
     conversionWindowDays: windowDays,
-    totalConversions: results.length,
+    totalConversions: scopedResults.length,
     attributed,
-    unattributed: results.length - attributed,
+    unattributed: scopedResults.length - attributed,
   };
 }
 
@@ -206,9 +247,16 @@ export type AttributionSummary = {
 
 export async function getAttributionSummary(input: {
   organisationId: string;
+  campaignId?: string;
   model: AttributionModel;
 }): Promise<AttributionSummary> {
   const db = getDb();
+  if (input.campaignId) {
+    await assertCampaignInOrganisation(
+      input.organisationId,
+      input.campaignId,
+    );
+  }
   const rows = await db
     .select({
       campaignId: attributionRecords.campaignId,
@@ -216,10 +264,19 @@ export async function getAttributionSummary(input: {
       total: sql<number>`count(*)::int`,
     })
     .from(attributionRecords)
+    .innerJoin(
+      canonicalEvents,
+      eq(attributionRecords.conversionEventId, canonicalEvents.id),
+    )
     .where(
       and(
         eq(attributionRecords.organisationId, input.organisationId),
         eq(attributionRecords.model, input.model),
+        ne(canonicalEvents.sourceType, "simulated"),
+        ne(canonicalEvents.verificationStatus, "simulated"),
+        ...(input.campaignId
+          ? [eq(attributionRecords.campaignId, input.campaignId)]
+          : []),
       ),
     )
     .groupBy(attributionRecords.campaignId, attributionRecords.campaignSourceId);

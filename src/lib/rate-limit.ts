@@ -41,9 +41,20 @@ export function resetRateLimitStore(): void {
 }
 
 export function clientIpFromHeaders(headers: Headers): string {
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp) {
+    return realIp;
+  }
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
+    const entries = forwarded
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter((entry) => entry.length > 0);
+    const lastEntry = entries[entries.length - 1];
+    if (lastEntry) {
+      return lastEntry;
+    }
   }
-  return headers.get("x-real-ip") ?? "unknown";
+  return "unknown";
 }

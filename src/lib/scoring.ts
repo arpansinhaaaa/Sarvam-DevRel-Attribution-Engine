@@ -119,15 +119,20 @@ export function normaliseWeights(
 }
 
 /**
- * Percentile rank within a cohort (0-100). Ties share a rank. A single
- * ambassador gets a neutral 50 so one record does not dominate.
+ * Percentile rank within a cohort (0-100). Ties share the same percentile
+ * using the average rank of the tied group, so tied top performers never
+ * collapse to 0. A single ambassador gets a neutral 50 so one record does
+ * not dominate.
  */
 export function percentileRank(value: number, cohort: number[]): number | null {
   const values = cohort.filter((item) => Number.isFinite(item));
   if (values.length === 0) return null;
   if (values.length === 1) return 50;
   const below = values.filter((item) => item < value).length;
-  return (below / (values.length - 1)) * 100;
+  const equal = values.filter((item) => item === value).length;
+  const averageRank = below + (equal > 0 ? (equal - 1) / 2 : -0.5);
+  const percentile = (averageRank / (values.length - 1)) * 100;
+  return Math.max(0, Math.min(100, percentile));
 }
 
 export function rateToScore(rate: number): number {
