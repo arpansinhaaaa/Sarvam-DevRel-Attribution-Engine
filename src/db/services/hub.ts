@@ -1809,9 +1809,10 @@ export async function getLeaderboards(filters: HubFilters): Promise<{
 
 export async function storeScoreSnapshots(input: {
   organisationId: string;
-  actorUserId: string;
+  actorUserId: string | null;
   from?: Date | null;
   to?: Date | null;
+  trigger?: "manual" | "cron";
 }): Promise<{ stored: number }> {
   const db = getDb();
   const [metrics, scoreConfig] = await Promise.all([
@@ -1849,7 +1850,11 @@ export async function storeScoreSnapshots(input: {
     action: "score.snapshots_stored",
     resourceType: "ambassador_score_snapshot",
     resourceId: null,
-    metadata: { stored, rubricVersion: scoreConfig.rubricVersion },
+    metadata: {
+      stored,
+      rubricVersion: scoreConfig.rubricVersion,
+      trigger: input.trigger ?? "manual",
+    },
   });
   return { stored };
 }

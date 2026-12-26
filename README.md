@@ -522,6 +522,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `ENCRYPTION_KEY` | Yes in production | Key for encrypting integration secrets. Use at least 32 characters. Falls back to `AUTH_SECRET` locally |
 | `UPSTASH_REDIS_REST_URL` | Recommended | Upstash Redis REST URL for shared rate limits. Falls back to in-memory locally |
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis REST token for shared rate limits |
+| `CRON_SECRET` | Recommended | Shared secret for Vercel Cron. Cron routes require `Authorization: Bearer <CRON_SECRET>` and return 503 when it is missing |
 | `RETENTION_EVENT_DAYS` | No | Days to keep raw canonical events. Default `365` |
 | `RETENTION_VISITOR_DAYS` | No | Days to keep visitors not seen recently. Default `180` |
 | `RETENTION_AUDIT_DAYS` | No | Days to keep audit logs. Default `730` |
@@ -697,6 +698,19 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
 | `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
 | `/api/integrations/[id]/health` | `GET` | Delivery health: last event, failure count and last error |
+| `/api/health` | `GET` | Public health check: database connectivity, version and uptime |
+| `/api/cron/daily` | `GET` | Scheduled job: store score snapshots, then apply retention cleanup |
+| `/api/cron/weekly-reports` | `GET` | Scheduled job: build the grounded weekly report for every organisation |
+
+---
+
+## Health and scheduled jobs
+
+- **Health endpoint.** `GET /api/health` returns `200` when the database responds and `503` when it does not. The body includes `status`, `version`, `commit`, `uptimeSeconds`, `timestamp` and `checks.database`. Connection errors are not exposed.
+- **Cron authentication.** Every `/api/cron/*` route requires `Authorization: Bearer <CRON_SECRET>`. Vercel sends this header automatically when `CRON_SECRET` is set. Without the variable the routes return `503`; with a wrong token they return `401`.
+- **Daily job.** `/api/cron/daily` runs at `02:00 UTC` (`07:30 IST`). It stores score snapshots for every organisation, then applies the retention policy. Snapshots run first so they include data that cleanup is about to remove.
+- **Weekly reports.** `/api/cron/weekly-reports` runs on Monday at `04:00 UTC` (`09:30 IST`) and builds the grounded weekly report for every organisation. Delivery is added separately; the response carries the summaries.
+- **Vercel plan limit.** `vercel.json` defines two cron entries so the project stays within the Vercel Hobby limit of two cron jobs. The daily entry combines snapshots and cleanup.
 
 ---
 

@@ -95,9 +95,10 @@ export type RetentionResult = {
  */
 export async function applyRetentionPolicy(input: {
   organisationId: string;
-  actorUserId: string;
+  actorUserId: string | null;
   now?: Date;
   policy?: RetentionPolicy;
+  trigger?: "manual" | "cron";
 }): Promise<RetentionResult> {
   const db = getDb();
   const now = input.now ?? new Date();
@@ -171,7 +172,7 @@ export async function applyRetentionPolicy(input: {
       action: "retention.applied",
       resourceType: "organisation",
       resourceId: input.organisationId,
-      metadata: { policy, counts },
+      metadata: { policy, counts, trigger: input.trigger ?? "manual" },
     });
     await tx.insert(deletionAuditLogs).values({
       organisationId: input.organisationId,
@@ -179,7 +180,7 @@ export async function applyRetentionPolicy(input: {
       action: "retention.applied",
       resourceType: "organisation",
       resourceId: input.organisationId,
-      metadata: { policy, counts },
+      metadata: { policy, counts, trigger: input.trigger ?? "manual" },
     });
 
     return counts;
