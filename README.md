@@ -94,6 +94,7 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Analytics** (`/app/analytics`) with monthly and quarterly performance, retention cohorts and status changes.
 - **Weekly report** (`/app/reports`) that exports grounded JSON and a ready-to-paste prompt for a Sarvam CoWork weekly report agent.
 - **Integrations** (`/app/integrations`) with a universal signed webhook, API usage connector, SDK, custom connector, GitHub OAuth and a Sarvam CoWork agent type.
+- **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app.
 - **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
 - **Settings** (`/app/settings`, `/app/settings/activation`) for potential score weights, score snapshots and activation definitions.
 
@@ -565,6 +566,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 │   │   ├── schema/               Drizzle table definitions
 │   │   └── services/             Database services
 │   └── lib/                      Pure logic: scoring, attribution, telemetry, cowork
+├── packages/
+│   └── sdk/                      @devrel-attribution/sdk server-side TypeScript SDK
 ├── scripts/                      Geography and demo seeds
 ├── tests/unit/                   Vitest unit tests
 └── drizzle/                      SQL migrations
