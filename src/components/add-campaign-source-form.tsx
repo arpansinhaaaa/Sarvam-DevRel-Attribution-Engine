@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import CopyButton from "@/components/copy-button";
 
 export default function AddCampaignSourceForm({
@@ -18,38 +18,50 @@ export default function AddCampaignSourceForm({
   const [trackingUrl, setTrackingUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     setTrackingUrl(null);
-    const response = await fetch(`/api/campaigns/${campaignId}/sources`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        organisationId,
-        label,
-        ...(channel.trim() ? { channel: channel.trim() } : {}),
-        ...(destinationPath.trim()
-          ? { destinationPath: destinationPath.trim() }
-          : {}),
-      }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not add the campaign source.");
-      return;
+    try {
+      const response = await fetch(`/api/campaigns/${campaignId}/sources`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organisationId,
+          label,
+          ...(channel.trim() ? { channel: channel.trim() } : {}),
+          ...(destinationPath.trim()
+            ? { destinationPath: destinationPath.trim() }
+            : {}),
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not add the campaign source.");
+        submittingRef.current = false;
+        setPending(false);
+        return;
+      }
+      const body = (await response.json()) as { trackingUrl: string };
+      setTrackingUrl(body.trackingUrl);
+      setLabel("");
+      setChannel("");
+      setDestinationPath("");
+      submittingRef.current = false;
+      setPending(false);
+      router.refresh();
+    } catch {
+      setError("Could not add the campaign source. Check your connection and try again.");
+      submittingRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as { trackingUrl: string };
-    setTrackingUrl(body.trackingUrl);
-    setLabel("");
-    setChannel("");
-    setDestinationPath("");
-    router.refresh();
   }
 
   const inputClass =

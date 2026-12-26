@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import VoiceNoteButton from "@/components/voice-note-button";
 import { CAMPAIGN_TYPES } from "@/lib/campaigns";
 import { istLocalInputToIso } from "@/lib/format";
@@ -23,9 +23,12 @@ export default function CreateCampaignForm({
   const [conversionWindowDays, setConversionWindowDays] = useState("30");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
     const payload: Record<string, unknown> = {
@@ -45,22 +48,31 @@ export default function CreateCampaignForm({
     }
     if (budgetAmount.trim()) payload.budgetAmount = budgetAmount.trim();
 
-    const response = await fetch("/api/campaigns", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not create the campaign.");
-      return;
+    try {
+      const response = await fetch("/api/campaigns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not create the campaign.");
+        submittingRef.current = false;
+        setPending(false);
+        return;
+      }
+      const body = (await response.json()) as { id: string };
+      // Keep the button disabled until navigation finishes so a slow
+      // transition cannot trigger a second create request.
+      router.push(`/app/campaigns/${body.id}`);
+      router.refresh();
+    } catch {
+      setError("Could not create the campaign. Check your connection and try again.");
+      submittingRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as { id: string };
-    router.push(`/app/campaigns/${body.id}`);
-    router.refresh();
   }
 
   const inputClass =

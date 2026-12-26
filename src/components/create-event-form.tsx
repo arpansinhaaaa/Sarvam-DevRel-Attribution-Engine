@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { EVENT_TYPES } from "@/lib/events";
 import { istLocalInputToIso } from "@/lib/format";
 import type {
@@ -50,6 +50,7 @@ export default function CreateEventForm({
   const [asDraft, setAsDraft] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
 
   const filteredCities = useMemo(
     () => (stateId ? cities.filter((city) => city.stateId === stateId) : cities),
@@ -67,6 +68,8 @@ export default function CreateEventForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError(null);
 
@@ -96,23 +99,32 @@ export default function CreateEventForm({
       if (asDraft) payload.asDraft = true;
     }
 
-    const response = await fetch("/api/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not create the event.");
-      return;
+    try {
+      const response = await fetch("/api/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not create the event.");
+        submittingRef.current = false;
+        setPending(false);
+        return;
+      }
+      const body = (await response.json()) as { id: string };
+      const base = mode === "devrel" ? "/app/events" : "/ambassador/events";
+      // Keep the button disabled until navigation finishes so a slow
+      // transition cannot trigger a second create request.
+      router.push(`${base}/${body.id}`);
+      router.refresh();
+    } catch {
+      setError("Could not create the event. Check your connection and try again.");
+      submittingRef.current = false;
+      setPending(false);
     }
-    const body = (await response.json()) as { id: string };
-    const base = mode === "devrel" ? "/app/events" : "/ambassador/events";
-    router.push(`${base}/${body.id}`);
-    router.refresh();
   }
 
   const inputClass =
