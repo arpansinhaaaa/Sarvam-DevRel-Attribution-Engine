@@ -369,9 +369,14 @@ export default function HomePage() {
             <Link href="/login" className={`${textButton} ${controlType}`}>
               Sign in
             </Link>
-            <Link href="/app" className={`${textButton} ${controlType}`}>
+            <a
+              href="https://drive.google.com/file/d/1LhDiVpeUNh7fU665Cg0vY-aCXtzSjlIV/view?usp=sharing"
+              target="_blank"
+              rel="noreferrer"
+              className={`${textButton} ${controlType}`}
+            >
               Open demo
-            </Link>
+            </a>
             <Link href="/signup" className={`${primary} ${controlType}`}>
               Create workspace
             </Link>

@@ -284,12 +284,14 @@ export function HomeActions({ className = "" }: { className?: string }) {
       >
         Create your workspace <Icon name="arrow" size={20} tone="filled" />
       </Link>
-      <Link
-        href="/app"
+      <a
+        href="https://drive.google.com/file/d/1LhDiVpeUNh7fU665Cg0vY-aCXtzSjlIV/view?usp=sharing"
+        target="_blank"
+        rel="noreferrer"
         className={`${secondary} text-[15px]! leading-[1.6]!`}
       >
         Open demo
-      </Link>
+      </a>
     </div>
   );
 }
