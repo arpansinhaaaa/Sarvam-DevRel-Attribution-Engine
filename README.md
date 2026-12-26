@@ -459,7 +459,7 @@ npm install
 cp .env.example .env.local
 ```
 
-Fill in at least `DATABASE_URL`, `AUTH_SECRET` and `AUTH_URL`. Empty values count as unset, so the app still starts in demo mode without third-party keys.
+Fill in at least `DATABASE_URL`, `AUTH_SECRET` and `APP_URL`. Empty values count as unset, so the app still starts in demo mode without third-party keys. In production the server fails fast at startup unless `DATABASE_URL`, `AUTH_SECRET`, `APP_URL` and `ENCRYPTION_KEY` are set.
 
 ### 3. Apply database migrations
 
@@ -515,11 +515,12 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 
 | Variable | Required | What it is |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `AUTH_SECRET` | Yes | Secret for session signing. Use at least 32 characters |
-| `AUTH_URL` | Yes | Public URL of the app, for example `http://localhost:3000` |
-| `APP_URL` | No | Public URL used in webhook examples. Defaults to `http://localhost:3000` |
-| `ENCRYPTION_KEY` | Recommended | Key for encrypting integration secrets. Falls back to `AUTH_SECRET` |
+| `DATABASE_URL` | Yes | PostgreSQL connection string. Required in production |
+| `AUTH_SECRET` | Yes | Secret for session signing. Use at least 32 characters. Required in production |
+| `APP_URL` | Yes in production | Public URL of the app, for example `https://your-domain.com`. Defaults to `http://localhost:3000` locally |
+| `ENCRYPTION_KEY` | Yes in production | Key for encrypting integration secrets. Use at least 32 characters. Falls back to `AUTH_SECRET` locally |
+| `UPSTASH_REDIS_REST_URL` | Recommended | Upstash Redis REST URL for shared rate limits. Falls back to in-memory locally |
+| `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis REST token for shared rate limits |
 | `GITHUB_CLIENT_ID` | No | GitHub OAuth client ID |
 | `GITHUB_CLIENT_SECRET` | No | GitHub OAuth client secret |
 | `SARVAM_API_KEY` | No | Sarvam API key. Server-side only. Never use `NEXT_PUBLIC_` |

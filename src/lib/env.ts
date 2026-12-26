@@ -4,7 +4,7 @@ const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().min(1).optional(),
   AUTH_SECRET: z.string().min(32).optional(),
-  AUTH_URL: z.string().url().optional(),
+  BETTER_AUTH_SECRET: z.string().min(32).optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
   GITHUB_CLIENT_ID: z.string().min(1).optional(),
   GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
@@ -56,4 +56,105 @@ export function getServerEnv(): ServerEnv {
 export function isDatabaseConfigured(): boolean {
   const value = process.env.DATABASE_URL;
   return typeof value === "string" && value.length > 0;
+}
+
+export type ProductionEnvIssue = {
+  key: string;
+  message: string;
+};
+
+/**
+ * Lists the environment problems that must stop a production server from
+ * starting. Returns an empty list outside production so local demo mode and
+ * tests keep working without credentials.
+ */
+export function collectProductionEnvIssues(
+  env: NodeJS.ProcessEnv = process.env,
+): ProductionEnvIssue[] {
+  if (env.NODE_ENV !== "production") {
+    return [];
+  }
+  const issues: ProductionEnvIssue[] = [];
+
+  const databaseUrl = env.DATABASE_URL?.trim();
+  if (!databaseUrl) {
+    issues.push({
+      key: "DATABASE_URL",
+      message: "DATABASE_URL is required in production.",
+    });
+  } else if (!/^postgres(ql)?:\/\//.test(databaseUrl)) {
+    issues.push({
+      key: "DATABASE_URL",
+      message:
+        "DATABASE_URL must be a postgres:// or postgresql:// connection string.",
+    });
+  }
+
+  const authSecret = (env.AUTH_SECRET ?? env.BETTER_AUTH_SECRET)?.trim();
+  if (!authSecret || authSecret.length < 32) {
+    issues.push({
+      key: "AUTH_SECRET",
+      message: "AUTH_SECRET must be set to at least 32 characters in production.",
+    });
+  }
+
+  const appUrl = env.APP_URL?.trim();
+  if (!appUrl) {
+    issues.push({
+      key: "APP_URL",
+      message: "APP_URL is required in production.",
+    });
+  } else {
+    try {
+      const parsed = new URL(appUrl);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        issues.push({
+          key: "APP_URL",
+          message: "APP_URL must be an http(s) URL.",
+        });
+      } else if (
+        parsed.hostname === "localhost" ||
+        parsed.hostname === "127.0.0.1"
+      ) {
+        issues.push({
+          key: "APP_URL",
+          message:
+            "APP_URL must be the public production URL, not localhost.",
+        });
+      }
+    } catch {
+      issues.push({
+        key: "APP_URL",
+        message: "APP_URL must be a valid URL.",
+      });
+    }
+  }
+
+  const encryptionKey = env.ENCRYPTION_KEY?.trim();
+  if (!encryptionKey || encryptionKey.length < 32) {
+    issues.push({
+      key: "ENCRYPTION_KEY",
+      message:
+        "ENCRYPTION_KEY must be set to at least 32 characters in production.",
+    });
+  }
+
+  return issues;
+}
+
+/**
+ * Fails fast at server startup when production is misconfigured, instead of
+ * silently falling back to localhost URLs or development secrets.
+ */
+export function validateProductionEnv(
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  const issues = collectProductionEnvIssues(env);
+  if (issues.length === 0) {
+    return;
+  }
+  const details = issues
+    .map((issue) => `- ${issue.key}: ${issue.message}`)
+    .join("\n");
+  throw new Error(`Production environment is not configured correctly:\n${details}`);
 }
