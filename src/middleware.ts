@@ -1,0 +1,77 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+/**
+ * Routes that must never be stored in a shared or browser cache because they
+ * contain private workspace data, auth state or invite tokens.
+ */
+const NO_STORE_PREFIXES = [
+  "/app",
+  "/ambassador",
+  "/api",
+  "/login",
+  "/signup",
+  "/invite",
+  "/register",
+];
+
+/** Public QR images are safe to cache and are excluded from no-store. */
+const PUBLIC_CACHE_PATHS = [/^\/api\/tracking\/[^/]+\/qr$/];
+
+/** Routes that must not be indexed by search engines. */
+const NOINDEX_PREFIXES = [
+  "/app",
+  "/ambassador",
+  "/api",
+  "/login",
+  "/signup",
+  "/invite",
+  "/register",
+];
+
+function matchesPrefix(pathname: string, prefixes: string[]): boolean {
+  return prefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const response = NextResponse.next();
+
+  // Security headers for every response.
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(self), geolocation=()",
+  );
+  response.headers.set(
+    "Content-Security-Policy",
+    "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  );
+  if (process.env.NODE_ENV === "production") {
+    response.headers.set(
+      "Strict-Transport-Security",
+      "max-age=63072000; includeSubDomains; preload",
+    );
+  }
+
+  const isPublicCache = PUBLIC_CACHE_PATHS.some((pattern) =>
+    pattern.test(pathname),
+  );
+  if (matchesPrefix(pathname, NO_STORE_PREFIXES) && !isPublicCache) {
+    response.headers.set("Cache-Control", "no-store, max-age=0");
+  }
+  if (matchesPrefix(pathname, NOINDEX_PREFIXES)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)",
+  ],
+};

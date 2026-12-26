@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  // Do not advertise the framework version in response headers.
+  poweredByHeader: false,
+};
 
 export default nextConfig;
