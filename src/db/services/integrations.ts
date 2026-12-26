@@ -7,6 +7,15 @@ import {
   hashToken,
   timingSafeEqualHex,
 } from "@/lib/crypto";
+import {
+  defaultCustomConnectorConfig,
+  decryptCustomConnectorConfig,
+  encryptCustomConnectorConfig,
+  resolveCustomConnectorConfig,
+  sanitiseCustomConnectorConfig,
+  type CustomConnectorConfig,
+  type SanitisedCustomConnectorConfig,
+} from "@/lib/connectors/adapter";
 import { generateOpaqueToken } from "@/lib/slugs";
 import { CANONICAL_EVENT_NAMES } from "@/lib/telemetry";
 
@@ -31,6 +40,7 @@ export async function createIntegration(input: {
   provider: IntegrationProvider;
   name: string;
   allowedEventNames?: string[];
+  configuration?: CustomConnectorConfig;
 }): Promise<{ id: string; secret: string }> {
   const db = getDb();
   const secret = generateOpaqueToken(32);
@@ -40,6 +50,12 @@ export async function createIntegration(input: {
     input.allowedEventNames && input.allowedEventNames.length > 0
       ? input.allowedEventNames
       : [...CANONICAL_EVENT_NAMES];
+  const configuration =
+    input.configuration ??
+    (input.provider === "custom" ? defaultCustomConnectorConfig() : null);
+  const encryptedConfiguration = configuration
+    ? encryptCustomConnectorConfig(configuration)
+    : null;
 
   return db.transaction(async (tx) => {
     const [integration] = await tx
@@ -52,6 +68,7 @@ export async function createIntegration(input: {
         secretHash,
         encryptedSecret,
         allowedEventNames,
+        encryptedConfiguration,
       })
       .returning({ id: integrations.id });
 
@@ -105,6 +122,7 @@ export async function listIntegrations(
 export type IntegrationDetail = IntegrationListRow & {
   organisationId: string;
   revokedAt: Date | null;
+  configuration: SanitisedCustomConnectorConfig | null;
 };
 
 export async function getIntegration(input: {
@@ -123,6 +141,7 @@ export async function getIntegration(input: {
       createdAt: integrations.createdAt,
       revokedAt: integrations.revokedAt,
       allowedEventNames: integrations.allowedEventNames,
+      encryptedConfiguration: integrations.encryptedConfiguration,
       eventCount: sql<number>`(
         select count(*)::int from canonical_events ce
         where ce.integration_id = "integrations"."id"
@@ -141,7 +160,16 @@ export async function getIntegration(input: {
       "Integration not found in this organisation.",
     );
   }
-  return row;
+  const { encryptedConfiguration, ...rest } = row;
+  return {
+    ...rest,
+    configuration:
+      row.provider === "custom"
+        ? sanitiseCustomConnectorConfig(
+            resolveCustomConnectorConfig(encryptedConfiguration),
+          )
+        : null,
+  };
 }
 
 export async function rotateIntegrationSecret(input: {
@@ -222,6 +250,7 @@ export type WebhookIntegration = {
   name: string;
   allowedEventNames: string[];
   secret: string;
+  configuration: CustomConnectorConfig | null;
 };
 
 /**
@@ -242,6 +271,7 @@ export async function getActiveWebhookIntegration(
       allowedEventNames: integrations.allowedEventNames,
       encryptedSecret: integrations.encryptedSecret,
       secretHash: integrations.secretHash,
+      encryptedConfiguration: integrations.encryptedConfiguration,
     })
     .from(integrations)
     .where(eq(integrations.id, integrationId))
@@ -259,6 +289,7 @@ export async function getActiveWebhookIntegration(
     name: row.name,
     allowedEventNames: row.allowedEventNames,
     secret: decryptSecret(row.encryptedSecret),
+    configuration: decryptCustomConnectorConfig(row.encryptedConfiguration),
   };
 }
 
@@ -277,4 +308,119 @@ export async function verifyIntegrationKey(
     return false;
   }
   return timingSafeEqualHex(hashToken(presentedSecret), row.secretHash);
+}
+
+export async function getIntegrationConfiguration(input: {
+  organisationId: string;
+  integrationId: string;
+}): Promise<CustomConnectorConfig | null> {
+  const db = getDb();
+  const [row] = await db
+    .select({ encryptedConfiguration: integrations.encryptedConfiguration })
+    .from(integrations)
+    .where(
+      and(
+        eq(integrations.id, input.integrationId),
+        eq(integrations.organisationId, input.organisationId),
+      ),
+    )
+    .limit(1);
+  if (!row) {
+    throw new IntegrationNotFoundError(
+      "Integration not found in this organisation.",
+    );
+  }
+  return decryptCustomConnectorConfig(row.encryptedConfiguration);
+}
+
+export async function updateIntegrationConfiguration(input: {
+  organisationId: string;
+  integrationId: string;
+  actorUserId: string;
+  configuration: CustomConnectorConfig;
+}): Promise<SanitisedCustomConnectorConfig> {
+  const db = getDb();
+  const encryptedConfiguration = encryptCustomConnectorConfig(
+    input.configuration,
+  );
+  return db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(integrations)
+      .set({ encryptedConfiguration })
+      .where(
+        and(
+          eq(integrations.id, input.integrationId),
+          eq(integrations.organisationId, input.organisationId),
+        ),
+      )
+      .returning({ id: integrations.id });
+    if (!updated) {
+      throw new IntegrationNotFoundError(
+        "Integration not found in this organisation.",
+      );
+    }
+    await tx.insert(auditLogs).values({
+      organisationId: input.organisationId,
+      actorUserId: input.actorUserId,
+      action: "integration.configuration_updated",
+      resourceType: "integration",
+      resourceId: input.integrationId,
+      metadata: {
+        authType: input.configuration.auth.type,
+        mappingCount: input.configuration.eventMappings.length,
+      },
+    });
+    return sanitiseCustomConnectorConfig(input.configuration);
+  });
+}
+
+export async function setIntegrationStatus(input: {
+  organisationId: string;
+  integrationId: string;
+  actorUserId: string;
+  status: "active" | "inactive";
+}): Promise<void> {
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ status: integrations.status })
+      .from(integrations)
+      .where(
+        and(
+          eq(integrations.id, input.integrationId),
+          eq(integrations.organisationId, input.organisationId),
+        ),
+      )
+      .limit(1);
+    if (!existing) {
+      throw new IntegrationNotFoundError(
+        "Integration not found in this organisation.",
+      );
+    }
+    if (existing.status === "revoked") {
+      throw new IntegrationValidationError(
+        "A revoked integration cannot be reactivated. Create a new integration instead.",
+      );
+    }
+    await tx
+      .update(integrations)
+      .set({ status: input.status })
+      .where(
+        and(
+          eq(integrations.id, input.integrationId),
+          eq(integrations.organisationId, input.organisationId),
+        ),
+      );
+    await tx.insert(auditLogs).values({
+      organisationId: input.organisationId,
+      actorUserId: input.actorUserId,
+      action:
+        input.status === "active"
+          ? "integration.activated"
+          : "integration.deactivated",
+      resourceType: "integration",
+      resourceId: input.integrationId,
+      metadata: {},
+    });
+  });
 }

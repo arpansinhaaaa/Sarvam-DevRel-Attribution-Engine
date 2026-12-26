@@ -35,6 +35,9 @@ export type IntegrationSetupGuideProps = {
   exampleCurl: string;
   sdkSnippet: string;
   eventExamples: IntegrationEventExample[];
+  authType?: "signature" | "bearer";
+  showSdk?: boolean;
+  customConnector?: boolean;
 };
 
 const TROUBLESHOOTING = [
@@ -106,6 +109,9 @@ export function IntegrationSetupGuide({
   exampleCurl,
   sdkSnippet,
   eventExamples,
+  authType = "signature",
+  showSdk = true,
+  customConnector = false,
 }: IntegrationSetupGuideProps) {
   return (
     <div className="space-y-6">
@@ -175,7 +181,11 @@ export function IntegrationSetupGuide({
       <div id="step-1" className="scroll-mt-24">
         <SectionCard
           title="Step 1: Copy the endpoint and save the secret"
-          description="Send events to this URL from your backend. Sign every request with HMAC-SHA256 over `${timestamp}.${rawBody}` using the integration secret."
+          description={
+            authType === "bearer"
+              ? "Send events to this URL from your backend. Send Authorization: Bearer <token> with every request."
+              : "Send events to this URL from your backend. Sign every request with HMAC-SHA256 over `${timestamp}.${rawBody}` using the integration secret."
+          }
         >
           <div className="flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 break-all rounded-control border border-border bg-page px-3 py-2 text-xs text-ink">
@@ -240,15 +250,23 @@ export function IntegrationSetupGuide({
             <article className="flex min-w-0 flex-col rounded-panel border border-border bg-surface p-4 shadow-card">
               <div className="flex items-center gap-2">
                 <Icon name="link" size={18} />
-                <h3 className="text-sm font-semibold text-ink">Signed cURL</h3>
+                <h3 className="text-sm font-semibold text-ink">
+                  {authType === "bearer" ? "Bearer cURL" : "Signed cURL"}
+                </h3>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                Replace INTEGRATION_SECRET with the secret you saved. The
-                signature is HMAC-SHA256 over{" "}
-                <code className="rounded bg-page px-1 py-0.5 text-xs">
-                  {"${timestamp}.${rawBody}"}
-                </code>
-                .
+                {authType === "bearer" ? (
+                  "Replace CONNECTOR_TOKEN with the bearer token you saved."
+                ) : (
+                  <>
+                    Replace INTEGRATION_SECRET with the secret you saved. The
+                    signature is HMAC-SHA256 over{" "}
+                    <code className="rounded bg-page px-1 py-0.5 text-xs">
+                      {"${timestamp}.${rawBody}"}
+                    </code>
+                    .
+                  </>
+                )}
               </p>
               <pre className="mt-3 flex-1 overflow-x-auto rounded-control bg-ink p-3 text-xs text-surface">
                 {exampleCurl}
@@ -258,24 +276,27 @@ export function IntegrationSetupGuide({
               </div>
             </article>
 
-            <article className="flex min-w-0 flex-col rounded-panel border border-border bg-surface p-4 shadow-card">
-              <div className="flex items-center gap-2">
-                <Icon name="integrations" size={18} />
-                <h3 className="text-sm font-semibold text-ink">
-                  TypeScript SDK
-                </h3>
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                Use @devrel-attribution/sdk on your server. It signs every
-                request, retries transient failures and keeps the same event id.
-              </p>
-              <pre className="mt-3 flex-1 overflow-x-auto rounded-control bg-ink p-3 text-xs text-surface">
-                {sdkSnippet}
-              </pre>
-              <div className="mt-3">
-                <CopyButton value={sdkSnippet} label="Copy SDK code" />
-              </div>
-            </article>
+            {showSdk ? (
+              <article className="flex min-w-0 flex-col rounded-panel border border-border bg-surface p-4 shadow-card">
+                <div className="flex items-center gap-2">
+                  <Icon name="integrations" size={18} />
+                  <h3 className="text-sm font-semibold text-ink">
+                    TypeScript SDK
+                  </h3>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  Use @devrel-attribution/sdk on your server. It signs every
+                  request, retries transient failures and keeps the same event
+                  id.
+                </p>
+                <pre className="mt-3 flex-1 overflow-x-auto rounded-control bg-ink p-3 text-xs text-surface">
+                  {sdkSnippet}
+                </pre>
+                <div className="mt-3">
+                  <CopyButton value={sdkSnippet} label="Copy SDK code" />
+                </div>
+              </article>
+            ) : null}
 
             <article className="flex min-w-0 flex-col rounded-panel border border-border bg-surface p-4 shadow-card">
               <div className="flex items-center gap-2">
@@ -302,7 +323,11 @@ export function IntegrationSetupGuide({
       <div id="step-3" className="scroll-mt-24">
         <SectionCard
           title="Step 3: Send these events"
-          description="Use the exact event names. Unknown names are rejected. Copy an example payload and replace the ids and timestamp."
+          description={
+            customConnector
+              ? "Send the external event names you mapped in the custom connector configuration. The table shows the BuildTrail event each mapping produces."
+              : "Use the exact event names. Unknown names are rejected. Copy an example payload and replace the ids and timestamp."
+          }
         >
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">

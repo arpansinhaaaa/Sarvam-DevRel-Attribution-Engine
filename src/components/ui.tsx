@@ -293,6 +293,7 @@ const STATUS_STATES: Record<string, BadgeState> = {
   completed: "success",
   verified: "success",
   pending: "warning",
+  processing: "warning",
   submitted: "warning",
   under_review: "warning",
   changes_requested: "warning",

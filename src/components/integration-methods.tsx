@@ -88,18 +88,18 @@ const METHODS: Method[] = [
   {
     name: "Custom platform connector",
     description:
-      "Bring your own adapter, auth and event mapping. Use the universal webhook until this is ready.",
-    status: "coming_soon",
-    actionLabel: "Coming soon",
-    href: null,
+      "Bring your own adapter, authentication and event mapping for your platform.",
+    status: "available",
+    actionLabel: "Create integration",
+    href: "#create-integration",
   },
   {
     name: "CSV import",
     description:
-      "Upload a spreadsheet with column mapping and preview. Coming soon.",
-    status: "coming_soon",
-    actionLabel: "Coming soon",
-    href: null,
+      "Upload a spreadsheet with column mapping, preview and validation.",
+    status: "available",
+    actionLabel: "Open CSV import",
+    href: "/app/import",
   },
 ];
 

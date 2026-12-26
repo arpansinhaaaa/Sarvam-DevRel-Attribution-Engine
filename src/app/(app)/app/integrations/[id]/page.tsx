@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import CustomConnectorForm from "@/components/custom-connector-form";
 import IntegrationActions from "@/components/integration-actions";
 import { IntegrationSetupGuide } from "@/components/integration-setup-guide";
 import {
@@ -23,6 +24,8 @@ import {
 } from "@/db/services/telemetry";
 import { getServerEnv } from "@/lib/env";
 import { formatDateTime } from "@/lib/format";
+import { DEFAULT_CUSTOM_EVENT_MAPPINGS } from "@/lib/connectors/adapter";
+import { CANONICAL_EVENT_NAMES } from "@/lib/telemetry";
 import { canManageIntegrations } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
@@ -85,6 +88,16 @@ export default async function IntegrationDetailPage({
   const canManage = canManageIntegrations(membership.role);
   const baseUrl = getServerEnv().APP_URL.replace(/\/$/, "");
   const endpoint = `${baseUrl}/api/integrations/${integration.id}/events`;
+  const isCustom = integration.provider === "custom";
+  const customEndpoint = `${baseUrl}/api/integrations/${integration.id}/custom-events`;
+  const health =
+    integration.status === "revoked"
+      ? "revoked"
+      : integration.status === "inactive"
+        ? "inactive"
+        : integration.lastEventAt
+          ? "healthy"
+          : "waiting";
   const hasTestEvent = recentEvents.some((event) => event.metadata.test === true);
   const hasRealEvent = recentEvents.some((event) => event.metadata.test !== true);
 
@@ -187,6 +200,64 @@ await client.sendEvent({
     },
   ];
 
+  const customEventMappings = integration.configuration?.eventMappings ?? [];
+  const customAuthType = integration.configuration?.auth.type ?? "signature";
+  const guideEndpoint = isCustom ? customEndpoint : endpoint;
+  const guideExamplePayload = isCustom
+    ? JSON.stringify(
+        {
+          event:
+            customEventMappings[0]?.externalEventName ?? "api_key_created",
+          event_id: "evt_example_001",
+          occurred_at: new Date().toISOString(),
+          environment: "production",
+          metadata: { product: "speech" },
+        },
+        null,
+        2,
+      )
+    : examplePayload;
+  const guideExampleCurl = isCustom
+    ? customAuthType === "bearer"
+      ? `curl -X POST "${customEndpoint}" \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer $CONNECTOR_TOKEN" \\
+  -d '${JSON.stringify({
+    event: customEventMappings[0]?.externalEventName ?? "api_key_created",
+    event_id: "evt_example_001",
+    occurred_at: new Date().toISOString(),
+  })}'`
+      : `TS=$(date +%s)
+BODY='${JSON.stringify({
+    event: customEventMappings[0]?.externalEventName ?? "api_key_created",
+    event_id: "evt_example_001",
+    occurred_at: new Date().toISOString(),
+  })}'
+SIG=$(printf '%s' "$TS.$BODY" | openssl dgst -sha256 -hmac "$INTEGRATION_SECRET" | awk '{print $2}')
+curl -X POST "${customEndpoint}" \\
+  -H "Content-Type: application/json" \\
+  -H "x-devrel-timestamp: $TS" \\
+  -H "x-devrel-signature: sha256=$SIG" \\
+  -d "$BODY"`
+    : exampleCurl;
+  const guideEventExamples = isCustom
+    ? customEventMappings.map((mapping) => ({
+        eventName: mapping.externalEventName,
+        when: `Maps to ${mapping.canonicalEventName}.`,
+        payload: JSON.stringify(
+          {
+            event: mapping.externalEventName,
+            event_id: `evt_${mapping.canonicalEventName}_001`,
+            occurred_at: new Date().toISOString(),
+            environment: "production",
+            metadata: {},
+          },
+          null,
+          2,
+        ),
+      }))
+    : eventExamples;
+
   return (
     <div className="max-w-5xl space-y-8">
       <div>
@@ -244,8 +315,20 @@ await client.sendEvent({
         </Alert>
       ) : null}
 
+      {isCustom && integration.configuration ? (
+        <CustomConnectorForm
+          integrationId={integration.id}
+          organisationId={membership.organisationId}
+          endpoint={customEndpoint}
+          health={health}
+          initialConfiguration={integration.configuration}
+          defaultMappings={DEFAULT_CUSTOM_EVENT_MAPPINGS}
+          canonicalEventNames={CANONICAL_EVENT_NAMES}
+        />
+      ) : null}
+
       <IntegrationSetupGuide
-        endpoint={endpoint}
+        endpoint={guideEndpoint}
         integrationId={integration.id}
         integrationName={integration.name}
         provider={integration.provider}
@@ -255,10 +338,13 @@ await client.sendEvent({
         hasRealEvent={hasRealEvent}
         canManage={canManage}
         productEvents={productEvents}
-        examplePayload={examplePayload}
-        exampleCurl={exampleCurl}
+        examplePayload={guideExamplePayload}
+        exampleCurl={guideExampleCurl}
         sdkSnippet={sdkSnippet}
-        eventExamples={eventExamples}
+        eventExamples={guideEventExamples}
+        authType={isCustom ? customAuthType : "signature"}
+        showSdk={!isCustom}
+        customConnector={isCustom}
       />
 
       {canManage ? (

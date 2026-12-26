@@ -93,7 +93,8 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **India geography explorer** (`/app/geography`) with a schematic state and UT tile map, plus city and college tables.
 - **Analytics** (`/app/analytics`) with monthly and quarterly performance, product usage cards, retention cohorts and status changes.
 - **Weekly report** (`/app/reports`) that exports grounded JSON and a ready-to-paste prompt for a Sarvam CoWork weekly report agent.
-- **Integrations** (`/app/integrations`) with a universal signed webhook, API usage connector, SDK, custom connector, GitHub OAuth and a Sarvam CoWork agent type.
+- **Integrations** (`/app/integrations`) with a universal signed webhook, API usage connector, SDK, custom platform connector (auth configuration, event mapping, test connection, health status, activate/deactivate), GitHub OAuth and a Sarvam CoWork agent type.
+- **CSV import** (`/app/import`) with upload, column mapping, preview, validation, import history, error reporting and imported provenance.
 - **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app.
 - **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
 - **Settings** (`/app/settings`, `/app/settings/activation`) for potential score weights, score snapshots and activation definitions.
@@ -610,8 +611,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Documents | `/app/documents` | Document AI (Sarvam Vision) parsing for images, PDFs and CSV |
 | Voice Agent | `/app/voice-agent` | Saaras + Sarvam 105B + Mayura/Sarvam Translate + Bulbul loop |
 | Content Studio | `/app/content-studio` | Content drafting with Sarvam 105B and translation |
-| Integrations | `/app/integrations` | Create integrations, recent activity, GitHub and CoWork cards |
-| Integration setup | `/app/integrations/[id]` | Endpoint, secret, test event |
+| Integrations | `/app/integrations` | Create integrations, method guide, recent activity, GitHub and CoWork cards |
+| Integration setup | `/app/integrations/[id]` | Setup checklist, endpoint, secret, test event, custom connector configuration |
+| CSV import | `/app/import` | Upload, column mapping, preview, validation, import history and errors |
 | GitHub | `/app/integrations/github` | OAuth, repository picker, demo mode |
 | CoWork | `/app/integrations/cowork` | Three connection paths and commands |
 | Simulator | `/app/simulator` | Generate a labelled demo developer journey |
@@ -674,6 +676,10 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/voice/agent` | `POST` | Voice Agents loop: Saaras, Sarvam 105B, translation, Bulbul |
 | `/api/content-studio` | `POST` | Draft content with Sarvam 105B and translate it |
 | `/api/chat` | `POST` | DevRel Assistant with CSV, image, PDF and Google Forms uploads |
+| `/api/integrations/[id]/custom-events` | `POST` | Custom platform connector ingestion with signature or bearer auth |
+| `/api/imports` | `GET`, `POST` | List import batches and import CSV events with imported provenance |
+| `/api/imports/preview` | `POST` | Preview and validate mapped CSV rows |
+| `/api/imports/[id]` | `GET` | Import batch detail with rejected rows and row errors |
 
 ---
 

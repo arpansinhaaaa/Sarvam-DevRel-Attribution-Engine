@@ -121,17 +121,62 @@ export default function IntegrationActions({
     }
   }
 
-  if (status !== "active") {
+  async function setStatus(nextStatus: "active" | "inactive") {
+    if (actionRef.current) return;
+    actionRef.current = true;
+    setPending(nextStatus === "active" ? "activate" : "deactivate");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/integrations/${integrationId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organisationId,
+          action: nextStatus === "active" ? "activate" : "deactivate",
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not update the integration status.");
+        return;
+      }
+      setMessage(
+        nextStatus === "active"
+          ? "Integration activated. Events can arrive again."
+          : "Integration deactivated. Events will be rejected until you activate it again.",
+      );
+      router.refresh();
+    } catch {
+      setError(
+        "Could not update the integration status. Check your connection and try again.",
+      );
+    } finally {
+      actionRef.current = false;
+      setPending(null);
+    }
+  }
+
+  if (status === "revoked") {
     return (
       <p className="text-sm text-ink-muted">
-        This integration is {status}. Create a new integration to resume
+        This integration is revoked. Create a new integration to resume
         receiving events.
       </p>
     );
   }
 
+  const active = status === "active";
+
   return (
     <div className="space-y-3">
+      {!active ? (
+        <p className="rounded-md border border-warning/25 bg-warning-bg px-3 py-2 text-sm text-warning">
+          This integration is inactive. Activate it to receive events again.
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-end gap-3">
         <div>
           <label
@@ -144,7 +189,8 @@ export default function IntegrationActions({
             id="test-event-name"
             value={eventName}
             onChange={(event) => setEventName(event.target.value)}
-            className="mt-1 rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+            disabled={!active}
+            className="mt-1 rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand disabled:bg-surface-subtle disabled:text-ink-muted"
           >
             {allowedEventNames.map((name) => (
               <option key={name} value={name}>
@@ -155,11 +201,25 @@ export default function IntegrationActions({
         </div>
         <button
           type="button"
-          disabled={pending !== null}
+          disabled={pending !== null || !active}
           onClick={sendTest}
           className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending === "test" ? "Sending..." : "Send test event"}
+        </button>
+        <button
+          type="button"
+          disabled={pending !== null}
+          onClick={() => void setStatus(active ? "inactive" : "active")}
+          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
+        >
+          {pending === "activate"
+            ? "Activating..."
+            : pending === "deactivate"
+              ? "Deactivating..."
+              : active
+                ? "Deactivate"
+                : "Activate"}
         </button>
         <button
           type="button"
