@@ -29,8 +29,10 @@ import {
   states,
 } from "@/db/schema";
 import type { ScoreFactorDetail } from "@/db/schema/scoring";
+import { cachedAnalytics } from "@/lib/analytics-cache";
 import { isVerifiedApiActivation } from "@/lib/events";
 import { monthKeyInIndia } from "@/lib/format";
+import { withSlowQueryLog } from "@/lib/query-timing";
 import type { AmbassadorStatus } from "@/lib/rbac";
 import {
   computePotentialScore,
@@ -232,11 +234,46 @@ function quarterKeysFromMonths(months: string[]): string[] {
 }
 
 /**
+ * Cache key for a metrics filter set. Dates are normalised to ISO strings so
+ * equivalent Date instances share one cache entry.
+ */
+function metricsCacheKey(filters: HubFilters): string {
+  return JSON.stringify([
+    "hub.metrics",
+    filters.organisationId,
+    filters.from ? filters.from.toISOString() : null,
+    filters.to ? filters.to.toISOString() : null,
+    filters.status ?? null,
+    filters.stateId ?? null,
+    filters.cityId ?? null,
+    filters.collegeId ?? null,
+    filters.eventType ?? null,
+    filters.campaignId ?? null,
+  ]);
+}
+
+/**
  * Loads and aggregates ambassador programme metrics for a filter set.
  * Only approved and completed events count. Verified API activations come
  * exclusively from verified integration or admin events.
+ *
+ * Results are cached in-process for a short TTL because the overview,
+ * leaderboard and geography endpoints compute the same metrics for the same
+ * filters. Slow computations are logged as structured warnings.
  */
 export async function computeMetricsForRange(
+  filters: HubFilters,
+): Promise<HubMetricsResult> {
+  return cachedAnalytics(metricsCacheKey(filters), () =>
+    withSlowQueryLog(
+      "hub.computeMetricsForRange",
+      { organisationId: filters.organisationId },
+      () => computeMetricsForRangeUncached(filters),
+    ),
+  );
+}
+
+async function computeMetricsForRangeUncached(
   filters: HubFilters,
 ): Promise<HubMetricsResult> {
   const db = getDb();
@@ -397,7 +434,6 @@ export async function computeMetricsForRange(
           .select({
             eventId: registrations.eventId,
             participantId: registrations.participantId,
-            registeredAt: registrations.registeredAt,
           })
           .from(registrations)
           .where(
@@ -412,8 +448,6 @@ export async function computeMetricsForRange(
         eventRecordId: canonicalEvents.eventRecordId,
         ambassadorId: canonicalEvents.ambassadorId,
         participantId: canonicalEvents.participantId,
-        campaignId: canonicalEvents.campaignId,
-        campaignSourceId: canonicalEvents.campaignSourceId,
         occurredAt: canonicalEvents.occurredAt,
       })
       .from(canonicalEvents)
@@ -440,7 +474,6 @@ export async function computeMetricsForRange(
           .select({
             eventId: eventAttendance.eventId,
             participantId: eventAttendance.participantId,
-            checkedInAt: eventAttendance.checkedInAt,
           })
           .from(eventAttendance)
           .where(
@@ -494,10 +527,9 @@ export async function computeMetricsForRange(
       ),
     db
       .select({
-        id: projectSubmissions.id,
         eventId: projectSubmissions.eventId,
         status: projectSubmissions.status,
-        submittedAt: projectSubmissions.submittedAt,
+        count: sql<number>`count(*)::int`,
       })
       .from(projectSubmissions)
       .where(
@@ -507,11 +539,12 @@ export async function computeMetricsForRange(
             ? [eq(projectSubmissions.campaignId, filters.campaignId)]
             : []),
         ),
-      ),
+      )
+      .groupBy(projectSubmissions.eventId, projectSubmissions.status),
     db
       .select({
         referrerAmbassadorId: referralRelationships.referrerAmbassadorId,
-        createdAt: referralRelationships.createdAt,
+        count: sql<number>`count(*)::int`,
       })
       .from(referralRelationships)
       .where(
@@ -525,11 +558,12 @@ export async function computeMetricsForRange(
             ? [lte(referralRelationships.createdAt, filters.to)]
             : []),
         ),
-      ),
+      )
+      .groupBy(referralRelationships.referrerAmbassadorId),
     db
       .select({
-        createdAt: ambassadorStatusHistory.createdAt,
-        toStatus: ambassadorStatusHistory.toStatus,
+        month: sql<string>`to_char(${ambassadorStatusHistory.createdAt} AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM')`,
+        count: sql<number>`count(*)::int`,
       })
       .from(ambassadorStatusHistory)
       .where(
@@ -542,6 +576,12 @@ export async function computeMetricsForRange(
             ? [lte(ambassadorStatusHistory.createdAt, filters.to)]
             : []),
         ),
+      )
+      .groupBy(
+        sql`to_char(${ambassadorStatusHistory.createdAt} AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM')`,
+      )
+      .orderBy(
+        sql`to_char(${ambassadorStatusHistory.createdAt} AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM')`,
       ),
   ]);
 
@@ -766,17 +806,17 @@ export async function computeMetricsForRange(
     if (!ambassadorId) continue;
     const acc = accByAmbassador.get(ambassadorId);
     if (!acc) continue;
-    acc.projectSubmissions += 1;
-    ensureEventStats(row.eventId).projectSubmissions += 1;
+    acc.projectSubmissions += row.count;
+    ensureEventStats(row.eventId).projectSubmissions += row.count;
     if (row.status === "approved") {
-      acc.verifiedProjects += 1;
+      acc.verifiedProjects += row.count;
     }
   }
 
   for (const row of referralRows) {
     if (!row.referrerAmbassadorId) continue;
     const acc = accByAmbassador.get(row.referrerAmbassadorId);
-    if (acc) acc.referrals += 1;
+    if (acc) acc.referrals += row.count;
   }
 
   const periodMonths =
@@ -895,18 +935,23 @@ export async function computeMetricsForRange(
         : null,
     developersAcquired: uniqueRegistrationParticipants.size,
     verifiedApiActivations: verifiedActivationParticipants.size,
-    projectSubmissions: attributedProjectRows.length,
-    verifiedProjects: attributedProjectRows.filter(
-      (row) => row.status === "approved",
-    ).length,
+    projectSubmissions: attributedProjectRows.reduce(
+      (sum, row) => sum + row.count,
+      0,
+    ),
+    verifiedProjects: attributedProjectRows
+      .filter((row) => row.status === "approved")
+      .reduce((sum, row) => sum + row.count, 0),
     repeatParticipants: Array.from(
       attendanceEventsByParticipant.values(),
     ).filter((set) => set.size > 1).length,
-    referrals: referralRows.filter(
-      (row) =>
-        row.referrerAmbassadorId &&
-        accByAmbassador.has(row.referrerAmbassadorId),
-    ).length,
+    referrals: referralRows
+      .filter(
+        (row) =>
+          row.referrerAmbassadorId &&
+          accByAmbassador.has(row.referrerAmbassadorId),
+      )
+      .reduce((sum, row) => sum + row.count, 0),
   };
 
   const monthKeys =
@@ -1063,14 +1108,10 @@ export async function computeMetricsForRange(
     unknown: ensureStat(stateStats, "unknown"),
   };
 
-  const statusChangesMap = new Map<string, number>();
-  for (const row of statusHistoryRows) {
-    const month = monthKeyInIndia(row.createdAt);
-    statusChangesMap.set(month, (statusChangesMap.get(month) ?? 0) + 1);
-  }
-  const statusChanges = Array.from(statusChangesMap.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([month, count]) => ({ month, count }));
+  const statusChanges = statusHistoryRows.map((row) => ({
+    month: row.month,
+    count: row.count,
+  }));
 
   return {
     ambassadors: ambassadorMetrics,
@@ -2007,6 +2048,20 @@ export async function getRetentionCohorts(input: {
   from?: Date | null;
   to?: Date | null;
 }): Promise<{ connected: boolean; cohorts: RetentionCohort[] }> {
+  const key = JSON.stringify([
+    "hub.retention",
+    input.organisationId,
+    input.from ? input.from.toISOString() : null,
+    input.to ? input.to.toISOString() : null,
+  ]);
+  return cachedAnalytics(key, () => getRetentionCohortsUncached(input));
+}
+
+async function getRetentionCohortsUncached(input: {
+  organisationId: string;
+  from?: Date | null;
+  to?: Date | null;
+}): Promise<{ connected: boolean; cohorts: RetentionCohort[] }> {
   const db = getDb();
   const verifiedConditions = [
     eq(canonicalEvents.organisationId, input.organisationId),
@@ -2017,40 +2072,49 @@ export async function getRetentionCohorts(input: {
     inArray(canonicalEvents.sourceType, ["integration", "admin"]),
     isNotNull(canonicalEvents.participantId),
   ];
-  const [activationRows, activityRows] = await Promise.all([
-    db
-      .select({
-        participantId: canonicalEvents.participantId,
-        occurredAt: canonicalEvents.occurredAt,
-      })
-      .from(canonicalEvents)
-      .where(
-        and(
-          ...verifiedConditions,
-          eq(canonicalEvents.eventName, "first_api_call_succeeded"),
-          ...(input.from
-            ? [gte(canonicalEvents.occurredAt, input.from)]
-            : []),
-          ...(input.to ? [lte(canonicalEvents.occurredAt, input.to)] : []),
-        ),
-      ),
-    db
-      .select({
-        participantId: canonicalEvents.participantId,
-        occurredAt: canonicalEvents.occurredAt,
-      })
-      .from(canonicalEvents)
-      .where(
-        and(
-          ...verifiedConditions,
-          inArray(canonicalEvents.eventName, [
-            "api_call_succeeded",
-            "repeated_api_usage",
-            "first_api_call_succeeded",
-          ]),
-        ),
-      ),
-  ]);
+  const [activationRows, activityRows] = await withSlowQueryLog(
+    "hub.getRetentionCohorts",
+    { organisationId: input.organisationId },
+    () =>
+      Promise.all([
+        db
+          .select({
+            participantId: canonicalEvents.participantId,
+            firstActivationAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
+          })
+          .from(canonicalEvents)
+          .where(
+            and(
+              ...verifiedConditions,
+              eq(canonicalEvents.eventName, "first_api_call_succeeded"),
+              ...(input.from
+                ? [gte(canonicalEvents.occurredAt, input.from)]
+                : []),
+              ...(input.to
+                ? [lte(canonicalEvents.occurredAt, input.to)]
+                : []),
+            ),
+          )
+          .groupBy(canonicalEvents.participantId),
+        db
+          .select({
+            participantId: canonicalEvents.participantId,
+            lastActivityAt: sql<Date>`max(${canonicalEvents.occurredAt})`,
+          })
+          .from(canonicalEvents)
+          .where(
+            and(
+              ...verifiedConditions,
+              inArray(canonicalEvents.eventName, [
+                "api_call_succeeded",
+                "repeated_api_usage",
+                "first_api_call_succeeded",
+              ]),
+            ),
+          )
+          .groupBy(canonicalEvents.participantId),
+      ]),
+  );
 
   if (activationRows.length === 0) {
     return { connected: false, cohorts: [] };
@@ -2059,17 +2123,12 @@ export async function getRetentionCohorts(input: {
   const activationByParticipant = new Map<string, Date>();
   for (const row of activationRows) {
     if (!row.participantId) continue;
-    const existing = activationByParticipant.get(row.participantId);
-    if (!existing || row.occurredAt < existing) {
-      activationByParticipant.set(row.participantId, row.occurredAt);
-    }
+    activationByParticipant.set(row.participantId, row.firstActivationAt);
   }
-  const activityByParticipant = new Map<string, Date[]>();
+  const lastActivityByParticipant = new Map<string, Date>();
   for (const row of activityRows) {
     if (!row.participantId) continue;
-    const list = activityByParticipant.get(row.participantId) ?? [];
-    list.push(row.occurredAt);
-    activityByParticipant.set(row.participantId, list);
+    lastActivityByParticipant.set(row.participantId, row.lastActivityAt);
   }
 
   const now = Date.now();
@@ -2084,8 +2143,8 @@ export async function getRetentionCohorts(input: {
         continue;
       }
       cohortSize += 1;
-      const activities = activityByParticipant.get(participantId) ?? [];
-      if (activities.some((date) => date.getTime() >= threshold)) {
+      const lastActivity = lastActivityByParticipant.get(participantId);
+      if (lastActivity && lastActivity.getTime() >= threshold) {
         retained += 1;
       }
     }

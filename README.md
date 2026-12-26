@@ -526,6 +526,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `RETENTION_VISITOR_DAYS` | No | Days to keep visitors not seen recently. Default `180` |
 | `RETENTION_AUDIT_DAYS` | No | Days to keep audit logs. Default `730` |
 | `RETENTION_IMPORT_DAYS` | No | Days to keep import batches. Default `365` |
+| `SLOW_QUERY_MS` | No | Analytics queries slower than this emit a structured warning. Default `1000` |
 | `GITHUB_CLIENT_ID` | No | GitHub OAuth client ID |
 | `GITHUB_CLIENT_SECRET` | No | GitHub OAuth client secret |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID for Better Auth sign-in |
@@ -553,7 +554,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Demo organisation | Mobrio Studio (`mobrio-studio`) |
 | Demo ambassadors | 20 (16 active, 2 pending, 1 inactive, 1 suspended) |
 | Database tables | 42 |
-| Migrations | `0000` to `0008` |
+| Migrations | `0000` to `0009` |
 
 ---
 
@@ -737,6 +738,15 @@ This is the heart of the project.
 - `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, and HSTS in production.
 
 `'unsafe-inline'` is required for Next.js hydration scripts and Recharts inline styles. A nonce-based policy would force every page to be dynamic, so this documented allow-list keeps static pages working.
+
+---
+
+## Analytics performance
+
+- **Indexes.** Migration `0009` adds indexes for the analytics filters: event organisers by organisation and role, approved event reports, ambassador status history by organisation and date, referral relationships by organisation and date, and project submissions by organisation and campaign.
+- **SQL aggregation.** Status changes, referrals, project submissions and retention cohorts are grouped in PostgreSQL instead of loading every row into memory.
+- **Short cache.** `computeMetricsForRange` and `getRetentionCohorts` cache results in-process for 10 seconds per organisation and filter set, so repeated dashboard requests share one computation on a warm instance.
+- **Slow query logs.** Queries that take longer than `SLOW_QUERY_MS` (default `1000` ms) emit a single-line JSON warning with `event: "slow_query"`, the label and the duration.
 
 ---
 

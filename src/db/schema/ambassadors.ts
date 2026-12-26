@@ -145,6 +145,10 @@ export const ambassadorStatusHistory = pgTable(
       t.ambassadorId,
       t.createdAt,
     ),
+    index("ambassador_status_history_org_created_idx").on(
+      t.organisationId,
+      t.createdAt,
+    ),
   ],
 );
 

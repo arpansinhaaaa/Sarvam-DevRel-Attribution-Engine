@@ -159,7 +159,14 @@ export const eventOrganisers = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [index("event_organisers_event_idx").on(t.eventId)],
+  (t) => [
+    index("event_organisers_event_idx").on(t.eventId),
+    index("event_organisers_org_role_event_idx").on(
+      t.organisationId,
+      t.organiserRole,
+      t.eventId,
+    ),
+  ],
 );
 
 /**
@@ -203,7 +210,14 @@ export const eventReports = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [uniqueIndex("event_reports_event_unique").on(t.eventId)],
+  (t) => [
+    uniqueIndex("event_reports_event_unique").on(t.eventId),
+    index("event_reports_org_status_event_idx").on(
+      t.organisationId,
+      t.status,
+      t.eventId,
+    ),
+  ],
 );
 
 /** Deduplicated registrations attributed to an event, campaign or source. */

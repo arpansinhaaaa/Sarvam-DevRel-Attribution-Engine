@@ -53,6 +53,11 @@ export const projectSubmissions = pgTable(
       t.status,
       t.submittedAt,
     ),
+    index("project_submissions_org_campaign_idx").on(
+      t.organisationId,
+      t.campaignId,
+      t.status,
+    ),
   ],
 );
 
@@ -118,6 +123,10 @@ export const referralRelationships = pgTable(
     index("referral_relationships_org_participant_idx").on(
       t.organisationId,
       t.referredParticipantId,
+    ),
+    index("referral_relationships_org_created_idx").on(
+      t.organisationId,
+      t.createdAt,
     ),
   ],
 );

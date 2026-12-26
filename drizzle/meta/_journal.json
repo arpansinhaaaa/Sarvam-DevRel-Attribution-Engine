@@ -64,6 +64,13 @@
       "when": 1798304532205,
       "tag": "0008_clear_hercules",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798305975979,
+      "tag": "0009_careless_cassandra_nova",
+      "breakpoints": true
     }
   ]
 }
