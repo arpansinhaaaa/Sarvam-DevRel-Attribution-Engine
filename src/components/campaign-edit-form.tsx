@@ -9,10 +9,12 @@ import { isoToIstLocalInput, istLocalInputToIso } from "@/lib/format";
 export default function CampaignEditForm({
   campaignId,
   organisationId,
+  activationDefinitions,
   initial,
 }: {
   campaignId: string;
   organisationId: string;
+  activationDefinitions: Array<{ id: string; name: string }>;
   initial: {
     name: string;
     campaignType: string;
@@ -24,11 +26,15 @@ export default function CampaignEditForm({
     targetGeography: string | null;
     budgetAmount: string | null;
     conversionWindowDays: number;
+    activationDefinitionId: string | null;
   };
 }) {
   const router = useRouter();
   const [name, setName] = useState(initial.name);
   const [campaignType, setCampaignType] = useState(initial.campaignType);
+  const [activationDefinitionId, setActivationDefinitionId] = useState(
+    initial.activationDefinitionId ?? "",
+  );
   const [description, setDescription] = useState(initial.description ?? "");
   const [objective, setObjective] = useState(initial.objective ?? "");
   const [status, setStatus] = useState(initial.status);
@@ -71,6 +77,7 @@ export default function CampaignEditForm({
           targetGeography: targetGeography.trim() || null,
           budgetAmount: budgetAmount.trim() || null,
           conversionWindowDays: Number.parseInt(conversionWindowDays || "30", 10),
+          activationDefinitionId: activationDefinitionId || null,
         }),
       });
       if (!response.ok) {
@@ -131,6 +138,26 @@ export default function CampaignEditForm({
               {CAMPAIGN_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
                   {type.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="edit-campaign-activation" className={labelClass}>
+              Activation definition
+            </label>
+            <select
+              id="edit-campaign-activation"
+              value={activationDefinitionId}
+              onChange={(event) =>
+                setActivationDefinitionId(event.target.value)
+              }
+              className={inputClass}
+            >
+              <option value="">Organisation default</option>
+              {activationDefinitions.map((definition) => (
+                <option key={definition.id} value={definition.id}>
+                  {definition.name}
                 </option>
               ))}
             </select>

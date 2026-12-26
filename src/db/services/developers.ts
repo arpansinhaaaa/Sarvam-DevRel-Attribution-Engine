@@ -42,6 +42,13 @@ export type DeveloperProfile = {
     latestAt: Date;
     verificationStatuses: string[];
   }>;
+  events: Array<{
+    id: string;
+    eventName: string;
+    occurredAt: Date;
+    sourceType: string;
+    verificationStatus: string;
+  }>;
   githubRepositories: Array<{
     id: string;
     fullName: string;
@@ -292,6 +299,13 @@ export async function getDeveloperProfile(input: {
         verificationStatuses: Array.from(value.verificationStatuses),
       }))
       .sort((a, b) => b.latestAt.getTime() - a.latestAt.getTime()),
+    events: eventRows.map((row) => ({
+      id: row.id,
+      eventName: row.eventName,
+      occurredAt: row.occurredAt,
+      sourceType: row.sourceType,
+      verificationStatus: row.verificationStatus,
+    })),
     githubRepositories: repoRows,
     projectSubmissions: submissionRows,
     counts: {

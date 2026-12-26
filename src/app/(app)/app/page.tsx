@@ -26,6 +26,7 @@ import {
 import { listIntegrations } from "@/db/services/integrations";
 import {
   countEventsByVerification,
+  countProductEvents,
   listRecentEvents,
 } from "@/db/services/telemetry";
 import {
@@ -77,6 +78,7 @@ export default async function AppOverviewPage({
     integrations,
     statusHistory,
     verificationCounts,
+    productEvents,
     states,
     cities,
     colleges,
@@ -90,6 +92,12 @@ export default async function AppOverviewPage({
     listIntegrations(membership.organisationId),
     listAmbassadorStatusHistoryForOrg(membership.organisationId, 8),
     countEventsByVerification(membership.organisationId),
+    countProductEvents({
+      organisationId: membership.organisationId,
+      from: filters.from,
+      to: filters.to,
+      campaignId: filters.campaignId,
+    }),
     listStates(),
     listCities(),
     listColleges(),
@@ -240,6 +248,53 @@ export default async function AppOverviewPage({
             label="Attendance conversion"
             value={formatPercent(totals.attendanceConversion)}
             hint={`${totals.attendance} attended / ${totals.uniqueRegistrations} unique registrations`}
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+          Product usage
+        </h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <StatCard
+            label="API keys created"
+            value={
+              productEvents.connected
+                ? formatNumber(productEvents.apiKeysCreated)
+                : "Not connected"
+            }
+            hint={
+              productEvents.connected
+                ? "Verified integration events only"
+                : "Connect an integration to observe product events"
+            }
+          />
+          <StatCard
+            label="API calls succeeded"
+            value={
+              productEvents.connected
+                ? formatNumber(productEvents.apiCallsSucceeded)
+                : "Not connected"
+            }
+            hint={
+              productEvents.connected
+                ? "First and subsequent successful calls"
+                : "Connect an integration to observe API calls"
+            }
+          />
+          <StatCard
+            label="API calls failed"
+            value={
+              productEvents.connected
+                ? formatNumber(productEvents.apiCallsFailed)
+                : "Not connected"
+            }
+            hint={
+              productEvents.connected
+                ? "Verified integration events only"
+                : "Connect an integration to observe API calls"
+            }
           />
         </div>
       </section>

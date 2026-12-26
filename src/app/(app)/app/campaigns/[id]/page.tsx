@@ -17,6 +17,7 @@ import {
   CampaignNotFoundError,
   getCampaignDetail,
 } from "@/db/services/campaigns";
+import { listActivationDefinitions } from "@/db/services/activation";
 import {
   buildTrackingUrl,
   campaignTypeLabel,
@@ -58,6 +59,9 @@ export default async function CampaignDetailPage({
 
   const appUrl = getServerEnv().APP_URL;
   const canManage = canManageProgramme(membership.role);
+  const activationDefinitions = await listActivationDefinitions(
+    membership.organisationId,
+  );
 
   return (
     <div className="max-w-6xl space-y-8">
@@ -174,6 +178,10 @@ export default async function CampaignDetailPage({
         <CampaignEditForm
           campaignId={campaign.id}
           organisationId={membership.organisationId}
+          activationDefinitions={activationDefinitions.map((definition) => ({
+            id: definition.id,
+            name: definition.name,
+          }))}
           initial={{
             name: campaign.name,
             campaignType: campaign.campaignType,
@@ -185,6 +193,7 @@ export default async function CampaignDetailPage({
             targetGeography: campaign.targetGeography,
             budgetAmount: campaign.budgetAmount,
             conversionWindowDays: campaign.conversionWindowDays,
+            activationDefinitionId: campaign.activationDefinitionId,
           }}
         />
       ) : null}

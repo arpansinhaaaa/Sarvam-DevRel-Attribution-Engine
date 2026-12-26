@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   ambassadors,
@@ -461,6 +461,94 @@ export async function countEventsByVerification(
   const counts: Record<string, number> = {};
   for (const row of rows) {
     counts[row.verificationStatus] = row.total;
+  }
+  return counts;
+}
+
+const PRODUCT_EVENT_NAMES = [
+  "api_key_created",
+  "first_api_call_succeeded",
+  "api_call_succeeded",
+  "api_call_failed",
+] as const;
+
+export type ProductEventCounts = {
+  connected: boolean;
+  apiKeysCreated: number;
+  apiCallsSucceeded: number;
+  apiCallsFailed: number;
+};
+
+/**
+ * Counts verified product events for the organisation. Simulated, imported
+ * and participant-reported events are excluded so the cards reflect signed
+ * integration or admin-verified telemetry only. `connected` reports whether
+ * any verified product event exists for the organisation, independent of the
+ * selected date range.
+ */
+export async function countProductEvents(input: {
+  organisationId: string;
+  from?: Date | null;
+  to?: Date | null;
+  campaignId?: string | null;
+}): Promise<ProductEventCounts> {
+  const db = getDb();
+  const verifiedConditions = [
+    inArray(canonicalEvents.verificationStatus, [
+      "integration_verified",
+      "admin_verified",
+    ]),
+    inArray(canonicalEvents.sourceType, ["integration", "admin"]),
+  ];
+  const [rows, connectedRows] = await Promise.all([
+    db
+      .select({
+        eventName: canonicalEvents.eventName,
+        total: sql<number>`count(*)::int`,
+      })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          inArray(canonicalEvents.eventName, [...PRODUCT_EVENT_NAMES]),
+          ...verifiedConditions,
+          ...(input.campaignId
+            ? [eq(canonicalEvents.campaignId, input.campaignId)]
+            : []),
+          ...(input.from ? [gte(canonicalEvents.occurredAt, input.from)] : []),
+          ...(input.to ? [lte(canonicalEvents.occurredAt, input.to)] : []),
+        ),
+      )
+      .groupBy(canonicalEvents.eventName),
+    db
+      .select({ id: canonicalEvents.id })
+      .from(canonicalEvents)
+      .where(
+        and(
+          eq(canonicalEvents.organisationId, input.organisationId),
+          inArray(canonicalEvents.eventName, [...PRODUCT_EVENT_NAMES]),
+          ...verifiedConditions,
+        ),
+      )
+      .limit(1),
+  ]);
+  const counts: ProductEventCounts = {
+    connected: connectedRows.length > 0,
+    apiKeysCreated: 0,
+    apiCallsSucceeded: 0,
+    apiCallsFailed: 0,
+  };
+  for (const row of rows) {
+    if (row.eventName === "api_key_created") {
+      counts.apiKeysCreated += row.total;
+    } else if (
+      row.eventName === "first_api_call_succeeded" ||
+      row.eventName === "api_call_succeeded"
+    ) {
+      counts.apiCallsSucceeded += row.total;
+    } else if (row.eventName === "api_call_failed") {
+      counts.apiCallsFailed += row.total;
+    }
   }
   return counts;
 }

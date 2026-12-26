@@ -207,6 +207,50 @@ export default async function DeveloperProfilePage({
       </SectionCard>
 
       <SectionCard
+        title="Event timeline"
+        description="Every stored event for this developer in chronological order."
+      >
+        {profile.events.length === 0 ? (
+          <EmptyState
+            title="No events yet"
+            description="Connect an integration or run the simulator to record events."
+          />
+        ) : (
+          <ol className="divide-y divide-neutral-100">
+            {profile.events.map((event) => (
+              <li
+                key={event.id}
+                className="flex flex-wrap items-center justify-between gap-2 py-2"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-neutral-900">
+                    {event.eventName.replaceAll("_", " ")}
+                  </p>
+                  <p className="text-xs text-neutral-500">
+                    {formatDateTime(event.occurredAt)}
+                  </p>
+                </div>
+                <span className="flex flex-wrap gap-1">
+                  <ProvenanceBadge label={event.sourceType} />
+                  <ProvenanceBadge
+                    label={event.verificationStatus.replaceAll("_", " ")}
+                    tone={
+                      event.verificationStatus === "integration_verified" ||
+                      event.verificationStatus === "admin_verified"
+                        ? "green"
+                        : event.verificationStatus === "simulated"
+                          ? "amber"
+                          : "neutral"
+                    }
+                  />
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </SectionCard>
+
+      <SectionCard
         title="Product events"
         description="Canonical events grouped by name. Verification status is shown per event type."
       >

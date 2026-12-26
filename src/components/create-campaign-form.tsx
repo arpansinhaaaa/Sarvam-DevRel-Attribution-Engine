@@ -8,12 +8,15 @@ import { istLocalInputToIso } from "@/lib/format";
 
 export default function CreateCampaignForm({
   organisationId,
+  activationDefinitions,
 }: {
   organisationId: string;
+  activationDefinitions: Array<{ id: string; name: string }>;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [campaignType, setCampaignType] = useState("workshop_series");
+  const [activationDefinitionId, setActivationDefinitionId] = useState("");
   const [description, setDescription] = useState("");
   const [objective, setObjective] = useState("");
   const [startsAt, setStartsAt] = useState("");
@@ -47,6 +50,9 @@ export default function CreateCampaignForm({
       payload.targetGeography = targetGeography.trim();
     }
     if (budgetAmount.trim()) payload.budgetAmount = budgetAmount.trim();
+    if (activationDefinitionId) {
+      payload.activationDefinitionId = activationDefinitionId;
+    }
 
     try {
       const response = await fetch("/api/campaigns", {
@@ -114,6 +120,26 @@ export default function CreateCampaignForm({
               {CAMPAIGN_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
                   {type.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="campaign-activation" className={labelClass}>
+              Activation definition
+            </label>
+            <select
+              id="campaign-activation"
+              value={activationDefinitionId}
+              onChange={(event) =>
+                setActivationDefinitionId(event.target.value)
+              }
+              className={inputClass}
+            >
+              <option value="">Organisation default</option>
+              {activationDefinitions.map((definition) => (
+                <option key={definition.id} value={definition.id}>
+                  {definition.name}
                 </option>
               ))}
             </select>

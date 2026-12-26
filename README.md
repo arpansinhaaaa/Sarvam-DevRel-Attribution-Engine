@@ -82,16 +82,16 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 
 ## What you can do today
 
-- **Overview dashboard** (`/app`) with date filters, ambassador stats, developer outcome funnel, monthly trend chart, top ambassadors, geography summary, integration health and recent activity.
+- **Overview dashboard** (`/app`) with date filters, ambassador stats, developer outcome funnel, product usage cards (API keys created, API calls succeeded and failed), monthly trend chart, top ambassadors, geography summary, integration health and recent activity.
 - **Ambassador directory and profile** (`/app/ambassadors`, `/app/ambassadors/[id]`) with status history, events, potential score breakdown and evidence coverage.
 - **Events** (`/app/events`, `/app/events/[id]`, `/app/events/performance`) with a review workflow, report evidence rubric, attendance and project records.
-- **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`) with sources, tracking links, QR codes and first-touch / last-touch attribution.
+- **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`) with sources, tracking links, QR codes, activation definition selection and first-touch / last-touch attribution.
 - **Projects** (`/app/projects`, `/app/projects/[id]`) for developer project submissions with evidence URLs and human review. Approving a project emits an admin-verified `project_verified` event.
-- **Developer profile** (`/app/developers/[id]`) with identity, acquisition campaign and source, registrations, product events, GitHub repositories and project submissions.
+- **Developer profile** (`/app/developers/[id]`) with identity, acquisition campaign and source, registrations, ordered event timeline, product events, GitHub repositories and project submissions.
 - **Public registration** (`/register`) reached from a campaign tracking link. Records the participant, explicit consent, a consent-based visitor link and a `registration_completed` event.
 - **Leaderboards** (`/app/leaderboards`) for registrations, attendance, conversion, developers acquired, verified API activations, projects, repeat participants, consistency, referrals, potential score and rising ambassadors.
 - **India geography explorer** (`/app/geography`) with a schematic state and UT tile map, plus city and college tables.
-- **Analytics** (`/app/analytics`) with monthly and quarterly performance, retention cohorts and status changes.
+- **Analytics** (`/app/analytics`) with monthly and quarterly performance, product usage cards, retention cohorts and status changes.
 - **Weekly report** (`/app/reports`) that exports grounded JSON and a ready-to-paste prompt for a Sarvam CoWork weekly report agent.
 - **Integrations** (`/app/integrations`) with a universal signed webhook, API usage connector, SDK, custom connector, GitHub OAuth and a Sarvam CoWork agent type.
 - **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app.
@@ -590,20 +590,20 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 
 | Page | Path | What it shows |
 | --- | --- | --- |
-| Overview | `/app` | Filters, ambassador stats, developer outcomes, funnel, monthly chart, top ambassadors, geography, integration health |
+| Overview | `/app` | Filters, ambassador stats, developer outcomes, product usage, funnel, monthly chart, top ambassadors, geography, integration health |
 | Ambassadors | `/app/ambassadors` | Directory, invite form, status changes |
 | Ambassador profile | `/app/ambassadors/[id]` | Score breakdown, events, status history |
 | Events | `/app/events` | Event directory and creation |
 | Event detail | `/app/events/[id]` | Workflow, report, evidence review, attendance and projects |
 | Event performance | `/app/events/performance` | Performance matrix by event type |
 | Campaigns | `/app/campaigns` | Campaign directory and creation |
-| Campaign detail | `/app/campaigns/[id]` | Sources, tracking links, QR, attribution |
+| Campaign detail | `/app/campaigns/[id]` | Sources, tracking links, QR, activation definition, attribution |
 | Projects | `/app/projects` | Project submissions, evidence URLs and review queue |
 | Project detail | `/app/projects/[id]` | Submission evidence, review form and review history |
-| Developer profile | `/app/developers/[id]` | Identity, acquisition, events, GitHub and projects |
+| Developer profile | `/app/developers/[id]` | Identity, acquisition, event timeline, product events, GitHub and projects |
 | Leaderboards | `/app/leaderboards` | Twelve ambassador leaderboards with provenance |
 | Geography | `/app/geography` | Schematic India tile map, states, cities, colleges |
-| Analytics | `/app/analytics` | Monthly, quarterly, retention cohorts, status changes |
+| Analytics | `/app/analytics` | Monthly, quarterly, product usage, retention cohorts, status changes |
 | Weekly report | `/app/reports` | Grounded JSON and CoWork prompt |
 | Assistant | `/app/assistant` | ChatGPT-style assistant with CSV, image, PDF and Google Forms uploads, voice and translation |
 | Translate | `/app/translate` | Mayura and Sarvam Translate with Bulbul playback |

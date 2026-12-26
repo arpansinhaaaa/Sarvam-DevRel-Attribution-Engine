@@ -9,6 +9,7 @@ import {
   StatusBadge,
 } from "@/components/ui";
 import { listCampaigns } from "@/db/services/campaigns";
+import { listActivationDefinitions } from "@/db/services/activation";
 import {
   CAMPAIGN_STATUSES,
   CAMPAIGN_TYPES,
@@ -47,12 +48,15 @@ export default async function CampaignsPage({
       : null;
   const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
 
-  const rows = await listCampaigns({
-    organisationId: membership.organisationId,
-    status,
-    campaignType,
-    search: q || null,
-  });
+  const [rows, activationDefinitions] = await Promise.all([
+    listCampaigns({
+      organisationId: membership.organisationId,
+      status,
+      campaignType,
+      search: q || null,
+    }),
+    listActivationDefinitions(membership.organisationId),
+  ]);
 
   const totals = rows.reduce(
     (acc, row) => ({
@@ -86,7 +90,13 @@ export default async function CampaignsPage({
       </section>
 
       {canManage ? (
-        <CreateCampaignForm organisationId={membership.organisationId} />
+        <CreateCampaignForm
+          organisationId={membership.organisationId}
+          activationDefinitions={activationDefinitions.map((definition) => ({
+            id: definition.id,
+            name: definition.name,
+          }))}
+        />
       ) : (
         <p className="text-sm text-neutral-600">
           Your role can view campaigns but cannot create or edit them.
