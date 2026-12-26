@@ -86,6 +86,8 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Ambassador directory and profile** (`/app/ambassadors`, `/app/ambassadors/[id]`) with status history, events, potential score breakdown and evidence coverage.
 - **Events** (`/app/events`, `/app/events/[id]`, `/app/events/performance`) with a review workflow, report evidence rubric, attendance and project records.
 - **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`) with sources, tracking links, QR codes and first-touch / last-touch attribution.
+- **Projects** (`/app/projects`, `/app/projects/[id]`) for developer project submissions with evidence URLs and human review. Approving a project emits an admin-verified `project_verified` event.
+- **Developer profile** (`/app/developers/[id]`) with identity, acquisition campaign and source, registrations, product events, GitHub repositories and project submissions.
 - **Public registration** (`/register`) reached from a campaign tracking link. Records the participant, explicit consent, a consent-based visitor link and a `registration_completed` event.
 - **Leaderboards** (`/app/leaderboards`) for registrations, attendance, conversion, developers acquired, verified API activations, projects, repeat participants, consistency, referrals, potential score and rising ambassadors.
 - **India geography explorer** (`/app/geography`) with a schematic state and UT tile map, plus city and college tables.
@@ -551,6 +553,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 │   │   │   ├── geography/        India tile map and tables
 │   │   │   ├── integrations/     Webhooks, GitHub, CoWork
 │   │   │   ├── leaderboards/     Ambassador leaderboards
+│   │   │   ├── projects/         Project submissions and human review
 │   │   │   ├── reports/          Weekly report for CoWork
 │   │   │   ├── settings/         Score weights and activation rules
 │   │   │   └── simulator/        Labelled demo event generator
@@ -581,6 +584,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Event performance | `/app/events/performance` | Performance matrix by event type |
 | Campaigns | `/app/campaigns` | Campaign directory and creation |
 | Campaign detail | `/app/campaigns/[id]` | Sources, tracking links, QR, attribution |
+| Projects | `/app/projects` | Project submissions, evidence URLs and review queue |
+| Project detail | `/app/projects/[id]` | Submission evidence, review form and review history |
+| Developer profile | `/app/developers/[id]` | Identity, acquisition, events, GitHub and projects |
 | Leaderboards | `/app/leaderboards` | Twelve ambassador leaderboards with provenance |
 | Geography | `/app/geography` | Schematic India tile map, states, cities, colleges |
 | Analytics | `/app/analytics` | Monthly, quarterly, retention cohorts, status changes |
@@ -613,6 +619,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/campaigns` | `GET`, `POST` | List and create campaigns |
 | `/api/campaigns/[id]` | `GET`, `PATCH` | Read and update a campaign |
 | `/api/campaigns/[id]/sources` | `POST` | Add a campaign source |
+| `/api/projects` | `GET`, `POST` | List and submit developer projects |
+| `/api/projects/[id]` | `GET` | Read a project submission with reviews |
+| `/api/projects/[id]/review` | `POST` | Record a human review decision |
 | `/api/events` | `GET`, `POST` | List and create events |
 | `/api/events/[id]` | `GET`, `PATCH` | Read and update an event |
 | `/api/events/[id]/registrations` | `POST` | Add registrations |

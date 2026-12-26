@@ -49,6 +49,9 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M4 5v12" />
     </>
   ),
+  projects: (
+    <path d="M3 6a1 1 0 0 1 1-1h4l1.5 2H16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+  ),
   leaderboards: <path d="M4 16V9M10 16V4M16 16v-5" />,
   geography: (
     <>

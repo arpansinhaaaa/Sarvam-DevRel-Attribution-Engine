@@ -25,6 +25,7 @@ const navigation: WorkspaceNavItem[] = [
   { label: "Evidence Graph", href: "/app/evidence-graph", icon: "graph" },
   { label: "Events", href: "/app/events", icon: "events" },
   { label: "Campaigns", href: "/app/campaigns", icon: "campaigns" },
+  { label: "Projects", href: "/app/projects", icon: "projects" },
   { label: "Leaderboards", href: "/app/leaderboards", icon: "leaderboards" },
   { label: "Geography", href: "/app/geography", icon: "geography" },
   { label: "Analytics", href: "/app/analytics", icon: "analytics" },
