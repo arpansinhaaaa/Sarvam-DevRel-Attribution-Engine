@@ -12,6 +12,9 @@ import { readFileSync } from "node:fs";
 import postgres from "postgres";
 
 function loadDatabaseUrl() {
+  if (process.env.DATABASE_URL) {
+    return process.env.DATABASE_URL;
+  }
   const raw = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
   const match = raw.match(/^DATABASE_URL=(.*)$/m);
   if (!match) {

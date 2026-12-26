@@ -3,6 +3,7 @@ node_modules
 
 # next.js
 .next/
+.next-e2e/
 out/
 
 # production
@@ -30,6 +31,15 @@ next-env.d.ts
 
 # local tests - keep test files out of git (Owner Standing Instructions)
 tests/
+
+# playwright artifacts
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# e2e environment
+.env.e2e
 
 # owner private planning documents - never commit (Owner Standing Instructions)
 /devrel_attribution_engine_technical_architecture.md

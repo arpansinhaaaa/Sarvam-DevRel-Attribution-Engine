@@ -6,6 +6,10 @@ export default defineConfig({
   // files are committed. Tests still run whenever they are present.
   test: {
     passWithNoTests: true,
+    include: [
+      "tests/**/*.{test,spec}.{ts,tsx}",
+      "src/**/*.{test,spec}.{ts,tsx}",
+    ],
   },
   resolve: {
     alias: {

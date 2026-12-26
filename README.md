@@ -789,6 +789,26 @@ npm run db:check
 npm run build
 ```
 
+### End-to-end tests
+
+Playwright covers the 26-step developer journey, authentication, webhooks, the custom connector, CSV import and critical UI flows.
+
+1. Create a dedicated test database and set `E2E_DATABASE_URL` in `.env.e2e` (or export it in your shell). Each test creates a unique organisation and deletes it afterwards.
+2. Apply migrations and seed geography against the test database:
+
+```bash
+DATABASE_URL="$E2E_DATABASE_URL" npm run db:migrate
+DATABASE_URL="$E2E_DATABASE_URL" npm run db:seed
+```
+
+3. Run the suite:
+
+```bash
+npm run test:e2e
+```
+
+The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
+
 Current test suite: **13 files, 87 tests**.
 
 | Test file | What it covers |

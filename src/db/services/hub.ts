@@ -234,6 +234,15 @@ function quarterKeysFromMonths(months: string[]): string[] {
 }
 
 /**
+ * Rounds a filter date to the minute so a page render and the API call that
+ * follows it share one cache entry. The TTL still bounds staleness.
+ */
+function cacheDateKey(date: Date | null | undefined): string | null {
+  if (!date) return null;
+  return new Date(Math.floor(date.getTime() / 60_000) * 60_000).toISOString();
+}
+
+/**
  * Cache key for a metrics filter set. Dates are normalised to ISO strings so
  * equivalent Date instances share one cache entry.
  */
@@ -241,8 +250,8 @@ function metricsCacheKey(filters: HubFilters): string {
   return JSON.stringify([
     "hub.metrics",
     filters.organisationId,
-    filters.from ? filters.from.toISOString() : null,
-    filters.to ? filters.to.toISOString() : null,
+    cacheDateKey(filters.from),
+    cacheDateKey(filters.to),
     filters.status ?? null,
     filters.stateId ?? null,
     filters.cityId ?? null,
@@ -2056,8 +2065,8 @@ export async function getRetentionCohorts(input: {
   const key = JSON.stringify([
     "hub.retention",
     input.organisationId,
-    input.from ? input.from.toISOString() : null,
-    input.to ? input.to.toISOString() : null,
+    cacheDateKey(input.from),
+    cacheDateKey(input.to),
   ]);
   return cachedAnalytics(key, () => getRetentionCohortsUncached(input));
 }
