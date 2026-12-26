@@ -7,6 +7,7 @@
  */
 
 import { logger } from "@/lib/logger";
+import { recordRecentSlowQuery } from "@/lib/observability";
 
 const DEFAULT_SLOW_QUERY_MS = 1_000;
 
@@ -34,6 +35,7 @@ export async function withSlowQueryLog<T>(
         durationMs,
         ...meta,
       });
+      recordRecentSlowQuery({ label, durationMs });
     }
   }
 }

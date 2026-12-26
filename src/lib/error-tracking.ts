@@ -1,4 +1,5 @@
 import { logger, redactLogValue, serializeError } from "@/lib/logger";
+import { recordRecentError } from "@/lib/observability";
 import { APP_VERSION } from "@/lib/version";
 
 const SENTRY_TIMEOUT_MS = 3_000;
@@ -173,12 +174,17 @@ export function captureException(
   context: Record<string, unknown> = {},
 ): void {
   const serialized = serializeError(error);
-  logger.error(
+  const message =
     typeof serialized.message === "string"
       ? serialized.message
-      : "Unhandled error",
-    { ...context, error: serialized },
-  );
+      : "Unhandled error";
+  logger.error(message, { ...context, error: serialized });
+  recordRecentError({
+    message,
+    route: typeof context.route === "string" ? context.route : undefined,
+    requestId:
+      typeof context.requestId === "string" ? context.requestId : undefined,
+  });
   const dsn = parseSentryDsn(process.env.SENTRY_DSN);
   if (!dsn) {
     if (process.env.SENTRY_DSN && !warnedInvalidDsn) {
@@ -198,6 +204,12 @@ export function captureMessage(
 ): void {
   if (level === "error") {
     logger.error(message, context);
+    recordRecentError({
+      message,
+      route: typeof context.route === "string" ? context.route : undefined,
+      requestId:
+        typeof context.requestId === "string" ? context.requestId : undefined,
+    });
   } else if (level === "warning") {
     logger.warn(message, context);
   } else {

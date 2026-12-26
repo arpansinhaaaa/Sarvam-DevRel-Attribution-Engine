@@ -4,6 +4,7 @@ import {
   cronUnauthorizedResponse,
   isAuthorizedCronRequest,
 } from "@/lib/cron-auth";
+import { recordCronFailure, recordCronSuccess } from "@/lib/cron-run";
 import { captureException } from "@/lib/error-tracking";
 import { getRequestId } from "@/lib/request-id";
 
@@ -18,10 +19,16 @@ export async function GET(request: Request) {
   if (!isAuthorizedCronRequest(request)) {
     return cronUnauthorizedResponse();
   }
+  const startedAt = new Date();
   try {
     const result = await runWeeklyReportsCron();
+    await recordCronSuccess("weekly-reports", startedAt, {
+      organisations: result.organisations,
+      reports: result.reports.length,
+    });
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
+    await recordCronFailure("weekly-reports", startedAt, error);
     captureException(error, {
       route: "GET /api/cron/weekly-reports",
       requestId: getRequestId(request.headers),

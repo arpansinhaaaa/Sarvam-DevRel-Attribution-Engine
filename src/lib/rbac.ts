@@ -105,6 +105,16 @@ export function canViewTeam(role: OrganisationRole): boolean {
   return role === "organisation_owner" || role === "organisation_admin";
 }
 
+/** Create and manage scheduled exports. */
+export function canManageScheduledExports(role: OrganisationRole): boolean {
+  return role === "organisation_owner" || role === "organisation_admin";
+}
+
+/** View the observability dashboard and alerts. */
+export function canViewObservability(role: OrganisationRole): boolean {
+  return role === "organisation_owner" || role === "organisation_admin";
+}
+
 /** Invite and manage team members. */
 export function canManageTeam(role: OrganisationRole): boolean {
   return role === "organisation_owner";

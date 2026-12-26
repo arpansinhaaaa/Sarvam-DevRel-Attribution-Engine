@@ -100,6 +100,8 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Settings** (`/app/settings`, `/app/settings/activation`, `/app/settings/team`) for potential score weights, score snapshots, activation definitions and team management.
 - **Team management** (`/app/settings/team`) — invite teammates by email with a role, change roles, remove members, revoke pending invitations and transfer ownership. Invitations expire after seven days and only the organisation owner can manage the team.
 - **Notifications** (`/app/notifications`) — an in-app notification centre with an unread badge in the header. Event reviews, report reviews, team invitations and weekly reports appear there, and each notification can be marked read individually or all at once.
+- **Exports** (`/app/settings/exports`) — download CSV datasets for ambassadors, events, registrations, attendance, canonical events, projects, leaderboards and the weekly report summary, plus the full JSON export. Schedule recurring exports by email on a daily, weekly or monthly cadence.
+- **Observability** (`/app/settings/observability`) — system health, active alerts, cron run history, integration delivery health, and recent errors and slow queries for the current server instance.
 - **DevRel Assistant** (`/app/assistant`) — a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language. Images and PDFs use Document AI (Sarvam Vision).
 - **Translate** (`/app/translate`) — translate text between English and 23 Indian languages with Mayura and Sarvam Translate, and play the result with Bulbul.
 - **Documents** (`/app/documents`) — read attendance sheets, event PDFs, images and CSV exports with Document AI (Sarvam Vision).
@@ -639,6 +641,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Team settings | `/app/settings/team` | Members, roles, pending invitations and ownership transfer |
 | Team invite | `/team-invite/[token]` | Team invitation acceptance |
 | Notifications | `/app/notifications` | In-app notification centre with unread count |
+| Exports | `/app/settings/exports` | CSV downloads and scheduled exports |
+| Observability | `/app/settings/observability` | Health, alerts, cron runs and integration health |
 | Ambassador workspace | `/ambassador/events` | Ambassador events and reports |
 | Login and signup | `/login`, `/signup` | Authentication |
 | Invite | `/invite/[token]` | Ambassador invite acceptance |
@@ -713,12 +717,17 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/notifications/[id]` | `PATCH` | Mark one notification read |
 | `/api/notifications/read-all` | `POST` | Mark all visible notifications read |
 | `/api/notifications/unread-count` | `GET` | Unread notification count for the header badge |
+| `/api/organisations/[id]/export/csv` | `GET` | Download one CSV dataset (`ambassadors`, `events`, `registrations`, `attendance`, `canonical-events`, `projects`, `leaderboards`, `weekly-report`) |
+| `/api/organisations/[id]/scheduled-exports` | `GET`, `POST` | List and create scheduled exports (owner and admin) |
+| `/api/scheduled-exports/[id]` | `PATCH`, `DELETE` | Update or delete a scheduled export |
+| `/api/observability` | `GET` | Health, alerts, cron runs, integration health and recent errors (owner and admin) |
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
 | `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
 | `/api/integrations/[id]/health` | `GET` | Delivery health: last event, failure count and last error |
 | `/api/health` | `GET` | Public health check: database connectivity, version and uptime |
-| `/api/cron/daily` | `GET` | Scheduled job: store score snapshots, then apply retention cleanup |
+| `/api/cron/daily` | `GET` | Scheduled job: store score snapshots, apply retention cleanup and run due scheduled exports |
 | `/api/cron/weekly-reports` | `GET` | Scheduled job: build the grounded weekly report for every organisation |
+| `/api/cron/scheduled-exports` | `GET` | Manual or external trigger for due scheduled exports |
 | `/api/errors` | `POST` | Rate-limited browser error reports, logged and forwarded to Sentry when configured |
 
 ---
@@ -727,9 +736,10 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 
 - **Health endpoint.** `GET /api/health` returns `200` when the database responds and `503` when it does not. The body includes `status`, `version`, `commit`, `uptimeSeconds`, `timestamp` and `checks.database`. Connection errors are not exposed.
 - **Cron authentication.** Every `/api/cron/*` route requires `Authorization: Bearer <CRON_SECRET>`. Vercel sends this header automatically when `CRON_SECRET` is set. Without the variable the routes return `503`; with a wrong token they return `401`.
-- **Daily job.** `/api/cron/daily` runs at `02:00 UTC` (`07:30 IST`). It stores score snapshots for every organisation, then applies the retention policy. Snapshots run first so they include data that cleanup is about to remove.
-- **Weekly reports.** `/api/cron/weekly-reports` runs on Monday at `04:00 UTC` (`09:30 IST`) and builds the grounded weekly report for every organisation. Delivery is added separately; the response carries the summaries.
-- **Vercel plan limit.** `vercel.json` defines two cron entries so the project stays within the Vercel Hobby limit of two cron jobs. The daily entry combines snapshots and cleanup.
+- **Daily job.** `/api/cron/daily` runs at `02:00 UTC` (`07:30 IST`). It stores score snapshots for every organisation, applies the retention policy, then runs any due scheduled exports. Snapshots run first so they include data that cleanup is about to remove.
+- **Weekly reports.** `/api/cron/weekly-reports` runs on Monday at `04:00 UTC` (`09:30 IST`) and builds the grounded weekly report for every organisation, creates in-app notifications and emails the summary when notification emails are enabled.
+- **Scheduled exports.** Due scheduled exports run inside the daily job. `/api/cron/scheduled-exports` is also available for a manual or external trigger. Each export is isolated so one failure does not stop the rest.
+- **Vercel plan limit.** `vercel.json` defines two cron entries so the project stays within the Vercel Hobby limit of two cron jobs. The daily entry combines snapshots, cleanup and scheduled exports.
 
 ---
 
@@ -790,6 +800,25 @@ This is the heart of the project.
 - **Notification sources.** Event submissions and reviews, event report submissions and reviews, accepted team invitations and weekly reports each create a notification.
 - **Email delivery.** Verification, password reset and team invite emails send whenever Resend is configured. Notification and weekly report emails are opt-in: set `EMAIL_NOTIFICATIONS_ENABLED=true` and configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
 - **Weekly reports.** The weekly cron builds the grounded report for every organisation, creates an in-app notification for owners, admins and managers, and emails the summary when notification emails are enabled. Delivery failures are recorded per organisation and never stop the report run.
+
+---
+
+## Exports
+
+- **CSV datasets.** Owners, admins, managers and analysts can download CSV files for ambassadors, events, registrations, attendance, canonical events, project submissions, leaderboards and the weekly report summary. Encrypted email fields and integration secrets are never included.
+- **Full JSON export.** The existing full organisation JSON export remains available from Settings and `/app/settings/exports`.
+- **Scheduled exports.** Owners and admins can create recurring exports (daily, weekly or monthly) for a CSV dataset or the full JSON export, with up to 20 recipient email addresses. The daily cron builds each due export and emails it as an attachment when notification emails are enabled.
+- **Isolation.** Each scheduled export is processed independently. A failure is recorded and logged without stopping the rest of the run.
+
+---
+
+## Observability and alerts
+
+- **Dashboard.** `/app/settings/observability` shows database health and latency, active alerts, recent cron runs, integration delivery health, and recent errors and slow queries for the current server instance.
+- **API.** `GET /api/observability?organisationId=...` returns the same snapshot as JSON for owners and admins.
+- **Cron history.** Every cron route records a row in `cron_runs` with job name, status, start and finish time, duration, summary and error. Recording failures never break the cron response.
+- **Alerts.** The evaluator raises a critical alert when the database is unavailable or the latest run of a cron job failed, and a warning when database latency exceeds 1000 ms, an integration has delivery errors, or this instance records more than 10 errors or 5 slow queries in the last hour.
+- **Instance scope.** Recent errors and slow queries are kept in memory per server instance and reset on a cold start. Durable signals come from the database and Sentry.
 
 ---
 

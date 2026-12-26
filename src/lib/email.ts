@@ -5,6 +5,7 @@ type SendEmailInput = {
   subject: string;
   html: string;
   text?: string;
+  attachments?: Array<{ filename: string; content: string }>;
 };
 
 export type SendEmailResult =
@@ -59,6 +60,9 @@ export async function sendEmail(
       subject: input.subject,
       html: input.html,
       ...(input.text ? { text: input.text } : {}),
+      ...(input.attachments && input.attachments.length > 0
+        ? { attachments: input.attachments }
+        : {}),
     }),
   });
 
@@ -248,5 +252,37 @@ export async function deliverWeeklyReportEmail(input: {
     subject: `Weekly report for ${input.organisationName}`,
     html,
     text: `Hi ${input.name}, the weekly report for ${input.organisationName} is ready: ${rows.map(([label, value]) => `${label}: ${value}`).join(", ")}. ${input.url}`,
+  });
+}
+
+export async function deliverScheduledExportEmail(input: {
+  to: string;
+  name: string;
+  organisationName: string;
+  datasetLabel: string;
+  filename: string;
+  content: string;
+  url: string;
+}): Promise<SendEmailResult> {
+  if (!areNotificationEmailsEnabled()) {
+    return { sent: false, reason: "disabled" };
+  }
+  const html = emailLayout({
+    heading: `Scheduled export for ${input.organisationName}`,
+    body: `Hi ${escapeHtml(input.name)}, your scheduled ${escapeHtml(input.datasetLabel)} export is attached. Open BuildTrail to manage scheduled exports.`,
+    ctaLabel: "Open BuildTrail",
+    ctaUrl: input.url,
+  });
+  return sendEmail({
+    to: input.to,
+    subject: `Scheduled export: ${input.datasetLabel} for ${input.organisationName}`,
+    html,
+    text: `Hi ${input.name}, your scheduled ${input.datasetLabel} export for ${input.organisationName} is attached. ${input.url}`,
+    attachments: [
+      {
+        filename: input.filename,
+        content: Buffer.from(input.content, "utf8").toString("base64"),
+      },
+    ],
   });
 }

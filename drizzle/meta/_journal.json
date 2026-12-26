@@ -78,6 +78,13 @@
       "when": 1798312943755,
       "tag": "0010_marvelous_corsair",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798314104473,
+      "tag": "0011_light_stature",
+      "breakpoints": true
     }
   ]
 }

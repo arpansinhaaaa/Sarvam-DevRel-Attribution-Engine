@@ -5,6 +5,33 @@ export type ParsedCsv = {
   truncated: boolean;
 };
 
+/** Escapes one value for CSV output. Quotes fields with commas or newlines. */
+export function escapeCsvField(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  const text =
+    value instanceof Date
+      ? value.toISOString()
+      : typeof value === "object"
+        ? JSON.stringify(value)
+        : String(value);
+  if (/[",\r\n]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
+/** Builds a CSV document with a header row and CRLF line endings. */
+export function toCsv(
+  headers: string[],
+  rows: Array<Array<unknown>>,
+): string {
+  const lines = [headers.map(escapeCsvField).join(",")];
+  for (const row of rows) {
+    lines.push(row.map(escapeCsvField).join(","));
+  }
+  return `${lines.join("\r\n")}\r\n`;
+}
+
 /**
  * Small, dependency-free CSV parser. Handles quoted fields, escaped quotes,
  * commas and newlines inside quotes, and CRLF line endings. Rows are capped
