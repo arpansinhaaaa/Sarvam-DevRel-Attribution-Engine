@@ -22,6 +22,7 @@ import {
   getActiveMembership,
   getWorkspaceContextCached,
 } from "@/lib/server/session";
+import { APP_VERSION } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
 
@@ -188,6 +189,22 @@ export default async function AppLayout({
         <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
+        <footer className="border-t border-border px-4 py-4 text-xs text-ink-muted sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Link href="/docs" className="hover:text-ink">
+                Documentation
+              </Link>
+              <Link href="/support" className="hover:text-ink">
+                Support
+              </Link>
+              <Link href="/status" className="hover:text-ink">
+                Status
+              </Link>
+            </div>
+            <span>BuildTrail v{APP_VERSION}</span>
+          </div>
+        </footer>
       </div>
     </div>
   );

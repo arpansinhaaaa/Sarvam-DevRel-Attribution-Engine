@@ -102,6 +102,7 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Notifications** (`/app/notifications`) — an in-app notification centre with an unread badge in the header. Event reviews, report reviews, team invitations and weekly reports appear there, and each notification can be marked read individually or all at once.
 - **Exports** (`/app/settings/exports`) — download CSV datasets for ambassadors, events, registrations, attendance, canonical events, projects, leaderboards and the weekly report summary, plus the full JSON export. Schedule recurring exports by email on a daily, weekly or monthly cadence.
 - **Observability** (`/app/settings/observability`) — system health, active alerts, cron run history, integration delivery health, and recent errors and slow queries for the current server instance.
+- **Public website** (`/product`, `/integrations`, `/docs`, `/contact`, `/support`, `/status`) — indexable product, integration, documentation, contact, support and live status pages with unique metadata, canonical URLs, Open Graph, structured data and FAQ answers for search and answer engines.
 - **DevRel Assistant** (`/app/assistant`) — a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language. Images and PDFs use Document AI (Sarvam Vision).
 - **Translate** (`/app/translate`) — translate text between English and 23 Indian languages with Mayura and Sarvam Translate, and play the result with Bulbul.
 - **Documents** (`/app/documents`) — read attendance sheets, event PDFs, images and CSV exports with Document AI (Sarvam Vision).
@@ -541,6 +542,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `RESEND_API_KEY` | Recommended | Resend API key for verification, password reset, team invite and weekly report emails |
 | `RESEND_FROM_EMAIL` | Recommended | Verified sender, for example `BuildTrail <noreply@your-domain.com>` |
 | `EMAIL_NOTIFICATIONS_ENABLED` | No | Set to `true` to send notification and weekly report emails once Resend is configured. Default `false` |
+| `SUPPORT_EMAIL` | No | Optional public support email shown on `/support` and `/contact` |
 | `SARVAM_API_KEY` | No | Sarvam API key. Server-side only. Never use `NEXT_PUBLIC_` |
 | `SARVAM_MODEL_105B` | No | Model ID for Sarvam 105B. Default `sarvam-105b` |
 | `SARVAM_PRISM_MODEL` | No | Model ID for Sarvam Prism. Default `sarvam-prism` |
@@ -643,6 +645,12 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Notifications | `/app/notifications` | In-app notification centre with unread count |
 | Exports | `/app/settings/exports` | CSV downloads and scheduled exports |
 | Observability | `/app/settings/observability` | Health, alerts, cron runs and integration health |
+| Product | `/product` | Product overview, how it works and FAQ |
+| Integrations | `/integrations` | Integration methods and FAQ |
+| Docs | `/docs` | API, SDK and webhook documentation |
+| Contact | `/contact` | Contact and request access |
+| Support | `/support` | Help topics, FAQ and support channels |
+| Status | `/status` | Public database and scheduled job status |
 | Ambassador workspace | `/ambassador/events` | Ambassador events and reports |
 | Login and signup | `/login`, `/signup` | Authentication |
 | Invite | `/invite/[token]` | Ambassador invite acceptance |
@@ -721,6 +729,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/organisations/[id]/scheduled-exports` | `GET`, `POST` | List and create scheduled exports (owner and admin) |
 | `/api/scheduled-exports/[id]` | `PATCH`, `DELETE` | Update or delete a scheduled export |
 | `/api/observability` | `GET` | Health, alerts, cron runs, integration health and recent errors (owner and admin) |
+| `/api/status` | `GET` | Public status snapshot: database health, latest cron runs and version |
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
 | `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
 | `/api/integrations/[id]/health` | `GET` | Delivery health: last event, failure count and last error |
@@ -819,6 +828,25 @@ This is the heart of the project.
 - **Cron history.** Every cron route records a row in `cron_runs` with job name, status, start and finish time, duration, summary and error. Recording failures never break the cron response.
 - **Alerts.** The evaluator raises a critical alert when the database is unavailable or the latest run of a cron job failed, and a warning when database latency exceeds 1000 ms, an integration has delivery errors, or this instance records more than 10 errors or 5 slow queries in the last hour.
 - **Instance scope.** Recent errors and slow queries are kept in memory per server instance and reset on a cold start. Durable signals come from the database and Sentry.
+
+---
+
+## Public pages and SEO
+
+- **Pages.** `/product`, `/integrations`, `/docs`, `/contact`, `/support` and `/status` are public and indexable. Each has a unique title, description, canonical URL, Open Graph and Twitter metadata.
+- **Structured data.** The root layout adds `Organization` and `WebSite` JSON-LD. Public pages add `BreadcrumbList` and `FAQPage` JSON-LD where the content qualifies.
+- **Sitemap and robots.** `/sitemap.xml` lists every public page. `/robots.txt` allows public pages and disallows `/app`, `/ambassador`, `/api`, `/invite`, `/team-invite`, `/login`, `/signup`, `/forgot-password`, `/reset-password` and `/register`.
+- **Answer engine content.** Product, integrations, docs and support pages answer common questions directly, define technical terms and avoid fabricated statistics or testimonials.
+- **Internal links.** The landing page footer and the public header link every public page together.
+
+---
+
+## Support and status
+
+- **Status page.** `/status` shows overall status, database health and latency, the latest run of each scheduled job, the application version and the check time. It exposes system-level signals only, never organisation data.
+- **Status API.** `GET /api/status` returns the same snapshot as JSON and responds `503` during a database outage. `GET /api/health` remains the lightweight uptime check.
+- **Support page.** `/support` lists help topics, answers common questions and links to GitHub issues and an optional `SUPPORT_EMAIL` address. No fake contact form is used.
+- **Workspace footer.** The authenticated workspace footer links to Documentation, Support and Status and shows the application version.
 
 ---
 

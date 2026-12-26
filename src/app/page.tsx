@@ -74,6 +74,14 @@ const links = [
   ["FAQ", "#faq"],
 ] as const;
 
+const publicLinks = [
+  ["Product", "/product"],
+  ["Integrations", "/integrations"],
+  ["Docs", "/docs"],
+  ["Support", "/support"],
+  ["Status", "/status"],
+] as const;
+
 const journey = [
   [
     "1. Connect sources",
@@ -891,6 +899,15 @@ export default function HomePage() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm text-ink-muted">
             <p>© {new Date().getFullYear()} BuildTrail. All rights reserved.</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {publicLinks.map(([text, href]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="hover:text-(--accent-1) hover:underline"
+                >
+                  {text}
+                </Link>
+              ))}
               <a
                 href="https://github.com/arpansinhaaaa/Sarvam-DevRel-Attribution-Engine"
                 target="_blank"

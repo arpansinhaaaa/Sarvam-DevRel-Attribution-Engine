@@ -1,7 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL =
-  process.env.APP_URL || "https://devrel-attribution-engine.vercel.app";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -14,8 +12,11 @@ export default function robots(): MetadataRoute.Robots {
           "/ambassador",
           "/api",
           "/invite",
+          "/team-invite",
           "/login",
           "/signup",
+          "/forgot-password",
+          "/reset-password",
           "/register",
         ],
       },
