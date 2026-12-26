@@ -7,6 +7,7 @@ import {
   buttonSecondary,
   ProvenanceBadge,
 } from "@/components/ui";
+import Markdown from "@/components/markdown";
 import VoiceNoteButton from "@/components/voice-note-button";
 import { SARVAM_LANGUAGES } from "@/lib/sarvam/languages";
 
@@ -41,7 +42,6 @@ export default function ChatAgent({
   const [input, setInput] = useState("");
   const [language, setLanguage] = useState("en-IN");
   const [file, setFile] = useState<File | null>(null);
-  const [googleFormUrl, setGoogleFormUrl] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
@@ -51,7 +51,7 @@ export default function ChatAgent({
 
   async function send(text: string) {
     const trimmed = text.trim();
-    if (!trimmed && !file && !googleFormUrl.trim()) {
+    if (!trimmed && !file) {
       setError("Type a message or attach a file.");
       return;
     }
@@ -63,9 +63,7 @@ export default function ChatAgent({
     const history: ChatTurn[] = messages
       .slice(-10)
       .map((message) => ({ role: message.role, content: message.content }));
-    const userContent =
-      trimmed ||
-      (file ? `Uploaded ${file.name}` : `Google Form: ${googleFormUrl.trim()}`);
+    const userContent = trimmed || (file ? `Uploaded ${file.name}` : "");
     setMessages((current) => [
       ...current,
       { role: "user", content: userContent },
@@ -79,9 +77,6 @@ export default function ChatAgent({
       if (file) {
         form.append("file", file, file.name);
         form.append("filename", file.name);
-      }
-      if (googleFormUrl.trim()) {
-        form.append("googleFormUrl", googleFormUrl.trim());
       }
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -104,7 +99,6 @@ export default function ChatAgent({
       ]);
       setInput("");
       setFile(null);
-      setGoogleFormUrl("");
     } catch {
       setError(
         "Could not answer right now. Check your connection and try again.",
@@ -194,8 +188,8 @@ export default function ChatAgent({
             Ask anything about the product or upload data
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            Upload a CSV, image, PDF or Google Forms link. Images and PDFs use
-            Document AI (Sarvam Vision).
+            Upload a CSV, image or PDF. Images and PDFs use Document AI
+            (Sarvam Vision).
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {suggestedPrompts.map((prompt) => (
@@ -253,9 +247,9 @@ export default function ChatAgent({
                   </div>
                 ) : null}
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">
-                {message.content}
-              </p>
+              <div className="mt-2">
+                <Markdown text={message.content} />
+              </div>
               {message.meta?.caveats && message.meta.caveats.length > 0 ? (
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-ink-muted">
                   {message.meta.caveats.map((caveat) => (
@@ -300,30 +294,17 @@ export default function ChatAgent({
             {pending ? "Thinking..." : "Send"}
           </button>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="text-sm">
-            <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
-              Attach CSV, image, PDF or text
-            </span>
-            <input
-              type="file"
-              accept=".csv,.pdf,.png,.jpg,.jpeg,.webp,.txt,.md"
-              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
-            />
-          </label>
-          <label className="text-sm">
-            <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
-              Or a Google Forms link
-            </span>
-            <input
-              value={googleFormUrl}
-              onChange={(event) => setGoogleFormUrl(event.target.value)}
-              placeholder="https://docs.google.com/forms/..."
-              className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
-            />
-          </label>
-        </div>
+        <label className="block text-sm">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
+            Attach CSV, image, PDF or text
+          </span>
+          <input
+            type="file"
+            accept=".csv,.pdf,.png,.jpg,.jpeg,.webp,.txt,.md"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+          />
+        </label>
       </div>
     </div>
   );

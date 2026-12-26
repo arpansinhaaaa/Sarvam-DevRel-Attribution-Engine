@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ProvenanceBadge } from "@/components/ui";
+import Markdown from "@/components/markdown";
 
 type CoworkDraft = {
   draft: string;
@@ -106,9 +107,9 @@ export default function CoworkDraftButton({
             Agent {result.agentId} · session {result.sessionId} · generated{" "}
             {new Date(result.generatedAt).toLocaleString()}
           </p>
-          <pre className="mt-3 whitespace-pre-wrap rounded-lg border border-neutral-200 bg-white p-3 text-sm text-neutral-800">
-            {result.draft}
-          </pre>
+          <div className="mt-3 rounded-lg border border-neutral-200 bg-white p-3">
+            <Markdown text={result.draft} />
+          </div>
           <p className="mt-2 text-xs text-neutral-500">
             Draft only. A person reviews and decides what to publish.
           </p>

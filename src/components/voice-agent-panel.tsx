@@ -6,6 +6,7 @@ import {
   buttonPrimary,
   ProvenanceBadge,
 } from "@/components/ui";
+import Markdown from "@/components/markdown";
 import VoiceNoteButton from "@/components/voice-note-button";
 import { SARVAM_LANGUAGES } from "@/lib/sarvam/languages";
 
@@ -166,9 +167,9 @@ export default function VoiceAgentPanel({
             <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
               Agent reply
             </p>
-            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">
-              {result.reply}
-            </p>
+            <div className="mt-1">
+              <Markdown text={result.reply} />
+            </div>
           </div>
           {result.audioBase64 ? (
             <audio

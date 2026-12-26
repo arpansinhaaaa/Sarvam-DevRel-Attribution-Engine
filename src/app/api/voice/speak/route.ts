@@ -12,7 +12,7 @@ import { getCurrentUser } from "@/lib/server/session";
 export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({
-  text: z.string().trim().min(1).max(1500),
+  text: z.string().trim().min(1).max(20_000),
   languageCode: z.string().trim().min(2).max(10).optional(),
 });
 
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
 
   try {
     const result = await sarvamTextToSpeech({
-      text: parsed.data.text,
+      text: parsed.data.text.slice(0, 2500),
       languageCode: parsed.data.languageCode,
       model,
     });

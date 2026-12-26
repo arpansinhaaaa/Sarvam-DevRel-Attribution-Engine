@@ -7,6 +7,7 @@ import {
   buttonSecondary,
   ProvenanceBadge,
 } from "@/components/ui";
+import Markdown from "@/components/markdown";
 import {
   CONTENT_FORMATS,
   CONTENT_TONES,
@@ -214,9 +215,9 @@ export default function ContentStudioPanel({
               Copy
             </button>
           </div>
-          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-control border border-border bg-surface p-3 text-sm text-ink">
-            {result.draft}
-          </pre>
+          <div className="max-h-96 overflow-auto rounded-control border border-border bg-surface p-3">
+            <Markdown text={result.draft} />
+          </div>
           {result.caveats.length > 0 ? (
             <ul className="list-disc space-y-1 pl-5 text-xs text-ink-muted">
               {result.caveats.map((caveat) => (

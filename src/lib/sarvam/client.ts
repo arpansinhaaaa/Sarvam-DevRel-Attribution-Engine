@@ -249,7 +249,7 @@ export async function sarvamSpeechToText(input: {
     model?: string;
     transcript?: string;
     language_code?: string | null;
-  }>("/v2/speech-to-text", {
+  }>("/speech-to-text", {
     method: "POST",
     body: form,
     timeoutMs: 60_000,
@@ -275,14 +275,14 @@ export async function sarvamTextToSpeech(input: {
   const body = await sarvamRequest<{
     model?: string;
     audios?: string[];
-  }>("/v2/text-to-speech", {
+  }>("/text-to-speech", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       model: input.model ?? "bulbul:v4-flash",
       text: input.text,
       language_code: input.languageCode ?? "en-IN",
-      speaker: input.speaker ?? "anushka",
+      ...(input.speaker ? { speaker: input.speaker } : {}),
     }),
     timeoutMs: 60_000,
   });
@@ -363,7 +363,7 @@ export async function sarvamTranslate(input: {
     translation?: string;
     output?: string;
     model?: string;
-  }>("/v2/translate", {
+  }>("/translate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
