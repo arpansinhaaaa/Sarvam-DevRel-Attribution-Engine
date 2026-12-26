@@ -14,7 +14,7 @@ export async function GET(
 ) {
   const { slug } = await params;
   const ip = clientIpFromHeaders(request.headers);
-  const limit = checkRateLimit(`qr:${ip}`, 60, 60_000);
+  const limit = await checkRateLimit(`qr:${ip}`, 60, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many QR code requests. Try again shortly." },

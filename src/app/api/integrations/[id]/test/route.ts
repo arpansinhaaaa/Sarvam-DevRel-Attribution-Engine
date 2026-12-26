@@ -5,6 +5,7 @@ import {
   IntegrationNotFoundError,
 } from "@/db/services/integrations";
 import { ingestCanonicalEvent } from "@/db/services/telemetry";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canManageIntegrations } from "@/lib/rbac";
 import {
   getCurrentUser,
@@ -42,6 +43,13 @@ export async function POST(
       { status: 401 },
     );
   }
+  const limited = await enforceRateLimit(
+    `integration-test:${user.id}`,
+    30,
+    60_000,
+    "Too many test requests. Try again shortly.",
+  );
+  if (limited) return limited;
   let payload: unknown;
   try {
     payload = await request.json();

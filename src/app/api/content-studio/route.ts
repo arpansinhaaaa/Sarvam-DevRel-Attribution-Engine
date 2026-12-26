@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`content-studio:${user.id}`, 15, 60_000);
+  const limit = await checkRateLimit(`content-studio:${user.id}`, 15, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many drafts. Wait a minute and try again." },

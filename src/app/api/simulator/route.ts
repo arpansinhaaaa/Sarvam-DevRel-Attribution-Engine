@@ -112,7 +112,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`simulator:${user.id}`, 30, 60_000);
+  const limit = await checkRateLimit(`simulator:${user.id}`, 30, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many simulator runs. Wait a minute and try again." },

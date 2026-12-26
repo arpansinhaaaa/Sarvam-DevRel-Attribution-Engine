@@ -9,6 +9,7 @@ import {
   canManageProgramme,
   canViewAnalytics,
 } from "@/lib/rbac";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { httpUrlSchema } from "@/lib/validation";
 import {
   getCurrentUser,
@@ -123,6 +124,14 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
+
+  const limited = await enforceRateLimit(
+    `event-create:${user.id}`,
+    60,
+    60_000,
+    "Too many requests. Try again shortly.",
+  );
+  if (limited) return limited;
 
   let payload: unknown;
   try {

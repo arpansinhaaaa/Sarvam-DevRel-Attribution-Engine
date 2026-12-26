@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`speak:${user.id}`, 20, 60_000);
+  const limit = await checkRateLimit(`speak:${user.id}`, 20, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many audio requests. Wait a minute and try again." },

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`invite-create:${session.user.id}`, 20, 60_000);
+  const limit = await checkRateLimit(`invite-create:${session.user.id}`, 20, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many invitations. Wait a minute and try again." },

@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`documents:${user.id}`, 10, 60_000);
+  const limit = await checkRateLimit(`documents:${user.id}`, 10, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many document uploads. Wait a minute and try again." },

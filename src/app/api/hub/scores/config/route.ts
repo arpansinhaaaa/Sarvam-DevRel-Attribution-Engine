@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { saveScoreConfig } from "@/db/services/hub";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canConfigureScoring } from "@/lib/rbac";
 import { SCORE_FACTOR_KEYS } from "@/lib/scoring";
 import {
@@ -30,6 +31,13 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
+  const limited = await enforceRateLimit(
+    `score-config:${user.id}`,
+    60,
+    60_000,
+    "Too many requests. Try again shortly.",
+  );
+  if (limited) return limited;
   let payload: unknown;
   try {
     payload = await request.json();

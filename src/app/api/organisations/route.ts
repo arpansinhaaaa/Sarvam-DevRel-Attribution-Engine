@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`org-create:${session.user.id}`, 10, 60_000);
+  const limit = await checkRateLimit(`org-create:${session.user.id}`, 10, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many organisation creation attempts. Wait a minute and try again." },

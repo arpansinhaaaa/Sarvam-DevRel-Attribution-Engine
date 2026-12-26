@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`translate:${user.id}`, 30, 60_000);
+  const limit = await checkRateLimit(`translate:${user.id}`, 30, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many translations. Wait a minute and try again." },

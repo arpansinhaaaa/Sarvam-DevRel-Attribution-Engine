@@ -4,6 +4,7 @@ import {
   AiSettingsError,
   saveOrganisationAiSettings,
 } from "@/db/services/ai-settings";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canConfigureAi } from "@/lib/rbac";
 import {
   getCurrentUser,
@@ -26,6 +27,14 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
+
+  const limited = await enforceRateLimit(
+    `settings-ai:${user.id}`,
+    60,
+    60_000,
+    "Too many requests. Try again shortly.",
+  );
+  if (limited) return limited;
 
   let payload: unknown;
   try {

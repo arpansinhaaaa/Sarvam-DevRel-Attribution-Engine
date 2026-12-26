@@ -8,6 +8,7 @@ import {
   getConnectorAdapter,
 } from "@/lib/connectors/adapter";
 import { hashToken, timingSafeEqualHex } from "@/lib/crypto";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { verifyWebhookSignature } from "@/lib/telemetry";
 import { isUuid } from "@/lib/validation";
 
@@ -43,6 +44,14 @@ export async function POST(
       { status: 400 },
     );
   }
+
+  const limited = await enforceRateLimit(
+    `custom-webhook:${id}`,
+    300,
+    60_000,
+    "Too many requests. Slow down and retry shortly.",
+  );
+  if (limited) return limited;
 
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {

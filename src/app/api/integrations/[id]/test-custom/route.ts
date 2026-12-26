@@ -12,6 +12,7 @@ import {
   getConnectorAdapter,
 } from "@/lib/connectors/adapter";
 import { generateEventId } from "@/lib/telemetry";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canManageIntegrations } from "@/lib/rbac";
 import {
   getCurrentUser,
@@ -46,6 +47,13 @@ export async function POST(
       { status: 401 },
     );
   }
+  const limited = await enforceRateLimit(
+    `integration-test-custom:${user.id}`,
+    30,
+    60_000,
+    "Too many test requests. Try again shortly.",
+  );
+  if (limited) return limited;
   let payload: unknown;
   try {
     payload = await request.json();

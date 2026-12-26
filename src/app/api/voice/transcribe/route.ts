@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`transcribe:${user.id}`, 20, 60_000);
+  const limit = await checkRateLimit(`transcribe:${user.id}`, 20, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many voice inputs. Wait a minute and try again." },

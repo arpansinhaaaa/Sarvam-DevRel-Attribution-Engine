@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`voice-agent:${user.id}`, 15, 60_000);
+  const limit = await checkRateLimit(`voice-agent:${user.id}`, 15, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many voice turns. Wait a minute and try again." },

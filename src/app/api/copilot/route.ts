@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`copilot:${user.id}`, 15, 60_000);
+  const limit = await checkRateLimit(`copilot:${user.id}`, 15, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many questions. Wait a minute and try again." },

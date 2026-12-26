@@ -7,6 +7,7 @@ import {
 } from "@/db/services/projects";
 import { TelemetryValidationError } from "@/db/services/telemetry";
 import { PROJECT_SUBMISSION_STATUSES } from "@/lib/projects";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canManageProgramme, canViewAnalytics } from "@/lib/rbac";
 import { httpUrlSchema } from "@/lib/validation";
 import {
@@ -81,6 +82,13 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
+  const limited = await enforceRateLimit(
+    `project-submit:${user.id}`,
+    60,
+    60_000,
+    "Too many requests. Try again shortly.",
+  );
+  if (limited) return limited;
   let payload: unknown;
   try {
     payload = await request.json();

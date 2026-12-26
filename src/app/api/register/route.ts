@@ -21,7 +21,7 @@ const bodySchema = z.object({
 /** Public developer registration from a campaign tracking link. */
 export async function POST(request: Request) {
   const ip = clientIpFromHeaders(request.headers);
-  const limit = checkRateLimit(`register:${ip}`, 10, 60_000);
+  const limit = await checkRateLimit(`register:${ip}`, 10, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       {

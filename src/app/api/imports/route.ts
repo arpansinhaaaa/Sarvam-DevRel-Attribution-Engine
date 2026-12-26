@@ -7,6 +7,7 @@ import {
   sanitiseMapping,
 } from "@/lib/imports";
 import { autoMapColumns, MAX_IMPORT_BYTES } from "@/lib/imports-shared";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canManageIntegrations, canViewAnalytics } from "@/lib/rbac";
 import {
   getCurrentUser,
@@ -57,6 +58,13 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
+  const limited = await enforceRateLimit(
+    `import:${user.id}`,
+    20,
+    60_000,
+    "Too many import requests. Try again shortly.",
+  );
+  if (limited) return limited;
   let payload: unknown;
   try {
     payload = await request.json();

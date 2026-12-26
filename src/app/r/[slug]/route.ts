@@ -42,7 +42,7 @@ export async function GET(
   }
 
   const ip = clientIpFromHeaders(request.headers);
-  const limit = checkRateLimit(`track:${ip}`, 120, 60_000);
+  const limit = await checkRateLimit(`track:${ip}`, 120, 60_000);
   if (!limit.allowed) {
     return response;
   }

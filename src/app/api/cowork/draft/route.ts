@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(`cowork-draft:${user.id}`, 5, 60_000);
+  const limit = await checkRateLimit(`cowork-draft:${user.id}`, 5, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many CoWork drafts. Wait a minute and try again." },

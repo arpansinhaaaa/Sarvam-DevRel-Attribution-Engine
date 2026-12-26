@@ -6,6 +6,7 @@ import {
   webhookEventToCanonical,
   webhookPayloadSchema,
 } from "@/lib/telemetry";
+import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,14 @@ export async function POST(
       { status: 400 },
     );
   }
+
+  const limited = await enforceRateLimit(
+    `webhook:${id}`,
+    300,
+    60_000,
+    "Too many requests. Slow down and retry shortly.",
+  );
+  if (limited) return limited;
 
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
