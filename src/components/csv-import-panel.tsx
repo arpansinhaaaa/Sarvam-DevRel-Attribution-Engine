@@ -91,6 +91,13 @@ export default function CsvImportPanel({
     setPreview(null);
     setResult(null);
     if (!file) return;
+    if (
+      !file.name.toLowerCase().endsWith(".csv") &&
+      file.type !== "text/csv"
+    ) {
+      setError("Choose a CSV file.");
+      return;
+    }
     if (file.size > MAX_IMPORT_BYTES) {
       setError("The CSV file must be 1 MB or smaller.");
       return;
@@ -99,6 +106,10 @@ export default function CsvImportPanel({
     const parsed = parseCsv(text, MAX_IMPORT_ROWS);
     if (parsed.headers.length === 0) {
       setError("The CSV file has no header row.");
+      return;
+    }
+    if (new Set(parsed.headers).size !== parsed.headers.length) {
+      setError("CSV headers must be unique.");
       return;
     }
     setFilename(file.name);

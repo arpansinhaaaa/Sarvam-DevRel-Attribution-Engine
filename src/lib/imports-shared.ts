@@ -141,9 +141,13 @@ export function autoMapColumns(headers: string[]): ColumnMapping {
   }));
   const mapping: ColumnMapping = {};
   for (const field of IMPORT_FIELDS) {
-    const aliases = FIELD_ALIASES[field.key];
-    const match = normalised.find((header) => aliases.includes(header.key));
-    if (match) mapping[field.key] = match.original;
+    for (const alias of FIELD_ALIASES[field.key]) {
+      const match = normalised.find((header) => header.key === alias);
+      if (match) {
+        mapping[field.key] = match.original;
+        break;
+      }
+    }
   }
   return mapping;
 }

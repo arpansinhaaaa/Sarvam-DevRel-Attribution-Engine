@@ -58,7 +58,7 @@ export default async function IntegrationsPage() {
 
       <div id="create-integration" className="scroll-mt-24">
         <SectionCard
-          title="Create an integration"
+          title="Step 2: Create an integration"
           description="Each integration gets its own endpoint and secret. The secret is shown once at creation and stored encrypted server-side."
         >
           <CreateIntegrationForm
@@ -69,7 +69,7 @@ export default async function IntegrationsPage() {
       </div>
 
       <SectionCard
-        title="Your integrations"
+        title="Step 3: Open setup and send a test event"
         description="Connection status is real: nothing shows Connected until events have actually arrived."
       >
         {integrations.length === 0 ? (
@@ -127,78 +127,19 @@ export default async function IntegrationsPage() {
         )}
       </SectionCard>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-ink">
-              Simulated developer platform
-            </h2>
-            <ProvenanceBadge label="Demo data" tone="amber" />
-          </div>
-          <p className="mt-2 text-sm text-ink-muted">
-            Generate a complete developer journey through the canonical
-            pipeline. Every event is labelled simulated and excluded from
-            production reports.
-          </p>
-          <Link href="/app/simulator" className={`${buttonPrimary} mt-3`}>
-            Open simulator
-          </Link>
-        </div>
-        <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-ink">
-              GitHub integration
-            </h2>
-            <StatusBadge
-              status={
-                githubConnection
-                  ? githubConnection.demo
-                    ? "pending"
-                    : "active"
-                  : "inactive"
-              }
-            />
-          </div>
-          <p className="mt-2 text-sm text-ink-muted">
-            {githubConnection
-              ? githubConnection.demo
-                ? "GitHub demo mode is connected with clearly labelled sample repositories and simulated activity."
-                : `Connected as ${githubConnection.githubLogin ?? "GitHub user"}. Link repositories to ingest commit, pull request and release evidence.`
-              : githubConfigured
-                ? "GitHub OAuth credentials are configured. Connect GitHub to link repositories and observe activity."
-                : "GitHub OAuth is not configured. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to .env.local, or use clearly labelled demo mode."}
-          </p>
-          <Link
-            href="/app/integrations/github"
-            className={`${buttonPrimary} mt-3`}
-          >
-            {githubConnection ? "Manage GitHub" : "Set up GitHub"}
-          </Link>
-        </div>
-        <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-ink">
-              Sarvam CoWork
-            </h2>
-            <ProvenanceBadge label="Agent workspace" tone="blue" />
-          </div>
-          <p className="mt-2 text-sm text-ink-muted">
-            Use CoWork for the weekly report agent. Copy a grounded prompt and
-            JSON payload, or let a CoWork or Managed Agent post results back
-            through a signed webhook.
-          </p>
-          <Link
-            href="/app/integrations/cowork"
-            className={`${buttonPrimary} mt-3`}
-          >
-            Set up CoWork
-          </Link>
-        </div>
-      </section>
-
       <SectionCard
-        title="Recent activity"
-        description="The latest canonical events across every source, with provenance preserved."
+        title="Step 4: See the numbers"
+        description="Open Overview or Analytics to see API keys created and API calls. Recent activity shows the latest events across every source."
+        actions={
+          <>
+            <Link href="/app" className={buttonSecondary}>
+              Open Overview
+            </Link>
+            <Link href="/app/analytics" className={buttonSecondary}>
+              Open Analytics
+            </Link>
+          </>
+        }
       >
         {recentEvents.length === 0 ? (
           <EmptyState
@@ -263,6 +204,80 @@ export default async function IntegrationsPage() {
           </div>
         )}
       </SectionCard>
+
+      <section className="space-y-3">
+        <h2 className="font-heading text-lg font-semibold tracking-[-0.02em] text-ink">
+          More ways to connect
+        </h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-ink">
+                Simulated developer platform
+              </h3>
+              <ProvenanceBadge label="Demo data" tone="amber" />
+            </div>
+            <p className="mt-2 text-sm text-ink-muted">
+              Generate a complete developer journey through the canonical
+              pipeline. Every event is labelled simulated and excluded from
+              production reports.
+            </p>
+            <Link href="/app/simulator" className={`${buttonPrimary} mt-3`}>
+              Open simulator
+            </Link>
+          </div>
+          <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-ink">
+                GitHub integration
+              </h3>
+              <StatusBadge
+                status={
+                  githubConnection
+                    ? githubConnection.demo
+                      ? "pending"
+                      : "active"
+                    : "inactive"
+                }
+              />
+            </div>
+            <p className="mt-2 text-sm text-ink-muted">
+              {githubConnection
+                ? githubConnection.demo
+                  ? "GitHub demo mode is connected with clearly labelled sample repositories and simulated activity."
+                  : `Connected as ${githubConnection.githubLogin ?? "GitHub user"}. Link repositories to ingest commit, pull request and release evidence.`
+                : githubConfigured
+                  ? "GitHub OAuth credentials are configured. Connect GitHub to link repositories and observe activity."
+                  : "GitHub OAuth is not configured. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to .env.local, or use clearly labelled demo mode."}
+            </p>
+            <Link
+              href="/app/integrations/github"
+              className={`${buttonPrimary} mt-3`}
+            >
+              {githubConnection ? "Manage GitHub" : "Set up GitHub"}
+            </Link>
+          </div>
+          <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-ink">
+                Sarvam CoWork
+              </h3>
+              <ProvenanceBadge label="Agent workspace" tone="blue" />
+            </div>
+            <p className="mt-2 text-sm text-ink-muted">
+              Use CoWork for the weekly report agent. Copy a grounded prompt and
+              JSON payload, or let a CoWork or Managed Agent post results back
+              through a signed webhook.
+            </p>
+            <Link
+              href="/app/integrations/cowork"
+              className={`${buttonPrimary} mt-3`}
+            >
+              Set up CoWork
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

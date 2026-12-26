@@ -144,7 +144,7 @@ export function IntegrationHowItWorks() {
 export function IntegrationMethods() {
   return (
     <SectionCard
-      title="Which method should I use?"
+      title="Step 1: Choose a method"
       description="Start with the API usage connector. Use another method if it fits your setup better."
     >
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

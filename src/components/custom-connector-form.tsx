@@ -149,12 +149,14 @@ export default function CustomConnectorForm({
     setError(null);
     setMessage(null);
     try {
-      const eventName = mappings[0]?.canonicalEventName ?? "api_key_created";
-      const response = await fetch(`/api/integrations/${integrationId}/test`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ organisationId, eventName }),
-      });
+      const response = await fetch(
+        `/api/integrations/${integrationId}/test-custom`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ organisationId }),
+        },
+      );
       if (!response.ok) {
         const body = (await response
           .json()
@@ -385,6 +387,10 @@ export default function CustomConnectorForm({
             {pending === "test" ? "Sending..." : "Test connection"}
           </button>
         </div>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          Save the configuration before testing. The test uses the saved event
+          mapping and authentication.
+        </p>
       </div>
     </SectionCard>
   );

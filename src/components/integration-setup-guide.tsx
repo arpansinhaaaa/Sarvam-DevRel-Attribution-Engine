@@ -180,7 +180,11 @@ export function IntegrationSetupGuide({
 
       <div id="step-1" className="scroll-mt-24">
         <SectionCard
-          title="Step 1: Copy the endpoint and save the secret"
+          title={
+            customConnector
+              ? "Step 1: Copy the endpoint and save the secret or token"
+              : "Step 1: Copy the endpoint and save the secret"
+          }
           description={
             authType === "bearer"
               ? "Send events to this URL from your backend. Send Authorization: Bearer <token> with every request."

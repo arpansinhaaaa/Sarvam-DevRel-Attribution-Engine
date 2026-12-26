@@ -61,12 +61,21 @@ export async function importCanonicalEvents(input: {
     })
     .returning({ id: importBatches.id });
 
-  const result = await ingestCanonicalEvents({
-    organisationId: input.organisationId,
-    sourceType: "import",
-    verificationStatus: "imported",
-    events: input.events,
-  });
+  let result: BatchIngestResult;
+  try {
+    result = await ingestCanonicalEvents({
+      organisationId: input.organisationId,
+      sourceType: "import",
+      verificationStatus: "imported",
+      events: input.events,
+    });
+  } catch (error) {
+    await db
+      .update(importBatches)
+      .set({ status: "failed" })
+      .where(eq(importBatches.id, batch.id));
+    throw error;
+  }
 
   const rowErrors = input.rowErrors ?? [];
   const rejectedCount = result.rejected.length + rowErrors.length;

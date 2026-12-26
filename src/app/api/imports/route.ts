@@ -90,6 +90,12 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  if (new Set(csv.headers).size !== csv.headers.length) {
+    return NextResponse.json(
+      { error: "CSV headers must be unique." },
+      { status: 400 },
+    );
+  }
   const mapping =
     parsed.data.mapping && Object.keys(parsed.data.mapping).length > 0
       ? sanitiseMapping(parsed.data.mapping)

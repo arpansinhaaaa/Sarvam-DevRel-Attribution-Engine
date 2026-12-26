@@ -217,7 +217,14 @@ export const genericCustomAdapter: CustomConnectorAdapter = {
           `No mapping for external event "${externalEventName}". Add it in the connector configuration.`,
         );
       }
-      const metadata = asRecord(record.metadata) ?? {};
+      const metadataRecord =
+        record.metadata === undefined ? {} : asRecord(record.metadata);
+      if (!metadataRecord) {
+        throw new ConnectorValidationError(
+          `Event ${index + 1}: metadata must be a JSON object.`,
+        );
+      }
+      const metadata = metadataRecord;
       const candidate = {
         eventId:
           readString(record, ["event_id", "eventId", "id"]) ??
