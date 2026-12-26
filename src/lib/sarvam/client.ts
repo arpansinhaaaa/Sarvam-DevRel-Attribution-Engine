@@ -230,6 +230,17 @@ export async function sarvamDecision(input: {
   };
 }
 
+/**
+ * Browsers record audio with codec parameters such as
+ * "audio/webm;codecs=opus". Sarvam accepts only the base media type
+ * ("audio/webm"), so strip the parameters before uploading.
+ */
+function withNormalizedAudioType(file: Blob): Blob {
+  const base = file.type.split(";")[0]?.trim().toLowerCase() ?? "";
+  if (!base || base === file.type) return file;
+  return new Blob([file], { type: base });
+}
+
 export async function sarvamSpeechToText(input: {
   file: Blob;
   filename: string;
@@ -241,7 +252,7 @@ export async function sarvamSpeechToText(input: {
   languageCode: string | null;
 }> {
   const form = new FormData();
-  form.append("file", input.file, input.filename);
+  form.append("file", withNormalizedAudioType(input.file), input.filename);
   if (input.languageCode) form.append("language_code", input.languageCode);
   if (input.model) form.append("model", input.model);
 
@@ -315,7 +326,7 @@ export async function sarvamDictateClip(input: {
   degraded: string | null;
 }> {
   const form = new FormData();
-  form.append("file", input.file, input.filename);
+  form.append("file", withNormalizedAudioType(input.file), input.filename);
   if (input.languageCode) form.append("language_code", input.languageCode);
   if (input.mode) form.append("mode", input.mode);
   if (input.model) form.append("model", input.model);
