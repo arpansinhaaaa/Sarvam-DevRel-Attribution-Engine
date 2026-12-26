@@ -515,7 +515,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 
 | Variable | Required | What it is |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string. Required in production |
+| `DATABASE_URL` | Yes | PostgreSQL connection string. Required in production. Use the Neon pooled connection string (host contains `-pooler`) |
+| `DATABASE_POOL_MAX` | No | Maximum postgres.js pool connections per instance. Default `5`, capped at `20` |
 | `AUTH_SECRET` | Yes | Secret for session signing. Use at least 32 characters. Required in production |
 | `APP_URL` | Yes in production | Public URL of the app, for example `https://your-domain.com`. Defaults to `http://localhost:3000` locally |
 | `ENCRYPTION_KEY` | Yes in production | Key for encrypting integration secrets. Use at least 32 characters. Falls back to `AUTH_SECRET` locally |
