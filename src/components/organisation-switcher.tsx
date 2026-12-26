@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 export default function OrganisationSwitcher({
   memberships,
   activeOrganisationId,
+  labels,
 }: {
   memberships: Array<{
     organisationId: string;
@@ -13,6 +14,7 @@ export default function OrganisationSwitcher({
     role: string;
   }>;
   activeOrganisationId: string;
+  labels?: { organisation?: string };
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -74,7 +76,7 @@ export default function OrganisationSwitcher({
         htmlFor="organisation-switcher"
         className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
       >
-        Organisation
+        {labels?.organisation ?? "Organisation"}
       </label>
       <select
         id="organisation-switcher"

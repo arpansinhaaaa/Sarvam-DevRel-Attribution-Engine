@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import CreateOrganisationForm from "@/components/create-organisation-form";
 import HubFilterForm from "@/components/hub-filter-form";
 import MonthlyTrendChart from "@/components/monthly-trend-chart";
+import OnboardingChecklist from "@/components/onboarding-checklist";
 import {
   Alert,
   EmptyState,
@@ -25,6 +27,7 @@ import {
   listStates,
 } from "@/db/services/geography";
 import { listIntegrations } from "@/db/services/integrations";
+import { getWorkspaceOnboardingState } from "@/db/services/onboarding";
 import {
   countEventsByVerification,
   countProductEvents,
@@ -36,6 +39,7 @@ import {
   formatPercent,
 } from "@/lib/format";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
+import { ONBOARDING_DISMISSED_COOKIE } from "@/lib/onboarding";
 import {
   resolveHubFilters,
   searchParamsToRecord,
@@ -92,6 +96,7 @@ export default async function AppOverviewPage({
     cities,
     colleges,
     campaigns,
+    onboarding,
   ] = await Promise.all([
     getHubOverview(filters),
     listRecentEvents({
@@ -111,7 +116,11 @@ export default async function AppOverviewPage({
     listCities(),
     listColleges(),
     listCampaignOptions(membership.organisationId),
+    getWorkspaceOnboardingState(membership.organisationId),
   ]);
+  const cookieStore = await cookies();
+  const onboardingDismissed =
+    cookieStore.get(ONBOARDING_DISMISSED_COOKIE)?.value === "1";
 
   const totals = overview.metrics.totals;
   const telemetryConnected = overview.metrics.telemetryConnected;
@@ -152,6 +161,16 @@ export default async function AppOverviewPage({
           </>
         }
       />
+
+      {!onboarding.allComplete && !onboardingDismissed ? (
+        <OnboardingChecklist
+          steps={onboarding.steps}
+          completed={onboarding.completed}
+          total={onboarding.total}
+          dismissed={onboardingDismissed}
+          compact
+        />
+      ) : null}
 
       {simulatedCount > 0 ? (
         <Alert tone="warning">

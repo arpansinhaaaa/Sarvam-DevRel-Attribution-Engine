@@ -14,6 +14,7 @@ import {
   type WorkspaceNavItem,
 } from "@/components/workspace-nav";
 import {
+  getUiStrings,
   NAV_LABELS,
   resolveUiLocale,
   UI_LANGUAGE_COOKIE,
@@ -83,6 +84,7 @@ export default async function AppLayout({
   const cookieStore = await cookies();
   const locale = resolveUiLocale(cookieStore.get(UI_LANGUAGE_COOKIE)?.value);
   const navigation = buildNavigation(NAV_LABELS[locale]);
+  const uiStrings = getUiStrings(locale);
 
   return (
     <div className="flex min-h-screen bg-surface-muted">
@@ -111,7 +113,7 @@ export default async function AppLayout({
               BuildTrail
             </span>
             <span className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              Workspace
+              {uiStrings.workspace}
             </span>
           </span>
         </Link>
@@ -124,14 +126,18 @@ export default async function AppLayout({
               role: membership.role,
             }))}
             activeOrganisationId={activeMembership?.organisationId ?? ""}
+            labels={{ organisation: uiStrings.organisation }}
           />
         </div>
 
-        <SidebarNav items={navigation} />
+        <SidebarNav items={navigation} labels={uiStrings} />
 
         <div className="mt-auto border-t border-border pt-4">
           <div className="mb-3">
-            <LanguageSwitcher current={locale} />
+            <LanguageSwitcher
+              current={locale}
+              labels={{ language: uiStrings.language }}
+            />
           </div>
           <div className="flex items-center gap-2.5 px-2">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-xs font-semibold text-ink">
@@ -152,7 +158,7 @@ export default async function AppLayout({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface/85 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <MobileNav items={navigation} />
+            <MobileNav items={navigation} labels={uiStrings} />
             <Link
               href="/app"
               className="flex min-h-11 items-center gap-2 rounded-control text-sm font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
@@ -175,15 +181,24 @@ export default async function AppLayout({
               <NotificationBell
                 organisationId={activeMembership.organisationId}
                 role={activeMembership.role}
+                labels={{
+                  notifications: uiStrings.notifications,
+                  markAllRead: uiStrings.markAllRead,
+                  noNotifications: uiStrings.noNotifications,
+                  viewAllNotifications: uiStrings.viewAllNotifications,
+                }}
               />
             ) : null}
             <div className="hidden sm:block">
-              <LanguageSwitcher current={locale} />
+              <LanguageSwitcher
+                current={locale}
+                labels={{ language: uiStrings.language }}
+              />
             </div>
             <span className="hidden text-sm text-ink-muted sm:inline">
               {context.user.name}
             </span>
-            <SignOutButton />
+            <SignOutButton labels={{ signOut: uiStrings.signOut }} />
           </div>
         </header>
         <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
@@ -193,13 +208,13 @@ export default async function AppLayout({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <Link href="/docs" className="hover:text-ink">
-                Documentation
+                {uiStrings.documentation}
               </Link>
               <Link href="/support" className="hover:text-ink">
-                Support
+                {uiStrings.support}
               </Link>
               <Link href="/status" className="hover:text-ink">
-                Status
+                {uiStrings.status}
               </Link>
             </div>
             <span>BuildTrail v{APP_VERSION}</span>

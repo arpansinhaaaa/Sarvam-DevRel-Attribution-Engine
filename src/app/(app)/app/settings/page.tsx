@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import AiModelPicker from "@/components/ai-model-picker";
 import DeleteOrganisationForm from "@/components/delete-organisation-form";
 import ExportDataButton from "@/components/export-data-button";
@@ -22,6 +23,11 @@ import {
   canViewTeam,
 } from "@/lib/rbac";
 import { getChatModels } from "@/lib/sarvam/models";
+import {
+  getUiStrings,
+  resolveUiLocale,
+  UI_LANGUAGE_COOKIE,
+} from "@/lib/i18n/dictionary";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +56,9 @@ export default async function SettingsPage() {
   const canViewTeamMembers = canViewTeam(membership.role);
   const canManageExports = canManageScheduledExports(membership.role);
   const canViewObservabilityDashboard = canViewObservability(membership.role);
+  const cookieStore = await cookies();
+  const locale = resolveUiLocale(cookieStore.get(UI_LANGUAGE_COOKIE)?.value);
+  const uiStrings = getUiStrings(locale);
   const retentionPolicy = getRetentionPolicy();
   const chatModels = getChatModels().map((model) => ({
     id: model.id,
@@ -70,7 +79,7 @@ export default async function SettingsPage() {
                 href="/app/settings/observability"
                 className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
-                Observability
+                {uiStrings.observability}
               </Link>
             ) : null}
             {canManageExports ? (
@@ -78,7 +87,7 @@ export default async function SettingsPage() {
                 href="/app/settings/exports"
                 className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
-                Exports
+                {uiStrings.exports}
               </Link>
             ) : null}
             {canViewTeamMembers ? (
@@ -86,21 +95,21 @@ export default async function SettingsPage() {
                 href="/app/settings/team"
                 className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
-                Team
+                {uiStrings.team}
               </Link>
             ) : null}
             <Link
               href="/app/settings/activation"
               className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
-              Activation definitions ({definitions.length})
+              {uiStrings.activationDefinitions} ({definitions.length})
             </Link>
             {canViewAudit ? (
               <Link
                 href="/app/settings/audit"
                 className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
-                Audit log
+                {uiStrings.auditLog}
               </Link>
             ) : null}
           </span>

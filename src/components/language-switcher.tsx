@@ -15,11 +15,14 @@ import {
  */
 export default function LanguageSwitcher({
   current,
+  labels,
 }: {
   current: UiLocale;
+  labels?: { language?: string };
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const label = labels?.language ?? "Language";
 
   function change(locale: string) {
     setPending(true);
@@ -30,12 +33,12 @@ export default function LanguageSwitcher({
 
   return (
     <label className="flex items-center justify-between gap-2 px-2 text-xs text-ink-muted">
-      <span>Language</span>
+      <span>{label}</span>
       <select
         value={current}
         onChange={(event) => change(event.target.value)}
         disabled={pending}
-        aria-label="Workspace language"
+        aria-label={label}
         className="min-h-11 rounded-control border border-border bg-surface px-2 text-xs text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
       >
         {UI_LOCALES.map((locale) => (

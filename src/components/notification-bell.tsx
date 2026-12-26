@@ -18,10 +18,24 @@ type NotificationItem = {
 export default function NotificationBell({
   organisationId,
   role,
+  labels,
 }: {
   organisationId: string;
   role: string;
+  labels?: {
+    notifications?: string;
+    markAllRead?: string;
+    noNotifications?: string;
+    viewAllNotifications?: string;
+  };
 }) {
+  const copy = {
+    notifications: labels?.notifications ?? "Notifications",
+    markAllRead: labels?.markAllRead ?? "Mark all read",
+    noNotifications: labels?.noNotifications ?? "No notifications yet.",
+    viewAllNotifications:
+      labels?.viewAllNotifications ?? "View all notifications",
+  };
   const pathname = usePathname();
   const router = useRouter();
   const [unreadCount, setUnreadCount] = useState(0);
@@ -157,8 +171,8 @@ export default function NotificationBell({
         onClick={toggle}
         aria-label={
           unreadCount > 0
-            ? `Notifications, ${unreadCount} unread`
-            : "Notifications"
+            ? `${copy.notifications}, ${unreadCount} unread`
+            : copy.notifications
         }
         aria-haspopup="true"
         aria-expanded={open}
@@ -174,14 +188,16 @@ export default function NotificationBell({
       {open ? (
         <div className="absolute right-0 z-50 mt-2 w-[min(92vw,360px)] rounded-xl border border-border bg-surface p-3 shadow-overlay">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-ink">Notifications</p>
+            <p className="text-sm font-semibold text-ink">
+              {copy.notifications}
+            </p>
             {unreadCount > 0 ? (
               <button
                 type="button"
                 onClick={() => void markAllRead()}
                 className="text-xs font-medium text-(--accent-1) underline underline-offset-2"
               >
-                Mark all read
+                {copy.markAllRead}
               </button>
             ) : null}
           </div>
@@ -193,7 +209,9 @@ export default function NotificationBell({
           {loading ? (
             <p className="mt-3 text-sm text-ink-muted">Loading...</p>
           ) : items.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-muted">No notifications yet.</p>
+            <p className="mt-3 text-sm text-ink-muted">
+              {copy.noNotifications}
+            </p>
           ) : (
             <ul className="mt-2 space-y-1">
               {items.map((item) => (
@@ -232,7 +250,7 @@ export default function NotificationBell({
               onClick={() => setOpen(false)}
               className="text-xs font-semibold text-(--accent-1) underline underline-offset-2"
             >
-              View all notifications
+              {copy.viewAllNotifications}
             </Link>
           </div>
         </div>

@@ -103,6 +103,8 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Exports** (`/app/settings/exports`) — download CSV datasets for ambassadors, events, registrations, attendance, canonical events, projects, leaderboards and the weekly report summary, plus the full JSON export. Schedule recurring exports by email on a daily, weekly or monthly cadence.
 - **Observability** (`/app/settings/observability`) — system health, active alerts, cron run history, integration delivery health, and recent errors and slow queries for the current server instance.
 - **Public website** (`/product`, `/integrations`, `/docs`, `/contact`, `/support`, `/status`) — indexable product, integration, documentation, contact, support and live status pages with unique metadata, canonical URLs, Open Graph, structured data and FAQ answers for search and answer engines.
+- **Onboarding** (`/app/onboarding`) — a six-step workspace checklist (workspace, integration, campaign, event, ambassador, teammate) shown on the overview until complete, plus an ambassador profile completion flow after accepting an invite.
+- **Multilingual UI** — a language switcher in the sidebar translates the workspace navigation and common chrome (search, notifications, language, sign out, footer, settings links and ambassador navigation) into 11 Mayura languages. Page content and AI answers are translated on demand.
 - **DevRel Assistant** (`/app/assistant`) — a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language. Images and PDFs use Document AI (Sarvam Vision).
 - **Translate** (`/app/translate`) — translate text between English and 23 Indian languages with Mayura and Sarvam Translate, and play the result with Bulbul.
 - **Documents** (`/app/documents`) — read attendance sheets, event PDFs, images and CSV exports with Document AI (Sarvam Vision).
@@ -643,6 +645,8 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Team settings | `/app/settings/team` | Members, roles, pending invitations and ownership transfer |
 | Team invite | `/team-invite/[token]` | Team invitation acceptance |
 | Notifications | `/app/notifications` | In-app notification centre with unread count |
+| Onboarding | `/app/onboarding` | Workspace onboarding checklist |
+| Ambassador profile | `/ambassador/profile` | Ambassador profile completion |
 | Exports | `/app/settings/exports` | CSV downloads and scheduled exports |
 | Observability | `/app/settings/observability` | Health, alerts, cron runs and integration health |
 | Product | `/product` | Product overview, how it works and FAQ |
@@ -730,6 +734,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/scheduled-exports/[id]` | `PATCH`, `DELETE` | Update or delete a scheduled export |
 | `/api/observability` | `GET` | Health, alerts, cron runs, integration health and recent errors (owner and admin) |
 | `/api/status` | `GET` | Public status snapshot: database health, latest cron runs and version |
+| `/api/ambassador/profile` | `PATCH` | Update the signed-in ambassador's own profile |
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
 | `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
 | `/api/integrations/[id]/health` | `GET` | Delivery health: last event, failure count and last error |
@@ -847,6 +852,23 @@ This is the heart of the project.
 - **Status API.** `GET /api/status` returns the same snapshot as JSON and responds `503` during a database outage. `GET /api/health` remains the lightweight uptime check.
 - **Support page.** `/support` lists help topics, answers common questions and links to GitHub issues and an optional `SUPPORT_EMAIL` address. No fake contact form is used.
 - **Workspace footer.** The authenticated workspace footer links to Documentation, Support and Status and shows the application version.
+
+---
+
+## Onboarding
+
+- **Workspace checklist.** `/app/onboarding` and the overview show six steps: create the workspace, connect an integration, create a campaign, create an event, invite an ambassador and invite a teammate. Each step links to the page that completes it and shows live completion state from stored records.
+- **Dismissal.** The checklist can be hidden with a cookie. It stays hidden until the cookie is cleared, and it never appears once every step is complete.
+- **Ambassador onboarding.** Invites are single-use, expire after 14 days and store only the token hash. Accepting links the account, activates the ambassador, records consent and writes an audit entry.
+- **Profile completion.** After accepting, an ambassador can complete their display name, state, city, college, affiliation and public profile URL at `/ambassador/profile`. The home page prompts when the profile is incomplete, and every update is audit-logged.
+
+---
+
+## Multilingual UI
+
+- **Static dictionary.** `src/lib/i18n/dictionary.ts` covers 11 Mayura languages for the workspace navigation and common chrome strings: workspace, search, language, sign out, notifications, footer links, settings links, organisation switcher and ambassador navigation.
+- **No API calls for chrome.** The dictionary is bundled, so navigation and chrome render instantly and work offline. Page content and AI answers are still translated on demand through `/api/translate`.
+- **Cookie.** The language switcher stores the choice in the `ui_language` cookie and refreshes the server layout.
 
 ---
 

@@ -30,6 +30,7 @@ const DEFAULT_INVITE_EXPIRY_DAYS = 14;
 
 export class InviteError extends Error {}
 export class AmbassadorNotFoundError extends Error {}
+export class AmbassadorProfileError extends Error {}
 
 export type InviteResult = {
   inviteUrl: string;
@@ -530,5 +531,136 @@ export async function changeAmbassadorStatus(input: {
         reason: input.reason ?? null,
       },
     });
+  });
+}
+
+export type AmbassadorProfileDetails = {
+  id: string;
+  organisationId: string;
+  displayName: string;
+  profileImage: string | null;
+  publicProfileUrl: string | null;
+  stateId: string | null;
+  cityId: string | null;
+  collegeId: string | null;
+  affiliation: string | null;
+  status: AmbassadorStatus;
+  joinDate: Date | null;
+};
+
+export async function getAmbassadorProfile(input: {
+  ambassadorId: string;
+  organisationId: string;
+}): Promise<AmbassadorProfileDetails> {
+  const db = getDb();
+  const [row] = await db
+    .select({
+      id: ambassadors.id,
+      organisationId: ambassadors.organisationId,
+      displayName: ambassadors.displayName,
+      profileImage: ambassadors.profileImage,
+      publicProfileUrl: ambassadors.publicProfileUrl,
+      stateId: ambassadors.stateId,
+      cityId: ambassadors.cityId,
+      collegeId: ambassadors.collegeId,
+      affiliation: ambassadors.affiliation,
+      status: ambassadors.status,
+      joinDate: ambassadors.joinDate,
+    })
+    .from(ambassadors)
+    .where(
+      and(
+        eq(ambassadors.id, input.ambassadorId),
+        eq(ambassadors.organisationId, input.organisationId),
+      ),
+    )
+    .limit(1);
+  if (!row) {
+    throw new AmbassadorNotFoundError(
+      "Ambassador not found in this organisation.",
+    );
+  }
+  return row;
+}
+
+/**
+ * Updates the ambassador's own profile. Only the ambassador's own record in
+ * their organisation can be changed, and the change is written to the audit
+ * log. Email is never editable here.
+ */
+export async function updateAmbassadorProfile(input: {
+  ambassadorId: string;
+  organisationId: string;
+  actorUserId: string;
+  displayName: string;
+  stateId?: string | null;
+  cityId?: string | null;
+  collegeId?: string | null;
+  affiliation?: string | null;
+  publicProfileUrl?: string | null;
+}): Promise<AmbassadorProfileDetails> {
+  const displayName = input.displayName.trim();
+  if (displayName.length < 2 || displayName.length > 120) {
+    throw new AmbassadorProfileError(
+      "Display name must be between 2 and 120 characters.",
+    );
+  }
+  const affiliation = input.affiliation?.trim() || null;
+  if (affiliation && affiliation.length > 160) {
+    throw new AmbassadorProfileError(
+      "Affiliation must be 160 characters or fewer.",
+    );
+  }
+  const publicProfileUrl = input.publicProfileUrl?.trim() || null;
+  if (publicProfileUrl) {
+    try {
+      const url = new URL(publicProfileUrl);
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        throw new Error("Unsupported protocol");
+      }
+    } catch {
+      throw new AmbassadorProfileError(
+        "Public profile URL must be a valid http(s) URL.",
+      );
+    }
+  }
+  const db = getDb();
+  const [existing] = await db
+    .select({ id: ambassadors.id })
+    .from(ambassadors)
+    .where(
+      and(
+        eq(ambassadors.id, input.ambassadorId),
+        eq(ambassadors.organisationId, input.organisationId),
+      ),
+    )
+    .limit(1);
+  if (!existing) {
+    throw new AmbassadorNotFoundError(
+      "Ambassador not found in this organisation.",
+    );
+  }
+  await db
+    .update(ambassadors)
+    .set({
+      displayName,
+      stateId: input.stateId ?? null,
+      cityId: input.cityId ?? null,
+      collegeId: input.collegeId ?? null,
+      affiliation,
+      publicProfileUrl,
+      updatedAt: new Date(),
+    })
+    .where(eq(ambassadors.id, input.ambassadorId));
+  await db.insert(auditLogs).values({
+    organisationId: input.organisationId,
+    actorUserId: input.actorUserId,
+    action: "ambassador.profile_updated",
+    resourceType: "ambassador",
+    resourceId: input.ambassadorId,
+  });
+  return getAmbassadorProfile({
+    ambassadorId: input.ambassadorId,
+    organisationId: input.organisationId,
   });
 }

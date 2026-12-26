@@ -4,11 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
-  { label: "Home", href: "/ambassador" },
-  { label: "Events", href: "/ambassador/events" },
-];
+  { key: "home", label: "Home", href: "/ambassador" },
+  { key: "events", label: "Events", href: "/ambassador/events" },
+  { key: "profile", label: "Profile", href: "/ambassador/profile" },
+] as const;
 
-export default function AmbassadorNav() {
+export default function AmbassadorNav({
+  labels,
+}: {
+  labels?: { home?: string; events?: string; profile?: string };
+}) {
   const pathname = usePathname();
   return (
     <nav
@@ -31,7 +36,7 @@ export default function AmbassadorNav() {
                 : "text-ink-muted hover:bg-surface-muted hover:text-ink"
             }`}
           >
-            {item.label}
+            {labels?.[item.key] ?? item.label}
           </Link>
         );
       })}

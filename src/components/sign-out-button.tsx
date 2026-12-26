@@ -5,9 +5,14 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { buttonSecondary } from "./ui-styles";
 
-export default function SignOutButton() {
+export default function SignOutButton({
+  labels,
+}: {
+  labels?: { signOut?: string };
+} = {}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const label = labels?.signOut ?? "Sign out";
 
   async function handleSignOut() {
     setPending(true);
@@ -29,7 +34,7 @@ export default function SignOutButton() {
       disabled={pending}
       className={buttonSecondary}
     >
-      {pending ? "Signing out..." : "Sign out"}
+      {pending ? `${label}...` : label}
     </button>
   );
 }

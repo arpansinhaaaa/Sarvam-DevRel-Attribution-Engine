@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./ui-icons";
 import { buttonSecondary, fieldClass, panelClass } from "./ui-styles";
+import type { UiStrings } from "@/lib/i18n/dictionary";
 
 export type WorkspaceNavItem = {
   label: string;
@@ -50,7 +51,13 @@ function NavLinks({
   );
 }
 
-export function WorkspaceSearch({ items }: { items: WorkspaceNavItem[] }) {
+export function WorkspaceSearch({
+  items,
+  labels,
+}: {
+  items: WorkspaceNavItem[];
+  labels: UiStrings;
+}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -98,7 +105,7 @@ export function WorkspaceSearch({ items }: { items: WorkspaceNavItem[] }) {
         className={`${buttonSecondary} w-full justify-start`}
       >
         <Icon name="search" size={20} />
-        Search workspace
+        {labels.searchWorkspace}
       </button>
       <dialog
         ref={dialogRef}
@@ -116,25 +123,25 @@ export function WorkspaceSearch({ items }: { items: WorkspaceNavItem[] }) {
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 id={titleId} className="font-heading text-xl font-semibold">
-            Search workspace
+            {labels.searchWorkspace}
           </h2>
           <button
             type="button"
             onClick={close}
-            aria-label="Close search"
+            aria-label={labels.closeNavigation}
             className={buttonSecondary}
           >
             <Icon name="error" />
           </button>
         </div>
         <label className="block">
-          <span className="sr-only">Search pages</span>
+          <span className="sr-only">{labels.searchWorkspace}</span>
           <input
             ref={inputRef}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search pages"
+            placeholder={labels.searchWorkspace}
             className={fieldClass}
           />
         </label>
@@ -154,30 +161,42 @@ export function WorkspaceSearch({ items }: { items: WorkspaceNavItem[] }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-4 text-sm text-ink-muted">No matches found.</p>
+          <p className="mt-4 text-sm text-ink-muted">{labels.noMatches}</p>
         )}
       </dialog>
     </>
   );
 }
 
-export function SidebarNav({ items }: { items: WorkspaceNavItem[] }) {
+export function SidebarNav({
+  items,
+  labels,
+}: {
+  items: WorkspaceNavItem[];
+  labels: UiStrings;
+}) {
   return (
     <div className="mt-4">
-      <WorkspaceSearch items={items} />
+      <WorkspaceSearch items={items} labels={labels} />
       <p className="mb-2 mt-5 flex items-center gap-2 px-3 text-sm font-semibold text-muted">
         <span
           aria-hidden="true"
           className="h-1 w-6 rounded-full bg-linear-to-r from-chart to-highlight"
         />
-        Workspace
+        {labels.workspace}
       </p>
       <NavLinks items={items} />
     </div>
   );
 }
 
-export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
+export function MobileNav({
+  items,
+  labels,
+}: {
+  items: WorkspaceNavItem[];
+  labels: UiStrings;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const openButtonRef = useRef<HTMLButtonElement>(null);
@@ -231,7 +250,7 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
         ref={openButtonRef}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open navigation"
+        aria-label={labels.openNavigation}
         aria-expanded={open}
         aria-controls="mobile-navigation"
         className="inline-flex size-11 items-center justify-center rounded-control border border-border-strong bg-surface text-ink-muted hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -243,7 +262,7 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
         <div className="fixed inset-0 z-50 md:hidden">
           <button
             type="button"
-            aria-label="Close navigation"
+            aria-label={labels.closeNavigation}
             onClick={closeNav}
             className="absolute inset-0 bg-ink/35 backdrop-blur-sm"
           />
@@ -252,7 +271,7 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
             id="mobile-navigation"
             role="dialog"
             aria-modal="true"
-            aria-label="Workspace navigation"
+            aria-label={labels.workspace}
             className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface p-4 shadow-overlay"
           >
             <div className="flex items-center justify-between">
@@ -263,7 +282,7 @@ export function MobileNav({ items }: { items: WorkspaceNavItem[] }) {
                 ref={closeButtonRef}
                 type="button"
                 onClick={closeNav}
-                aria-label="Close navigation"
+                aria-label={labels.closeNavigation}
                 className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <Icon name="close" size={20} />
