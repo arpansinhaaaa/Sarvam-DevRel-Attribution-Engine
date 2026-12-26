@@ -4,6 +4,27 @@ import { useEffect, useRef, useState } from "react";
 
 type RecorderState = "idle" | "recording" | "uploading";
 
+function extensionForMimeType(mimeType: string): string {
+  const normalized = mimeType.split(";")[0]?.trim().toLowerCase() ?? "";
+  switch (normalized) {
+    case "audio/mp4":
+    case "audio/m4a":
+    case "audio/x-m4a":
+      return "m4a";
+    case "audio/ogg":
+      return "ogg";
+    case "audio/wav":
+    case "audio/x-wav":
+    case "audio/wave":
+      return "wav";
+    case "audio/mpeg":
+      return "mp3";
+    case "audio/webm":
+    default:
+      return "webm";
+  }
+}
+
 /**
  * Records a short voice note with the browser microphone, sends it to
  * /api/voice/dictate (Sarvam Dictate), and hands the transcript back so the
@@ -99,7 +120,11 @@ export default function VoiceNoteButton({
   async function uploadRecording(blob: Blob) {
     setState("uploading");
     const form = new FormData();
-    form.append("file", blob, "voice-note.webm");
+    form.append(
+      "file",
+      blob,
+      `voice-note.${extensionForMimeType(blob.type)}`,
+    );
     if (organisationId) form.append("organisationId", organisationId);
     const response = await fetch(endpoint, {
       method: "POST",

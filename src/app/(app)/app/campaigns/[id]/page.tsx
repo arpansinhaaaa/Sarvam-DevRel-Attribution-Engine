@@ -303,6 +303,7 @@ export default async function CampaignDetailPage({
       >
         <AttributionPanel
           organisationId={membership.organisationId}
+          campaignId={campaign.id}
           defaultWindowDays={campaign.conversionWindowDays}
         />
         <div className="mt-4 flex flex-wrap gap-2">

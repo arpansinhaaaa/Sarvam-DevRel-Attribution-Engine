@@ -91,6 +91,7 @@ export default async function EventDetailPage({
   const report = event.report;
   const canSubmitReport =
     canManage &&
+    (event.status === "approved" || event.status === "completed") &&
     (!report ||
       report.status === "changes_requested" ||
       report.status === "rejected");

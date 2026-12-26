@@ -191,11 +191,13 @@ const STATUS_TONES: Record<string, string> = {
   completed: "border-green-200 bg-green-50 text-green-700",
   pending: "border-amber-200 bg-amber-50 text-amber-700",
   submitted: "border-amber-200 bg-amber-50 text-amber-700",
+  under_review: "border-blue-200 bg-blue-50 text-blue-700",
   changes_requested: "border-amber-200 bg-amber-50 text-amber-700",
   draft: "border-neutral-200 bg-neutral-100 text-neutral-600",
   inactive: "border-neutral-200 bg-neutral-100 text-neutral-600",
   archived: "border-neutral-200 bg-neutral-100 text-neutral-600",
   rejected: "border-red-200 bg-red-50 text-red-700",
+  not_eligible: "border-red-200 bg-red-50 text-red-700",
   suspended: "border-red-200 bg-red-50 text-red-700",
   cancelled: "border-red-200 bg-red-50 text-red-700",
 };

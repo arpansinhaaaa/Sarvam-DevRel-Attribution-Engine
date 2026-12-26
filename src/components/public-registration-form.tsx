@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert } from "@/components/ui";
 
 export default function PublicRegistrationForm({
@@ -18,31 +18,42 @@ export default function PublicRegistrationForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
+  const inFlightRef = useRef(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     setPending(true);
     setError(null);
-    const response = await fetch("/api/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        campaignId,
-        sourceSlug,
-        name,
-        email,
-        consentAccepted,
-      }),
-    });
-    setPending(false);
-    if (!response.ok) {
-      const body = (await response
-        .json()
-        .catch(() => null)) as { error?: string } | null;
-      setError(body?.error ?? "Could not complete registration.");
-      return;
+    try {
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          campaignId,
+          sourceSlug,
+          name,
+          email,
+          consentAccepted,
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? "Could not complete registration.");
+        return;
+      }
+      setDone(true);
+    } catch {
+      setError(
+        "Could not complete registration. Check your connection and try again.",
+      );
+    } finally {
+      inFlightRef.current = false;
+      setPending(false);
     }
-    setDone(true);
   }
 
   if (done) {

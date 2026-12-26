@@ -15,7 +15,6 @@ import {
 import {
   EventNotFoundError,
   getEventDetail,
-  listParticipants,
 } from "@/db/services/events";
 import { eventTypeLabel } from "@/lib/events";
 import {
@@ -64,7 +63,20 @@ export default async function AmbassadorEventDetailPage({
     throw error;
   }
 
-  const participants = await listParticipants(ambassador.organisationId);
+  const eventParticipants = new Map<
+    string,
+    { id: string; displayName: string | null; emailProtected: string | null }
+  >();
+  for (const row of [...event.registrationRows, ...event.attendanceRows]) {
+    if (!eventParticipants.has(row.participantId)) {
+      eventParticipants.set(row.participantId, {
+        id: row.participantId,
+        displayName: row.participantName,
+        emailProtected: null,
+      });
+    }
+  }
+  const participants = Array.from(eventParticipants.values());
   const report = event.report;
   const canSubmitReport =
     (event.status === "approved" || event.status === "completed") &&

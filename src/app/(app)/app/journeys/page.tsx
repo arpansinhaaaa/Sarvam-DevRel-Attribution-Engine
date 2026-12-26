@@ -16,6 +16,7 @@ import {
 } from "@/db/services/journey";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { JourneyStepCategory } from "@/lib/journey";
+import { firstSearchParam, trimmedSearchParam } from "@/lib/search-params";
 import {
   getActiveMembership,
   getWorkspaceContextCached,
@@ -259,7 +260,10 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
 export default async function JourneysPage({
   searchParams,
 }: {
-  searchParams: Promise<{ participantId?: string; q?: string }>;
+  searchParams: Promise<{
+    participantId?: string | string[];
+    q?: string | string[];
+  }>;
 }) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
@@ -271,8 +275,9 @@ export default async function JourneysPage({
   }
 
   const params = await searchParams;
-  const participantId = params.participantId?.trim() || null;
-  const query = params.q?.trim().toLowerCase() ?? "";
+  const participantId = trimmedSearchParam(params.participantId);
+  const rawQuery = firstSearchParam(params.q) ?? "";
+  const query = rawQuery.trim().toLowerCase();
 
   if (participantId) {
     try {
@@ -315,7 +320,7 @@ export default async function JourneysPage({
             <input
               id="journey-search"
               name="q"
-              defaultValue={params.q ?? ""}
+              defaultValue={rawQuery}
               placeholder="Search developers..."
               className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900"
             />

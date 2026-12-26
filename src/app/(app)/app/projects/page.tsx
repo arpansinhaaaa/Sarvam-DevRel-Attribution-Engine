@@ -18,6 +18,7 @@ import {
   type ProjectSubmissionStatus,
 } from "@/lib/projects";
 import { canManageProgramme } from "@/lib/rbac";
+import { firstSearchParam, trimmedSearchParam } from "@/lib/search-params";
 import {
   getActiveMembership,
   getWorkspaceContextCached,
@@ -29,10 +30,10 @@ export default async function ProjectsPage({
   searchParams,
 }: {
   searchParams: Promise<{
-    status?: string;
-    campaignId?: string;
-    participantId?: string;
-    q?: string;
+    status?: string | string[];
+    campaignId?: string | string[];
+    participantId?: string | string[];
+    q?: string | string[];
   }>;
 }) {
   const context = await getWorkspaceContextCached();
@@ -44,11 +45,12 @@ export default async function ProjectsPage({
 
   const params = await searchParams;
   const status =
-    PROJECT_SUBMISSION_STATUSES.find((value) => value === params.status) ??
-    null;
-  const campaignId = params.campaignId?.trim() || null;
-  const participantId = params.participantId?.trim() || null;
-  const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
+    PROJECT_SUBMISSION_STATUSES.find(
+      (value) => value === firstSearchParam(params.status),
+    ) ?? null;
+  const campaignId = trimmedSearchParam(params.campaignId);
+  const participantId = trimmedSearchParam(params.participantId);
+  const q = (firstSearchParam(params.q) ?? "").slice(0, 100);
 
   const [rows, participants, campaigns, events] = await Promise.all([
     listProjectSubmissions({
@@ -172,6 +174,12 @@ export default async function ProjectsPage({
           >
             Apply filters
           </button>
+          {participantId ? (
+            <input type="hidden" name="participantId" value={participantId} />
+          ) : null}
+          {campaignId ? (
+            <input type="hidden" name="campaignId" value={campaignId} />
+          ) : null}
         </form>
 
         {rows.length === 0 ? (

@@ -14,9 +14,11 @@ type Summary = {
 
 export default function AttributionPanel({
   organisationId,
+  campaignId,
   defaultWindowDays = 30,
 }: {
   organisationId: string;
+  campaignId?: string;
   defaultWindowDays?: number;
 }) {
   const router = useRouter();
@@ -33,6 +35,7 @@ export default function AttributionPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         organisationId,
+        ...(campaignId ? { campaignId } : {}),
         model,
         conversionWindowDays: Number.parseInt(windowDays || "30", 10),
       }),

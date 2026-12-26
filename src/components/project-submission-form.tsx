@@ -67,8 +67,6 @@ export default function ProjectSubmissionForm({
       setRepositoryUrl("");
       setDemoUrl("");
       setDescription("");
-      submittingRef.current = false;
-      setPending(false);
       router.push(`/app/projects/${body.id}`);
       router.refresh();
     } catch {

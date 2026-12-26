@@ -15,6 +15,7 @@ import {
   getEvidenceGraph,
 } from "@/db/services/evidence-graph";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { trimmedSearchParam } from "@/lib/search-params";
 import {
   getActiveMembership,
   getWorkspaceContextCached,
@@ -25,7 +26,10 @@ export const dynamic = "force-dynamic";
 export default async function EvidenceGraphPage({
   searchParams,
 }: {
-  searchParams: Promise<{ participantId?: string; campaignId?: string }>;
+  searchParams: Promise<{
+    participantId?: string | string[];
+    campaignId?: string | string[];
+  }>;
 }) {
   const context = await getWorkspaceContextCached();
   if (!context) return null;
@@ -37,8 +41,8 @@ export default async function EvidenceGraphPage({
   }
 
   const params = await searchParams;
-  const participantId = params.participantId?.trim() || null;
-  const campaignId = params.campaignId?.trim() || null;
+  const participantId = trimmedSearchParam(params.participantId);
+  const campaignId = trimmedSearchParam(params.campaignId);
 
   if (participantId || campaignId) {
     try {

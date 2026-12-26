@@ -21,6 +21,7 @@ import {
 } from "@/components/ui";
 import { EVENT_STATUSES, EVENT_TYPES, eventTypeLabel } from "@/lib/events";
 import { formatDate } from "@/lib/format";
+import { canManageProgramme } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -140,15 +141,17 @@ export default async function EventsPage({
         <StatCard label="Cancelled" value={counts.cancelled} />
       </section>
 
-      <CreateEventForm
-        organisationId={membership.organisationId}
-        mode="devrel"
-        states={states}
-        cities={cities}
-        colleges={colleges}
-        campaigns={campaigns}
-        ambassadors={ambassadors}
-      />
+      {canManageProgramme(membership.role) ? (
+        <CreateEventForm
+          organisationId={membership.organisationId}
+          mode="devrel"
+          states={states}
+          cities={cities}
+          colleges={colleges}
+          campaigns={campaigns}
+          ambassadors={ambassadors}
+        />
+      ) : null}
 
       <SectionCard
         title="Event directory"

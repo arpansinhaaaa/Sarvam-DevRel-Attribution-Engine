@@ -12,6 +12,7 @@ import {
 import { getHubOverview, getRetentionCohorts } from "@/db/services/hub";
 import { buildCoworkPrompt, buildWeeklyReport } from "@/lib/cowork";
 import { formatNumber, formatPercent } from "@/lib/format";
+import { canExportData } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -81,12 +82,14 @@ export default async function ReportsPage() {
         }
       />
 
-      <SectionCard
-        title="Draft with your CoWork agent"
-        description="Run your connected CoWork agent on this week's grounded JSON. The agent only drafts; a person reviews and publishes."
-      >
-        <CoworkDraftButton organisationId={membership.organisationId} />
-      </SectionCard>
+      {canExportData(membership.role) ? (
+        <SectionCard
+          title="Draft with your CoWork agent"
+          description="Run your connected CoWork agent on this week's grounded JSON. The agent only drafts; a person reviews and publishes."
+        >
+          <CoworkDraftButton organisationId={membership.organisationId} />
+        </SectionCard>
+      ) : null}
 
       <SectionCard
         title="Send this to CoWork"

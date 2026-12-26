@@ -10,9 +10,15 @@ export default function SignOutButton() {
 
   async function handleSignOut() {
     setPending(true);
-    await authClient.signOut({ disableRedirect: true });
-    router.push("/login");
-    router.refresh();
+    try {
+      await authClient.signOut({ disableRedirect: true });
+      router.push("/login");
+      router.refresh();
+    } catch {
+      // Keep the user on the current page so they can retry.
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
