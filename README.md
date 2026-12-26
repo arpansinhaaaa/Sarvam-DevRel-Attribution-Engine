@@ -552,7 +552,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Demo organisation | Mobrio Studio (`mobrio-studio`) |
 | Demo ambassadors | 20 (16 active, 2 pending, 1 inactive, 1 suspended) |
 | Database tables | 42 |
-| Migrations | `0000` to `0007` |
+| Migrations | `0000` to `0008` |
 
 ---
 
@@ -694,6 +694,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/organisations/[id]/retention` | `POST` | Run the retention policy for an organisation |
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
 | `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
+| `/api/integrations/[id]/health` | `GET` | Delivery health: last event, failure count and last error |
 
 ---
 

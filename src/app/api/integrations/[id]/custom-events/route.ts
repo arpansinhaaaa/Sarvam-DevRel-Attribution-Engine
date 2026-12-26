@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { getActiveWebhookIntegration } from "@/db/services/integrations";
+import {
+  getActiveWebhookIntegration,
+  recordIntegrationFailure,
+} from "@/db/services/integrations";
 import { ingestCanonicalEvents } from "@/db/services/telemetry";
 import {
   ConnectorMappingError,
@@ -51,10 +54,20 @@ export async function POST(
     60_000,
     "Too many requests. Slow down and retry shortly.",
   );
-  if (limited) return limited;
+  if (limited) {
+    await recordIntegrationFailure({
+      integrationId: id,
+      error: "Rate limit exceeded.",
+    });
+    return limited;
+  }
 
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    await recordIntegrationFailure({
+      integrationId: id,
+      error: "Payload is too large.",
+    });
     return NextResponse.json(
       { error: "Payload is too large." },
       { status: 413 },
@@ -63,6 +76,10 @@ export async function POST(
 
   const rawBody = await request.text();
   if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
+    await recordIntegrationFailure({
+      integrationId: id,
+      error: "Payload is too large.",
+    });
     return NextResponse.json(
       { error: "Payload is too large." },
       { status: 413 },
@@ -77,6 +94,11 @@ export async function POST(
     );
   }
   if (integration.provider !== "custom") {
+    await recordIntegrationFailure({
+      integrationId: integration.id,
+      organisationId: integration.organisationId,
+      error: "This endpoint is only for custom platform connectors.",
+    });
     return NextResponse.json(
       { error: "This endpoint is only for custom platform connectors." },
       { status: 400 },
@@ -96,6 +118,11 @@ export async function POST(
       !expected ||
       !timingSafeEqualHex(hashToken(presented), hashToken(expected))
     ) {
+      await recordIntegrationFailure({
+        integrationId: integration.id,
+        organisationId: integration.organisationId,
+        error: "Invalid bearer token.",
+      });
       return NextResponse.json(
         { error: "Invalid bearer token." },
         { status: 401 },
@@ -111,6 +138,11 @@ export async function POST(
       signature,
     });
     if (!verification.ok) {
+      await recordIntegrationFailure({
+        integrationId: integration.id,
+        organisationId: integration.organisationId,
+        error: verification.reason,
+      });
       return NextResponse.json(
         { error: verification.reason },
         { status: 401 },
@@ -122,6 +154,11 @@ export async function POST(
   try {
     payload = JSON.parse(rawBody);
   } catch {
+    await recordIntegrationFailure({
+      integrationId: integration.id,
+      organisationId: integration.organisationId,
+      error: "Request body must be valid JSON.",
+    });
     return NextResponse.json(
       { error: "Request body must be valid JSON." },
       { status: 400 },
@@ -140,6 +177,11 @@ export async function POST(
       error instanceof ConnectorMappingError ||
       error instanceof ConnectorValidationError
     ) {
+      await recordIntegrationFailure({
+        integrationId: integration.id,
+        organisationId: integration.organisationId,
+        error: error.message,
+      });
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
     throw error;

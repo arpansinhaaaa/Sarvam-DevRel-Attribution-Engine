@@ -24,6 +24,11 @@ import {
 } from "@/db/services/telemetry";
 import { getServerEnv } from "@/lib/env";
 import { formatDateTime } from "@/lib/format";
+import {
+  deriveIntegrationHealth,
+  integrationHealthLabel,
+  integrationHealthTone,
+} from "@/lib/integration-health";
 import { DEFAULT_CUSTOM_EVENT_MAPPINGS } from "@/lib/connectors/adapter";
 import { CANONICAL_EVENT_NAMES } from "@/lib/telemetry";
 import { canManageIntegrations } from "@/lib/rbac";
@@ -90,14 +95,12 @@ export default async function IntegrationDetailPage({
   const endpoint = `${baseUrl}/api/integrations/${integration.id}/events`;
   const isCustom = integration.provider === "custom";
   const customEndpoint = `${baseUrl}/api/integrations/${integration.id}/custom-events`;
-  const health =
-    integration.status === "revoked"
-      ? "revoked"
-      : integration.status === "inactive"
-        ? "inactive"
-        : integration.lastEventAt
-          ? "healthy"
-          : "waiting";
+  const health = deriveIntegrationHealth({
+    status: integration.status,
+    lastEventAt: integration.lastEventAt,
+    failureCount: integration.failureCount,
+    lastErrorAt: integration.lastErrorAt,
+  });
   const hasTestEvent = recentEvents.some((event) => event.metadata.test === true);
   const hasRealEvent = recentEvents.some((event) => event.metadata.test !== true);
 
@@ -296,11 +299,60 @@ curl -X POST "${customEndpoint}" \\
         />
       </section>
 
+      <SectionCard
+        title="Delivery health"
+        description="Last accepted event, rejected delivery attempts and the most recent error."
+        actions={
+          <ProvenanceBadge
+            label={integrationHealthLabel(health)}
+            tone={integrationHealthTone(health)}
+          />
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+              Last event
+            </p>
+            <p className="mt-1 text-sm text-ink">
+              {formatDateTime(integration.lastEventAt)}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+              Rejected deliveries
+            </p>
+            <p className="mt-1 text-sm text-ink">
+              {integration.failureCount}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+              Last error
+            </p>
+            <p className="mt-1 text-sm text-ink">
+              {integration.lastErrorAt
+                ? formatDateTime(integration.lastErrorAt)
+                : "None"}
+            </p>
+          </div>
+        </div>
+        {integration.lastError ? (
+          <div className="mt-4">
+            <Alert tone="warning">
+              <span className="font-semibold">Last error:</span>{" "}
+              {integration.lastError}
+            </Alert>
+          </div>
+        ) : null}
+      </SectionCard>
+
       {integration.eventCount === 0 ? (
         <Alert tone="warning">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>
-              No events yet. Send a test event to check the connection.
+              Waiting for first event. Send a test event or point your webhook
+              at the endpoint below.
             </span>
             {canManage ? (
               <a href="#test-integration" className={buttonPrimary}>

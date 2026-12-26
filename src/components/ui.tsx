@@ -321,13 +321,14 @@ export function ProvenanceBadge({
   tone = "neutral",
 }: {
   label: string;
-  tone?: "neutral" | "green" | "amber" | "blue";
+  tone?: "neutral" | "green" | "amber" | "blue" | "red";
 }) {
   const classes: Record<string, string> = {
     neutral: "border-border bg-surface-subtle text-muted",
     green: "border-success/25 bg-success-bg text-success",
     amber: "border-warning/25 bg-warning-bg text-warning",
     blue: "border-brand/25 bg-brand-soft text-indigo",
+    red: "border-error/25 bg-error-bg text-error",
   };
   return (
     <span

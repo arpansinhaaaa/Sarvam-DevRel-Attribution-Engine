@@ -1,5 +1,6 @@
 import {
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -67,6 +68,10 @@ export const integrations = pgTable(
       .default([]),
     encryptedConfiguration: text("encrypted_configuration"),
     lastEventAt: timestamp("last_event_at", { withTimezone: true }),
+    /** Cumulative rejected webhook attempts for delivery health. */
+    failureCount: integer("failure_count").notNull().default(0),
+    lastError: text("last_error"),
+    lastErrorAt: timestamp("last_error_at", { withTimezone: true }),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

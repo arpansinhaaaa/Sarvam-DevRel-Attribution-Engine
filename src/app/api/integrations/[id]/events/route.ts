@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { getActiveWebhookIntegration } from "@/db/services/integrations";
+import {
+  getActiveWebhookIntegration,
+  recordIntegrationFailure,
+} from "@/db/services/integrations";
 import { ingestCanonicalEvents } from "@/db/services/telemetry";
 import {
   verifyWebhookSignature,
@@ -41,10 +44,20 @@ export async function POST(
     60_000,
     "Too many requests. Slow down and retry shortly.",
   );
-  if (limited) return limited;
+  if (limited) {
+    await recordIntegrationFailure({
+      integrationId: id,
+      error: "Rate limit exceeded.",
+    });
+    return limited;
+  }
 
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    await recordIntegrationFailure({
+      integrationId: id,
+      error: "Payload is too large.",
+    });
     return NextResponse.json(
       { error: "Payload is too large." },
       { status: 413 },
@@ -53,6 +66,10 @@ export async function POST(
 
   const rawBody = await request.text();
   if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
+    await recordIntegrationFailure({
+      integrationId: id,
+      error: "Payload is too large.",
+    });
     return NextResponse.json(
       { error: "Payload is too large." },
       { status: 413 },
@@ -76,6 +93,11 @@ export async function POST(
     signature,
   });
   if (!verification.ok) {
+    await recordIntegrationFailure({
+      integrationId: integration.id,
+      organisationId: integration.organisationId,
+      error: verification.reason,
+    });
     return NextResponse.json(
       { error: verification.reason },
       { status: 401 },
@@ -86,6 +108,11 @@ export async function POST(
   try {
     payload = JSON.parse(rawBody);
   } catch {
+    await recordIntegrationFailure({
+      integrationId: integration.id,
+      organisationId: integration.organisationId,
+      error: "Request body must be valid JSON.",
+    });
     return NextResponse.json(
       { error: "Request body must be valid JSON." },
       { status: 400 },
@@ -94,6 +121,11 @@ export async function POST(
 
   const parsed = webhookPayloadSchema.safeParse(payload);
   if (!parsed.success) {
+    await recordIntegrationFailure({
+      integrationId: integration.id,
+      organisationId: integration.organisationId,
+      error: "Invalid event payload.",
+    });
     return NextResponse.json(
       {
         error: "Invalid event payload.",

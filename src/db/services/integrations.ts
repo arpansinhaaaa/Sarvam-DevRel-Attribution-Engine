@@ -16,6 +16,10 @@ import {
   type CustomConnectorConfig,
   type SanitisedCustomConnectorConfig,
 } from "@/lib/connectors/adapter";
+import {
+  deriveIntegrationHealth,
+  type IntegrationHealthStatus,
+} from "@/lib/integration-health";
 import { generateOpaqueToken } from "@/lib/slugs";
 import { CANONICAL_EVENT_NAMES } from "@/lib/telemetry";
 
@@ -91,6 +95,9 @@ export type IntegrationListRow = {
   name: string;
   status: string;
   lastEventAt: Date | null;
+  failureCount: number;
+  lastError: string | null;
+  lastErrorAt: Date | null;
   createdAt: Date;
   allowedEventNames: string[];
   eventCount: number;
@@ -107,6 +114,9 @@ export async function listIntegrations(
       name: integrations.name,
       status: integrations.status,
       lastEventAt: integrations.lastEventAt,
+      failureCount: integrations.failureCount,
+      lastError: integrations.lastError,
+      lastErrorAt: integrations.lastErrorAt,
       createdAt: integrations.createdAt,
       allowedEventNames: integrations.allowedEventNames,
       eventCount: sql<number>`(
@@ -138,6 +148,9 @@ export async function getIntegration(input: {
       name: integrations.name,
       status: integrations.status,
       lastEventAt: integrations.lastEventAt,
+      failureCount: integrations.failureCount,
+      lastError: integrations.lastError,
+      lastErrorAt: integrations.lastErrorAt,
       createdAt: integrations.createdAt,
       revokedAt: integrations.revokedAt,
       allowedEventNames: integrations.allowedEventNames,
@@ -423,4 +436,86 @@ export async function setIntegrationStatus(input: {
       metadata: {},
     });
   });
+}
+
+export type IntegrationHealth = {
+  status: IntegrationHealthStatus;
+  lastEventAt: Date | null;
+  failureCount: number;
+  lastError: string | null;
+  lastErrorAt: Date | null;
+  eventCount: number;
+};
+
+/**
+ * Records a rejected webhook delivery for delivery health. Never throws so a
+ * logging failure cannot turn a 4xx response into a 500.
+ */
+export async function recordIntegrationFailure(input: {
+  integrationId: string;
+  organisationId?: string;
+  error: string;
+}): Promise<void> {
+  try {
+    const db = getDb();
+    const conditions = [eq(integrations.id, input.integrationId)];
+    if (input.organisationId) {
+      conditions.push(eq(integrations.organisationId, input.organisationId));
+    }
+    await db
+      .update(integrations)
+      .set({
+        failureCount: sql`${integrations.failureCount} + 1`,
+        lastError: input.error.slice(0, 500),
+        lastErrorAt: new Date(),
+      })
+      .where(and(...conditions));
+  } catch (error) {
+    console.error("Failed to record integration delivery failure", error);
+  }
+}
+
+export async function getIntegrationHealth(input: {
+  organisationId: string;
+  integrationId: string;
+}): Promise<IntegrationHealth> {
+  const db = getDb();
+  const [row] = await db
+    .select({
+      status: integrations.status,
+      lastEventAt: integrations.lastEventAt,
+      failureCount: integrations.failureCount,
+      lastError: integrations.lastError,
+      lastErrorAt: integrations.lastErrorAt,
+      eventCount: sql<number>`(
+        select count(*)::int from canonical_events ce
+        where ce.integration_id = "integrations"."id"
+      )`,
+    })
+    .from(integrations)
+    .where(
+      and(
+        eq(integrations.id, input.integrationId),
+        eq(integrations.organisationId, input.organisationId),
+      ),
+    )
+    .limit(1);
+  if (!row) {
+    throw new IntegrationNotFoundError(
+      "Integration not found in this organisation.",
+    );
+  }
+  return {
+    status: deriveIntegrationHealth({
+      status: row.status,
+      lastEventAt: row.lastEventAt,
+      failureCount: row.failureCount,
+      lastErrorAt: row.lastErrorAt,
+    }),
+    lastEventAt: row.lastEventAt,
+    failureCount: row.failureCount,
+    lastError: row.lastError,
+    lastErrorAt: row.lastErrorAt,
+    eventCount: row.eventCount,
+  };
 }

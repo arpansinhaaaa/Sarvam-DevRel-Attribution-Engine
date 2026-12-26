@@ -19,10 +19,40 @@ import { listIntegrations } from "@/db/services/integrations";
 import { listRecentEvents } from "@/db/services/telemetry";
 import { formatDateTime } from "@/lib/format";
 import { isGitHubConfigured } from "@/lib/github";
+import {
+  deriveIntegrationHealth,
+  integrationHealthLabel,
+  integrationHealthTone,
+} from "@/lib/integration-health";
 import { canManageIntegrations } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
+
+function IntegrationHealthBadge({
+  status,
+  lastEventAt,
+  failureCount,
+  lastErrorAt,
+}: {
+  status: string;
+  lastEventAt: Date | null;
+  failureCount: number;
+  lastErrorAt: Date | null;
+}) {
+  const health = deriveIntegrationHealth({
+    status,
+    lastEventAt,
+    failureCount,
+    lastErrorAt,
+  });
+  return (
+    <ProvenanceBadge
+      label={integrationHealthLabel(health)}
+      tone={integrationHealthTone(health)}
+    />
+  );
+}
 
 export default async function IntegrationsPage() {
   const context = await getWorkspaceContextCached();
@@ -85,6 +115,7 @@ export default async function IntegrationsPage() {
                   <th className="py-2 pr-4 font-medium">Name</th>
                   <th className="py-2 pr-4 font-medium">Type</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
+                  <th className="py-2 pr-4 font-medium">Health</th>
                   <th className="py-2 pr-4 font-medium">Last event</th>
                   <th className="py-2 pr-4 text-right font-medium">Events</th>
                   <th className="py-2 font-medium">Setup</th>
@@ -104,6 +135,14 @@ export default async function IntegrationsPage() {
                     </td>
                     <td className="py-3 pr-4">
                       <StatusBadge status={integration.status} />
+                    </td>
+                    <td className="py-3 pr-4">
+                      <IntegrationHealthBadge
+                        status={integration.status}
+                        lastEventAt={integration.lastEventAt}
+                        failureCount={integration.failureCount}
+                        lastErrorAt={integration.lastErrorAt}
+                      />
                     </td>
                     <td className="py-3 pr-4 text-ink-muted">
                       {formatDateTime(integration.lastEventAt)}

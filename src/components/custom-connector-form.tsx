@@ -20,13 +20,14 @@ import type {
   SanitisedCustomConnectorConfig,
 } from "@/lib/connectors/adapter";
 
-type Health = "healthy" | "waiting" | "inactive" | "revoked";
+type Health = "healthy" | "waiting" | "inactive" | "revoked" | "errors";
 
 const HEALTH: Record<Health, { state: BadgeState; label: string }> = {
   healthy: { state: "success", label: "Healthy" },
   waiting: { state: "warning", label: "Waiting for first event" },
   inactive: { state: "neutral", label: "Inactive" },
   revoked: { state: "error", label: "Revoked" },
+  errors: { state: "error", label: "Recent delivery errors" },
 };
 
 const removeButtonClass =
