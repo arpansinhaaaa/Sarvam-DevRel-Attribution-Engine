@@ -1,12 +1,18 @@
 import Link from "next/link";
 import CreateIntegrationForm from "@/components/create-integration-form";
 import {
+  IntegrationHowItWorks,
+  IntegrationMethods,
+} from "@/components/integration-methods";
+import {
   EmptyState,
   NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
   StatusBadge,
+  buttonPrimary,
+  buttonSecondary,
 } from "@/components/ui";
 import { getGitHubConnection } from "@/db/services/github";
 import { listIntegrations } from "@/db/services/integrations";
@@ -46,15 +52,21 @@ export default async function IntegrationsPage() {
         description="Connect a company backend through the signed webhook, SDK, API usage connector or custom adapter. Every connector feeds the same canonical event pipeline."
       />
 
-      <SectionCard
-        title="Create an integration"
-        description="Each integration gets its own endpoint and secret. The secret is shown once at creation and stored encrypted server-side."
-      >
-        <CreateIntegrationForm
-          organisationId={membership.organisationId}
-          canManage={canManage}
-        />
-      </SectionCard>
+      <IntegrationHowItWorks />
+
+      <IntegrationMethods />
+
+      <div id="create-integration" className="scroll-mt-24">
+        <SectionCard
+          title="Create an integration"
+          description="Each integration gets its own endpoint and secret. The secret is shown once at creation and stored encrypted server-side."
+        >
+          <CreateIntegrationForm
+            organisationId={membership.organisationId}
+            canManage={canManage}
+          />
+        </SectionCard>
+      </div>
 
       <SectionCard
         title="Your integrations"
@@ -102,7 +114,7 @@ export default async function IntegrationsPage() {
                     <td className="py-3">
                       <Link
                         href={`/app/integrations/${integration.id}`}
-                        className="text-sm font-medium text-ink underline decoration-border-strong underline-offset-2 hover:decoration-ink"
+                        className={buttonSecondary}
                       >
                         Open setup
                       </Link>
@@ -116,7 +128,7 @@ export default async function IntegrationsPage() {
       </SectionCard>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+        <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-ink">
               Simulated developer platform
@@ -128,14 +140,11 @@ export default async function IntegrationsPage() {
             pipeline. Every event is labelled simulated and excluded from
             production reports.
           </p>
-          <Link
-            href="/app/simulator"
-            className="mt-3 inline-block rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
-          >
+          <Link href="/app/simulator" className={`${buttonPrimary} mt-3`}>
             Open simulator
           </Link>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+        <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-ink">
               GitHub integration
@@ -161,12 +170,12 @@ export default async function IntegrationsPage() {
           </p>
           <Link
             href="/app/integrations/github"
-            className="mt-3 inline-block rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
+            className={`${buttonPrimary} mt-3`}
           >
             {githubConnection ? "Manage GitHub" : "Set up GitHub"}
           </Link>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+        <div className="rounded-panel border border-border bg-surface p-5 shadow-card">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-ink">
               Sarvam CoWork
@@ -180,7 +189,7 @@ export default async function IntegrationsPage() {
           </p>
           <Link
             href="/app/integrations/cowork"
-            className="mt-3 inline-block rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
+            className={`${buttonPrimary} mt-3`}
           >
             Set up CoWork
           </Link>

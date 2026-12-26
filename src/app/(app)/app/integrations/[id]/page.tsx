@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CopyButton from "@/components/copy-button";
 import IntegrationActions from "@/components/integration-actions";
+import { IntegrationSetupGuide } from "@/components/integration-setup-guide";
 import {
   Alert,
   EmptyState,
@@ -11,18 +11,40 @@ import {
   SectionCard,
   StatCard,
   StatusBadge,
+  buttonPrimary,
 } from "@/components/ui";
 import {
   getIntegration,
   IntegrationNotFoundError,
 } from "@/db/services/integrations";
-import { listRecentEvents } from "@/db/services/telemetry";
+import {
+  countProductEvents,
+  listRecentEvents,
+} from "@/db/services/telemetry";
 import { getServerEnv } from "@/lib/env";
 import { formatDateTime } from "@/lib/format";
 import { canManageIntegrations } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
+
+function exampleEventPayload(input: {
+  eventId: string;
+  eventName: string;
+  metadata?: Record<string, string>;
+}) {
+  return JSON.stringify(
+    {
+      event_id: input.eventId,
+      event_name: input.eventName,
+      occurred_at: new Date().toISOString(),
+      environment: "production",
+      ...(input.metadata ? { metadata: input.metadata } : {}),
+    },
+    null,
+    2,
+  );
+}
 
 export default async function IntegrationDetailPage({
   params,
@@ -52,26 +74,28 @@ export default async function IntegrationDetailPage({
     throw error;
   }
 
-  const recentEvents = await listRecentEvents({
-    organisationId: membership.organisationId,
-    integrationId: integration.id,
-    limit: 25,
-  });
+  const [recentEvents, productEvents] = await Promise.all([
+    listRecentEvents({
+      organisationId: membership.organisationId,
+      integrationId: integration.id,
+      limit: 25,
+    }),
+    countProductEvents({ organisationId: membership.organisationId }),
+  ]);
   const canManage = canManageIntegrations(membership.role);
-  const endpoint = `${getServerEnv().APP_URL.replace(/\/$/, "")}/api/integrations/${integration.id}/events`;
-  const examplePayload = JSON.stringify(
-    {
-      event_id: "evt_example_001",
-      event_name: "first_api_call_succeeded",
-      occurred_at: new Date().toISOString(),
-      metadata: {
-        product: "speech",
-        endpoint_category: "generation",
-      },
+  const baseUrl = getServerEnv().APP_URL.replace(/\/$/, "");
+  const endpoint = `${baseUrl}/api/integrations/${integration.id}/events`;
+  const hasTestEvent = recentEvents.some((event) => event.metadata.test === true);
+  const hasRealEvent = recentEvents.some((event) => event.metadata.test !== true);
+
+  const examplePayload = exampleEventPayload({
+    eventId: "evt_example_001",
+    eventName: "first_api_call_succeeded",
+    metadata: {
+      product: "speech",
+      endpoint_category: "generation",
     },
-    null,
-    2,
-  );
+  });
   const exampleCurl = `TS=$(date +%s)
 BODY='${JSON.stringify({
     event_id: "evt_example_001",
@@ -84,6 +108,84 @@ curl -X POST "${endpoint}" \\
   -H "x-devrel-timestamp: $TS" \\
   -H "x-devrel-signature: sha256=$SIG" \\
   -d "$BODY"`;
+  const sdkSnippet = `import { DevRelClient } from "@devrel-attribution/sdk";
+
+const client = new DevRelClient({
+  endpoint: "${baseUrl}",
+  integrationId: "${integration.id}",
+  secret: process.env.DEVREL_SECRET!,
+  environment: "production",
+});
+
+await client.sendEvent({
+  eventName: "api_key_created",
+  developerId: "YOUR_DEVELOPER_ID",
+});`;
+  const eventExamples = [
+    {
+      eventName: "api_key_created",
+      when: "A developer creates an API key.",
+      payload: exampleEventPayload({
+        eventId: "evt_api_key_001",
+        eventName: "api_key_created",
+        metadata: { product: "speech" },
+      }),
+    },
+    {
+      eventName: "first_api_call_succeeded",
+      when: "A developer makes their first successful API call.",
+      payload: exampleEventPayload({
+        eventId: "evt_first_call_001",
+        eventName: "first_api_call_succeeded",
+        metadata: { product: "speech", endpoint_category: "generation" },
+      }),
+    },
+    {
+      eventName: "api_call_succeeded",
+      when: "A developer makes another successful API call.",
+      payload: exampleEventPayload({
+        eventId: "evt_call_001",
+        eventName: "api_call_succeeded",
+        metadata: { product: "speech", endpoint_category: "generation" },
+      }),
+    },
+    {
+      eventName: "api_call_failed",
+      when: "An API call fails.",
+      payload: exampleEventPayload({
+        eventId: "evt_call_failed_001",
+        eventName: "api_call_failed",
+        metadata: { status: "error" },
+      }),
+    },
+    {
+      eventName: "repeated_api_usage",
+      when: "A developer comes back and uses the API again.",
+      payload: exampleEventPayload({
+        eventId: "evt_repeat_001",
+        eventName: "repeated_api_usage",
+        metadata: { product: "speech" },
+      }),
+    },
+    {
+      eventName: "project_created",
+      when: "A developer creates a project.",
+      payload: exampleEventPayload({
+        eventId: "evt_project_001",
+        eventName: "project_created",
+        metadata: { product: "speech" },
+      }),
+    },
+    {
+      eventName: "project_submitted",
+      when: "A developer submits a project.",
+      payload: exampleEventPayload({
+        eventId: "evt_submitted_001",
+        eventName: "project_submitted",
+        metadata: { product: "speech" },
+      }),
+    },
+  ];
 
   return (
     <div className="max-w-5xl space-y-8">
@@ -123,71 +225,62 @@ curl -X POST "${endpoint}" \\
         />
       </section>
 
-      <SectionCard
-        title="Endpoint"
-        description="Send signed events to this URL. The signature is HMAC-SHA256 over `${timestamp}.${rawBody}` using the integration key."
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <code className="break-all rounded bg-surface-subtle px-2 py-1 text-xs text-ink">
-            {endpoint}
-          </code>
-          <CopyButton value={endpoint} label="Copy endpoint" />
-        </div>
-        <div className="mt-4">
-          <Alert tone="warning">
-            The integration key is shown once at creation or rotation. It is
-            stored encrypted server-side and never displayed again. If you lost
-            it, rotate the secret below.
-          </Alert>
-        </div>
-        <div className="mt-4">
-          <Alert tone="info">
-            Only send the event metadata required for analytics. Never send API
-            keys, prompts, raw request bodies or source code. Allowed metadata
-            keys are allow-listed server-side.
-          </Alert>
-        </div>
-      </SectionCard>
+      {integration.eventCount === 0 ? (
+        <Alert tone="warning">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>
+              No events yet. Send a test event to check the connection.
+            </span>
+            {canManage ? (
+              <a href="#test-integration" className={buttonPrimary}>
+                Send a test event
+              </a>
+            ) : (
+              <span className="text-sm">
+                Ask an owner or admin to send a test event.
+              </span>
+            )}
+          </div>
+        </Alert>
+      ) : null}
+
+      <IntegrationSetupGuide
+        endpoint={endpoint}
+        integrationId={integration.id}
+        integrationName={integration.name}
+        provider={integration.provider}
+        status={integration.status}
+        eventCount={integration.eventCount}
+        hasTestEvent={hasTestEvent}
+        hasRealEvent={hasRealEvent}
+        canManage={canManage}
+        productEvents={productEvents}
+        examplePayload={examplePayload}
+        exampleCurl={exampleCurl}
+        sdkSnippet={sdkSnippet}
+        eventExamples={eventExamples}
+      />
 
       {canManage ? (
-        <SectionCard
-          title="Test, rotate and revoke"
-          description="A test event goes through the same canonical pipeline and is marked as a test in metadata."
-        >
-          <IntegrationActions
-            integrationId={integration.id}
-            organisationId={membership.organisationId}
-            status={integration.status}
-            allowedEventNames={integration.allowedEventNames}
-          />
-        </SectionCard>
+        <div id="test-integration" className="scroll-mt-24">
+          <SectionCard
+            title="Test, rotate and revoke"
+            description="A test event goes through the same canonical pipeline and is marked as a test in metadata."
+          >
+            <IntegrationActions
+              integrationId={integration.id}
+              organisationId={membership.organisationId}
+              status={integration.status}
+              allowedEventNames={integration.allowedEventNames}
+            />
+          </SectionCard>
+        </div>
       ) : (
         <p className="text-sm text-ink-muted">
           Only organisation owners and admins can test, rotate or revoke this
           integration.
         </p>
       )}
-
-      <SectionCard title="Example payload">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <pre className="flex-1 overflow-x-auto rounded-lg bg-ink p-3 text-xs text-surface">
-            {examplePayload}
-          </pre>
-          <CopyButton value={examplePayload} label="Copy payload" />
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title="Example signed request"
-        description="Replace INTEGRATION_SECRET with the key you saved when creating or rotating the integration."
-      >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <pre className="flex-1 overflow-x-auto rounded-lg bg-ink p-3 text-xs text-surface">
-            {exampleCurl}
-          </pre>
-          <CopyButton value={exampleCurl} label="Copy cURL" />
-        </div>
-      </SectionCard>
 
       <SectionCard
         title="Recent events from this integration"

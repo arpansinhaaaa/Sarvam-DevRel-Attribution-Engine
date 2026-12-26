@@ -4,7 +4,11 @@ import "./globals.css";
 const DESCRIPTION =
   "Measure what developer programmes actually produce: connect campaigns, events and ambassadors to real developer outcomes with evidence behind every number.";
 
+const SITE_URL =
+  process.env.APP_URL || "https://devrel-attribution-engine.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "BuildTrail",
     template: "%s · BuildTrail",

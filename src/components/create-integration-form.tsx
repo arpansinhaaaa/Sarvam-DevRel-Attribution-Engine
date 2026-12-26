@@ -6,12 +6,36 @@ import { useRef, useState } from "react";
 import CopyButton from "@/components/copy-button";
 
 const PROVIDERS = [
-  { value: "api_usage", label: "API usage connector" },
-  { value: "webhook", label: "Universal webhook" },
-  { value: "custom", label: "Custom platform connector" },
-  { value: "sdk", label: "Developer activity SDK" },
-  { value: "cowork", label: "Sarvam CoWork agent" },
-  { value: "simulator", label: "Simulated developer platform" },
+  {
+    value: "api_usage",
+    label: "API usage connector",
+    hint: "Best for most companies. Send signed events for API keys, calls and projects.",
+  },
+  {
+    value: "webhook",
+    label: "Universal webhook",
+    hint: "Send any canonical event from any backend.",
+  },
+  {
+    value: "custom",
+    label: "Custom platform connector",
+    hint: "Bring your own adapter. The full custom adapter is coming soon; use the universal webhook for now.",
+  },
+  {
+    value: "sdk",
+    label: "Developer activity SDK",
+    hint: "Use the TypeScript SDK on your server. It signs and retries for you.",
+  },
+  {
+    value: "cowork",
+    label: "Sarvam CoWork agent",
+    hint: "Let a Sarvam CoWork agent draft weekly reports and post results back.",
+  },
+  {
+    value: "simulator",
+    label: "Simulated developer platform",
+    hint: "Generate a demo journey. Simulated events are labelled and excluded from reports.",
+  },
 ] as const;
 
 export default function CreateIntegrationForm({
@@ -116,6 +140,9 @@ export default function CreateIntegrationForm({
               </option>
             ))}
           </select>
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+            {PROVIDERS.find((item) => item.value === provider)?.hint}
+          </p>
         </div>
         <div>
           <label

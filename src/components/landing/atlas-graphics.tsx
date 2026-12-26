@@ -204,7 +204,7 @@ export function AtlasCampaign() {
   }
 
   return (
-    <Graphic name="Atlas workshop campaign">
+    <Graphic name="API Quickstart Launch campaign">
       <div className={`${card} ${lift} relative z-10 p-3`}>
         <div className="flex items-center gap-2">
           <Avatar initials="BA" />
@@ -212,7 +212,7 @@ export function AtlasCampaign() {
             <p className={`font-semibold text-(--accent-1) ${label}`}>
               Workshop campaign
             </p>
-            <p className={title}>Build with Atlas</p>
+            <p className={title}>API Quickstart Launch</p>
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-(--ds-radius-control) bg-surface-muted px-2">
@@ -323,7 +323,7 @@ export function AtlasTimeline() {
 }
 
 const evidencePath = [
-  ["BA", "Build with Atlas"],
+  ["BA", "API Quickstart Launch"],
   ["QR", "QR poster"],
   ["D", "D-102"],
   ["API", "API call"],
@@ -360,7 +360,7 @@ export function AtlasPath() {
 }
 
 const graphNodes = [
-  ["BA", "Workshop", "Build with Atlas", "brand"],
+  ["BA", "Workshop", "API Quickstart Launch", "brand"],
   ["QR", "Source", "QR poster", "yellow"],
   ["D", "Developer", "D-102", "brand"],
   ["API", "API call", "GET /v1/projects", "pink"],
@@ -572,7 +572,7 @@ export function AtlasReport() {
             </div>
             <Tag tone="yellow">Needs review</Tag>
           </div>
-          <p className={`mt-2 ${title}`}>Build with Atlas</p>
+          <p className={`mt-2 ${title}`}>API Quickstart Launch</p>
           <ul className={`mt-1.5 border-t border-border pt-1.5 ${body}`}>
             <li>100 developers signed up.</li>
             <li>30 made an API call.</li>

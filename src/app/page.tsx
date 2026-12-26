@@ -1,7 +1,7 @@
-"use client";
-
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   AtlasCampaign,
   AtlasChart,
@@ -13,34 +13,65 @@ import {
 } from "@/components/landing/atlas-graphics";
 import { MeetupArt } from "@/components/landing/home-artwork";
 import {
+  HeroPhoto,
+  MobileMenu,
+  Photo,
+} from "@/components/landing/landing-client";
+import {
   Brand,
+  DEMO_URL,
   Heading,
   HomeActions,
   Icon,
-  Photo,
   Pill,
   TrailMark,
+  bodyType,
   brandSoft,
+  cardType,
+  controlType,
+  heroWrap,
+  labelType,
   navLink,
   panel,
   primary,
   secondary,
+  section,
   textButton,
+  wrap,
 } from "@/components/landing/landing-ui";
 import { TrailArt, TrailIcon } from "@/components/landing/trail-illustrations";
 
-const wrap = "mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12";
-const heroWrap = "mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-[7.5%]";
-const section = "relative py-18";
-const bodyType = "text-[15px] leading-[1.6]";
-const labelType = "text-[13px] leading-[1.6]";
-const cardType =
-  "[font-family:var(--ds-font-heading)] text-[18px] leading-[1.4] font-semibold";
-const controlType = "text-[15px]! leading-[1.6]!";
+const SITE_URL =
+  process.env.APP_URL || "https://devrel-attribution-engine.vercel.app";
+
+export const metadata: Metadata = {
+  title: { absolute: "BuildTrail — Sign-ups are noise. See who builds." },
+  description:
+    "Connect events, campaigns and ambassadors to real API usage, with evidence behind every number. BuildTrail is a DevRel attribution engine powered by Sarvam AI.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "BuildTrail — Sign-ups are noise. See who builds.",
+    description:
+      "Connect events, campaigns and ambassadors to real API usage, with evidence behind every number.",
+    url: "/",
+    type: "website",
+    siteName: "BuildTrail",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "BuildTrail — Sign-ups are noise. See who builds.",
+    description:
+      "Connect events, campaigns and ambassadors to real API usage, with evidence behind every number.",
+  },
+};
+
 const links = [
   ["Product", "#product"],
   ["How it works", "#how-it-works"],
+  ["Features", "#features"],
   ["Pricing", "#pricing"],
+  ["FAQ", "#faq"],
 ] as const;
 
 const journey = [
@@ -58,6 +89,11 @@ const journey = [
     "3. Attribute outcomes",
     "See which campaign each result came from, and why.",
     AtlasPath,
+  ],
+  [
+    "4. Review and report",
+    "Review projects and events, then export weekly reports with a person in the loop.",
+    AtlasReport,
   ],
 ] as const;
 
@@ -84,6 +120,7 @@ const features: {
   name: string;
   detail: string;
   graphic: ReactNode;
+  wide?: boolean;
 }[] = [
   {
     icon: "link",
@@ -125,17 +162,11 @@ const features: {
   },
   {
     icon: "copilot",
-    name: "Sarvam AI copilot, voice & translate",
+    name: "Sarvam AI copilot, voice & content",
     detail:
-      "Ask in plain language, dictate notes and translate programme content. Answers cite evidence and caveats.",
+      "Ask in plain language, dictate notes, translate content, import documents and draft campaign content with Sarvam models. A person reviews every draft.",
     graphic: <TrailArt name="copilot" />,
-  },
-  {
-    icon: "documents",
-    name: "Documents & content studio",
-    detail:
-      "Import documents and draft campaign content with Sarvam models, with a person in the loop.",
-    graphic: <TrailArt name="documents" />,
+    wide: true,
   },
 ];
 
@@ -175,11 +206,11 @@ const useCases = [
 ] as const;
 
 const result = [
-  [100, "acquired"],
+  [100, "signed up"],
   [30, "made a successful call"],
   [18, "came back"],
 ] as const;
-const shortResultLabels = ["Acquired", "API call", "Came back"] as const;
+const shortResultLabels = ["Signed up", "API call", "Came back"] as const;
 
 const faq = [
   [
@@ -206,134 +237,58 @@ const faq = [
     "Is demo data mixed with real records?",
     "No. Demo data is labelled everywhere and excluded from production reports.",
   ],
+  [
+    "How do I connect my API?",
+    "Create an integration, copy the endpoint and secret, and send signed events from your backend or the TypeScript SDK.",
+  ],
+  [
+    "Where is my data stored?",
+    "In a managed PostgreSQL database. Every record is scoped to your organisation.",
+  ],
+  [
+    "How is my data protected?",
+    "Only signed integration events count as verified. API keys, prompts and raw request bodies are never accepted.",
+  ],
+  [
+    "What does the demo video show?",
+    "A walkthrough of the workspace: campaigns, integrations, the developer funnel and the Sarvam AI assistant.",
+  ],
 ] as const;
 
-const floatingCard = `${panel} absolute border-[color-mix(in_srgb,var(--ds-surface)_70%,transparent)] bg-[color-mix(in_srgb,var(--ds-surface)_85%,transparent)] p-4 backdrop-blur-md sm:p-5`;
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map(([question, answer]) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+};
 
-function HeroPhoto() {
-  const [photoUnavailable, setPhotoUnavailable] = useState(false);
-  const funnel = ["Acquired", "API call", "Repeated"].map(
-    (name, i) => [name, result[i][0]] as const,
-  );
-  return (
-    <div className="relative min-h-[344px] sm:min-h-[424px] lg:min-h-0">
-      <svg aria-hidden="true" className="pointer-events-none absolute size-0">
-        <defs>
-          <clipPath id="home-meetup-curve" clipPathUnits="objectBoundingBox">
-            <path d="M.26 0H1V.88C.93 .94 .83 .98 .70 .97C.55 .96 .52 .84 .38 .85C.24 .86 .17 .95 .07 .85C-.02 .76 .006 .64 .095 .52C.18 .40 .32 .32 .33 .20C.34 .10 .28 .06 .26 0Z" />
-          </clipPath>
-        </defs>
-      </svg>
-      <div className="absolute inset-0 overflow-hidden bg-[color-mix(in_srgb,var(--accent-1)_10%,white)] [clip-path:url(#home-meetup-curve)]">
-        {photoUnavailable ? (
-          <div
-            className={`flex h-full items-center justify-center bg-(--ds-neutral-bg) pr-4 pl-[22%] text-ink-muted ${labelType}`}
-          >
-            hero-meetup.webp
-          </div>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src="/hero-meetup.webp"
-            alt="Developers sharing ideas around a table of laptops at a community workshop"
-            className="size-full object-cover object-[center_42%]"
-            width={1024}
-            height={1280}
-            fetchPriority="high"
-            onError={() => setPhotoUnavailable(true)}
-          />
-        )}
-      </div>
-      <div
-        className={`${floatingCard} top-[39%] left-3 hidden w-[min(300px,58%)] lg:block`}
-      >
-        <h2 className={cardType}>Campaign checklist</h2>
-        <ul className={`mt-3 divide-y divide-border ${bodyType}`}>
-          {["Add source", "Connect integration", "Send test event"].map(
-            (item, i) => (
-              <li key={item} className="flex items-center gap-2.5 py-2">
-                <Icon
-                  name={i < 2 ? "check" : "off"}
-                  size={20}
-                  tone={i < 2 ? "green" : "gray"}
-                />
-                <span>{item}</span>
-                <span className="sr-only">
-                  {i < 2 ? " — done" : " — pending"}
-                </span>
-              </li>
-            ),
-          )}
-        </ul>
-      </div>
-      <div
-        className={`${floatingCard} top-[16%] right-[7%] hidden w-[min(250px,46%)] lg:block`}
-      >
-        <p
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold ${brandSoft} ${labelType}`}
-        >
-          <Icon name="campaigns" size={14} tone="brand" /> Workshop
-        </p>
-        <div className="mt-2 flex items-center gap-3">
-          <h2 className={cardType}>Build with Atlas</h2>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/atlas-demo-qr.svg"
-            alt="Sample QR code for the Atlas campaign link"
-            width={40}
-            height={40}
-            className="size-10 shrink-0"
-          />
-        </div>
-      </div>
-      <div
-        className={`${floatingCard} right-5 bottom-8 w-[min(340px,calc(100%-2.5rem))] lg:right-[7%]`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className={cardType}>Developer funnel</h2>
-          <span
-            className={`rounded-full px-2 py-1 font-semibold ${brandSoft} ${labelType}`}
-          >
-            Illustrative
-          </span>
-        </div>
-        <dl className="mt-3 space-y-2">
-          {funnel.map(([label, value]) => (
-            <div key={label}>
-              <div
-                className={`flex items-center justify-between gap-2 ${labelType}`}
-              >
-                <dt className="text-ink-muted">{label}</dt>
-                <dd className="[font-family:var(--ds-font-heading)] font-semibold">
-                  {value}
-                </dd>
-              </div>
-              <div
-                aria-hidden="true"
-                className="mt-1 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--accent-1)_10%,white)]"
-              >
-                <div
-                  className="h-full rounded-full bg-brand"
-                  style={{ width: `${value}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </dl>
-        <p className={`mt-3 text-ink-muted ${labelType}`}>
-          Demo data · not connected sources show Not connected.
-        </p>
-      </div>
-    </div>
-  );
-}
+const softwareJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "BuildTrail",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  description:
+    "DevRel attribution engine that connects campaigns, events and ambassadors to verified developer outcomes.",
+  url: SITE_URL,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+};
 
 export default function HomePage() {
   return (
     <div
       className={`min-h-screen bg-surface-muted font-sans text-ink ${bodyType}`}
     >
-      <header className="border-b border-border bg-surface">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-contrast"
+      >
+        Skip to content
+      </a>
+      <header className="relative border-b border-border bg-surface">
         <div
           className={`${heroWrap} flex min-h-16 flex-wrap items-center gap-x-5 gap-y-1 py-2 lg:gap-x-8`}
         >
@@ -341,8 +296,7 @@ export default function HomePage() {
             href="/"
             className="inline-flex min-h-11 items-center gap-2 rounded-xl [font-family:var(--ds-font-heading)] text-[18px] leading-[1.4] font-semibold text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/favicon.png"
               alt=""
               width={32}
@@ -353,7 +307,7 @@ export default function HomePage() {
           </Link>
           <nav
             aria-label="Main navigation"
-            className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-1 lg:order-none lg:w-auto lg:gap-x-6"
+            className="hidden items-center gap-x-6 lg:flex"
           >
             {links.map(([name, hash]) => (
               <a
@@ -365,30 +319,33 @@ export default function HomePage() {
               </a>
             ))}
           </nav>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:ml-auto">
+          <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 sm:ml-auto lg:flex">
             <Link href="/login" className={`${textButton} ${controlType}`}>
               Sign in
             </Link>
             <a
-              href="https://drive.google.com/file/d/1LhDiVpeUNh7fU665Cg0vY-aCXtzSjlIV/view?usp=sharing"
+              href={DEMO_URL}
               target="_blank"
               rel="noreferrer"
               className={`${textButton} ${controlType}`}
             >
-              Open demo
+              <Icon name="play" size={16} tone="brand" />
+              Watch demo
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <Link href="/signup" className={`${primary} ${controlType}`}>
               Create workspace
             </Link>
           </div>
+          <MobileMenu links={links} />
         </div>
       </header>
-      <main>
+      <main id="main-content">
         <section
           aria-labelledby="hero-heading"
-          className="mx-auto grid max-w-[1920px] lg:min-h-[764px] lg:grid-cols-2"
+          className="mx-auto grid max-w-[1440px] lg:min-h-[764px] lg:grid-cols-2"
         >
-          <div className="min-w-0 px-5 pt-18 pb-8 sm:px-8 lg:pr-8 lg:pl-[15%]">
+          <div className="min-w-0 px-5 pt-18 pb-8 sm:px-8 lg:pr-8 lg:pl-[7.5%]">
             <div className="max-w-[540px]">
               <h1
                 id="hero-heading"
@@ -406,6 +363,10 @@ export default function HomePage() {
               >
                 <strong className="font-semibold text-ink">Built for</strong>{" "}
                 <span>DevRel managers</span>
+                <span aria-hidden="true">·</span>
+                <span>Developer advocates</span>
+                <span aria-hidden="true">·</span>
+                <span>Hackathon organisers</span>
                 <span aria-hidden="true">·</span>
                 <span>Community managers</span>
                 <span aria-hidden="true">·</span>
@@ -446,6 +407,7 @@ export default function HomePage() {
                   filename="/problem.jpg"
                   alt="Meetup organizer checking attendance on a laptop"
                   className="aspect-[4/3] lg:aspect-auto"
+                  sizes="(min-width: 1024px) 30vw, 100vw"
                 />
                 <div className="flex flex-col items-start justify-center p-5 sm:p-7 xl:p-8">
                   <h3 className={cardType}>500 attended. Who built?</h3>
@@ -479,10 +441,32 @@ export default function HomePage() {
 
               <div className="grid min-w-0 gap-4 lg:grid-rows-2">
                 <article className="flex flex-col justify-center rounded-(--ds-radius-panel) bg-surface-muted p-5 xl:p-7">
-                  <h3 className={cardType}>Proof over attendance</h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className={cardType}>Proof over attendance</h3>
+                    <Pill tone="neutral">Illustrative</Pill>
+                  </div>
                   <p className="mt-2 text-ink-muted">
                     See which campaigns led to real API use.
                   </p>
+                  <dl className="mt-4 space-y-2">
+                    {(
+                      [
+                        ["Attendance", 500],
+                        ["Verified API calls", 30],
+                        ["Verified projects", 12],
+                      ] as const
+                    ).map(([label, value]) => (
+                      <div
+                        key={label}
+                        className="flex items-center justify-between gap-3 border-t border-border pt-2 text-sm"
+                      >
+                        <dt className="text-ink-muted">{label}</dt>
+                        <dd className="[font-family:var(--ds-font-heading)] font-semibold">
+                          {value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </article>
                 <div className="flex flex-col justify-center rounded-(--ds-radius-panel) bg-(--accent-3) p-5 text-ink xl:p-7">
                   <Pill tone="outline">Illustrative</Pill>
@@ -515,11 +499,15 @@ export default function HomePage() {
         >
           <TrailMark />
           <div className={wrap}>
-            <Heading id="journey-heading" title="How it works" />
-            <ol className="relative mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
+            <Heading
+              id="journey-heading"
+              title="How it works"
+              subtitle="From the first touchpoint to a verified outcome, in four steps."
+            />
+            <ol className="relative mt-8 grid gap-8 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
               <li
                 aria-hidden="true"
-                className="pointer-events-none absolute top-6 right-[17%] left-[17%] hidden border-t-2 border-dotted border-[color-mix(in_srgb,var(--accent-1)_45%,transparent)] md:block"
+                className="pointer-events-none absolute top-6 right-[12%] left-[12%] hidden border-t-2 border-dotted border-[color-mix(in_srgb,var(--accent-1)_45%,transparent)] lg:block"
               />
               {journey.map(([name, line, Graphic], i) => (
                 <li
@@ -547,6 +535,63 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section aria-labelledby="connect-heading" className="relative py-16">
+          <TrailMark />
+          <div className={wrap}>
+            <div className={`${panel} p-5 sm:p-8`}>
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2
+                    id="connect-heading"
+                    className="max-w-2xl text-[32px] leading-[1.2] font-semibold tracking-tight"
+                  >
+                    Connect your API in three steps
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-ink-muted">
+                    Create an integration, send signed events from your backend
+                    and see verified API keys and calls in Overview.
+                  </p>
+                </div>
+                <HomeActions />
+              </div>
+              <ol className="mt-8 grid gap-4 md:grid-cols-3">
+                {[
+                  [
+                    "1",
+                    "Create an integration",
+                    "Choose API usage connector, give it a name and copy the secret.",
+                  ],
+                  [
+                    "2",
+                    "Send signed events",
+                    "Send api_key_created, first_api_call_succeeded and api_call_succeeded from your backend.",
+                  ],
+                  [
+                    "3",
+                    "See verified numbers",
+                    "Open Overview to see API keys created and API calls. Missing telemetry shows Not connected.",
+                  ],
+                ].map(([number, title, description]) => (
+                  <li key={number} className="flex gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft font-heading text-sm font-semibold text-indigo"
+                    >
+                      {number}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className={cardType}>{title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+                        {description}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
         <section
           id="features"
           aria-labelledby="features-heading"
@@ -558,19 +603,18 @@ export default function HomePage() {
               <Heading id="features-heading" title="Features" />
               <Pill>Illustrative</Pill>
             </div>
-            <div className="mt-8 grid gap-4 lg:grid-cols-2">
+            <p className="mt-2 max-w-2xl text-ink-muted">
+              Everything you need to connect activity to outcomes.
+            </p>
+            <div className="mt-8 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {features.map((feature) => (
                 <article
                   key={feature.name}
-                  className={`${panel} flex min-w-0 flex-col p-4`}
+                  className={`${panel} flex min-w-0 flex-col p-4 ${
+                    feature.wide ? "lg:col-span-2 xl:col-span-3" : ""
+                  }`}
                 >
-                  <div
-                    className={
-                      feature.name === "Dashboards"
-                        ? "flex flex-col items-start gap-1"
-                        : "flex items-center gap-2"
-                    }
-                  >
+                  <div className="flex items-center gap-2">
                     <TrailIcon name={feature.icon} />
                     <h3 className={cardType}>
                       {feature.name}
@@ -578,15 +622,48 @@ export default function HomePage() {
                     </h3>
                   </div>
                   <p className="mt-1 text-ink-muted">{feature.detail}</p>
-                  <div
-                    className={`flex min-w-0 flex-1 items-center rounded-xl bg-surface-muted p-2 lg:min-h-[220px] ${
-                      feature.name === "Dashboards" ? "mt-4" : "mt-6"
-                    }`}
-                  >
+                  <div className="mt-6 flex min-w-0 flex-1 items-center rounded-xl bg-surface-muted p-2 lg:min-h-[220px]">
                     {feature.graphic}
                   </div>
                 </article>
               ))}
+            </div>
+            <HomeActions className="mt-8" />
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="sarvam-heading"
+          className="border-y border-border bg-surface py-8"
+        >
+          <div className={wrap}>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2
+                  id="sarvam-heading"
+                  className="[font-family:var(--ds-font-heading)] text-[18px] leading-[1.4] font-semibold"
+                >
+                  Powered by Sarvam AI
+                </h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Every AI feature runs on Sarvam models, with a person in the
+                  loop.
+                </p>
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {[
+                  "Sarvam 105B",
+                  "Mayura",
+                  "Sarvam Vision",
+                  "Saaras",
+                  "Bulbul",
+                  "CoWork",
+                ].map((product) => (
+                  <li key={product}>
+                    <Pill tone="neutral">{product}</Pill>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
@@ -597,7 +674,11 @@ export default function HomePage() {
         >
           <TrailMark />
           <div className={wrap}>
-            <Heading id="uses-heading" title="Use cases" />
+            <Heading
+              id="uses-heading"
+              title="Use cases"
+              subtitle="Where BuildTrail fits in your developer programme."
+            />
             <div className="mt-8 grid gap-4 md:auto-rows-fr md:grid-cols-2 lg:grid-cols-4">
               {useCases.map(
                 ([filename, name, detail, alt, position, tint]) => (
@@ -610,6 +691,7 @@ export default function HomePage() {
                       alt={alt}
                       className="aspect-[4/3] w-full"
                       imageClass={position}
+                      sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
                     />
                     <div className="p-5">
                       <h3 className={cardType}>
@@ -622,6 +704,7 @@ export default function HomePage() {
                 ),
               )}
             </div>
+            <HomeActions className="mt-8" />
           </div>
         </section>
 
@@ -672,6 +755,13 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
+                <p
+                  className={`mt-4 max-w-md text-[color-mix(in_srgb,var(--ds-surface)_85%,transparent)] ${labelType}`}
+                >
+                  Illustrative demo data: 100 developers signed up, 30 made a
+                  successful API call and 18 came back.
+                </p>
+                <HomeActions className="mt-8" tone="light" />
               </div>
             </div>
             <Photo
@@ -702,27 +792,26 @@ export default function HomePage() {
               <div className="p-7 sm:p-9">
                 <Heading id="pricing-heading" title="Early access" />
                 <p className="mt-8 text-ink-muted">
-                  Free during the preview.
+                  Free during early access. Paid plans later.
                 </p>
               </div>
               <div className="flex items-center border-t-2 border-dashed border-[color-mix(in_srgb,var(--ds-gold)_35%,transparent)] px-7 py-6 sm:border-t-0 sm:border-l-2">
-                <button
-                  type="button"
-                  disabled
-                  className={`${secondary} ${controlType} disabled:cursor-not-allowed disabled:bg-surface disabled:text-ink-muted`}
-                >
-                  Coming soon
-                </button>
+                <Link href="/signup" className={`${primary} ${controlType}`}>
+                  Create workspace{" "}
+                  <Icon name="arrow" size={16} tone="filled" />
+                </Link>
               </div>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="faq-heading" className={section}>
+        <section
+          id="faq"
+          aria-labelledby="faq-heading"
+          className={`${section} scroll-mt-4`}
+        >
           <TrailMark />
-          <div
-            className={`${wrap} grid gap-8 md:grid-cols-[.55fr_1.45fr]`}
-          >
+          <div className={`${wrap} grid gap-8 md:grid-cols-[.55fr_1.45fr]`}>
             <Heading id="faq-heading" title="FAQ" />
             <div className={`${panel} divide-y divide-border px-5 sm:px-6`}>
               {faq.map(([question, answer]) => (
@@ -737,6 +826,9 @@ export default function HomePage() {
                 </details>
               ))}
             </div>
+          </div>
+          <div className={wrap}>
+            <HomeActions className="mt-8" />
           </div>
         </section>
 
@@ -753,7 +845,7 @@ export default function HomePage() {
                 id="cta-heading"
                 title="Find the programmes that create builders."
               />
-              <HomeActions className="[&>a:focus-visible]:outline-(--ds-surface)" />
+              <HomeActions tone="light" />
             </div>
             <Photo
               filename="/hero-meetup.webp"
@@ -764,23 +856,67 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-border bg-surface py-4">
-        <div
-          className={`${wrap} flex flex-wrap items-center justify-between gap-2`}
-        >
-          <Brand />
-          <div className="flex flex-wrap items-center gap-x-5">
-            {links.map(([text, href]) => (
-              <a key={href} href={href} className={`${navLink} ${controlType}`}>
-                {text}
+      <footer className="border-t border-border bg-surface py-6">
+        <div className={wrap}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Brand />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              {links.map(([text, href]) => (
+                <a
+                  key={href}
+                  href={href}
+                  className={`${navLink} ${controlType}`}
+                >
+                  {text}
+                </a>
+              ))}
+              <Link href="/login" className={`${textButton} ${controlType}`}>
+                Sign in
+              </Link>
+              <a
+                href={DEMO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className={`${textButton} ${controlType}`}
+              >
+                <Icon name="play" size={16} tone="brand" />
+                Watch demo
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
-            ))}
-            <Link href="/login" className={`${textButton} ${controlType}`}>
-              Sign in
-            </Link>
+              <Link href="/signup" className={`${primary} ${controlType}`}>
+                Create workspace
+              </Link>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm text-ink-muted">
+            <p>© {new Date().getFullYear()} BuildTrail. All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <a
+                href="https://github.com/arpansinhaaaa/Sarvam-DevRel-Attribution-Engine"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-(--accent-1) hover:underline"
+              >
+                GitHub
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              <span>Built with Sarvam AI</span>
+            </div>
           </div>
         </div>
       </footer>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
     </div>
   );
 }

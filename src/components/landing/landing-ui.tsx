@@ -1,8 +1,19 @@
-"use client";
-
-/* eslint-disable @next/next/no-img-element */
+import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+
+export const DEMO_URL =
+  "https://drive.google.com/file/d/1LhDiVpeUNh7fU665Cg0vY-aCXtzSjlIV/view?usp=sharing";
+
+export const wrap = "mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12";
+export const heroWrap =
+  "mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-[7.5%]";
+export const section = "relative py-18";
+export const bodyType = "text-[15px] leading-[1.6]";
+export const labelType = "text-[13px] leading-[1.6]";
+export const cardType =
+  "[font-family:var(--ds-font-heading)] text-[18px] leading-[1.4] font-semibold";
+export const controlType = "text-[15px]! leading-[1.6]!";
 
 const strokes: Record<string, ReactNode> = {
   overview: (
@@ -150,6 +161,8 @@ const strokes: Record<string, ReactNode> = {
     <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.1A7.5 7.5 0 1 1 20 11.5ZM9 12h7m-7-3h5" />
   ),
   upload: <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />,
+  play: <path d="M8 5v14l11-7z" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 };
 
 const iconTones = {
@@ -206,6 +219,8 @@ export function Icon({
 export const panel =
   "rounded-[20px] border border-border bg-surface shadow-[0_4px_18px_#28356809]";
 
+export const floatingCard = `${panel} absolute border-[color-mix(in_srgb,var(--ds-surface)_70%,transparent)] bg-[color-mix(in_srgb,var(--ds-surface)_85%,transparent)] p-4 backdrop-blur-md sm:p-5`;
+
 const focus =
   "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
@@ -252,7 +267,7 @@ export function Brand({
       href={to}
       className={`${brandLink} ${light ? "text-(--ds-surface)" : "text-ink"}`}
     >
-      <img
+      <Image
         src="/favicon.png"
         alt=""
         width={32}
@@ -264,68 +279,64 @@ export function Brand({
   );
 }
 
-export function Heading({ id, title }: { id: string; title: string }) {
+export function Heading({
+  id,
+  title,
+  subtitle,
+}: {
+  id: string;
+  title: string;
+  subtitle?: string;
+}) {
   return (
-    <h2
-      id={id}
-      className="max-w-3xl text-[32px] leading-[1.2] font-semibold tracking-tight"
-    >
-      {title}
-    </h2>
-  );
-}
-
-export function HomeActions({ className = "" }: { className?: string }) {
-  return (
-    <div className={`flex flex-wrap items-center gap-3 ${className}`}>
-      <Link
-        href="/signup"
-        className={`${primary} text-[15px]! leading-[1.6]!`}
+    <div>
+      <h2
+        id={id}
+        className="max-w-3xl text-[32px] leading-[1.2] font-semibold tracking-tight"
       >
-        Create your workspace <Icon name="arrow" size={20} tone="filled" />
-      </Link>
-      <a
-        href="https://drive.google.com/file/d/1LhDiVpeUNh7fU665Cg0vY-aCXtzSjlIV/view?usp=sharing"
-        target="_blank"
-        rel="noreferrer"
-        className={`${secondary} text-[15px]! leading-[1.6]!`}
-      >
-        Open demo
-      </a>
+        {title}
+      </h2>
+      {subtitle ? (
+        <p className="mt-2 max-w-2xl text-ink-muted">{subtitle}</p>
+      ) : null}
     </div>
   );
 }
 
-export function Photo({
-  filename,
-  alt,
+export function HomeActions({
   className = "",
-  imageClass = "",
+  tone = "default",
 }: {
-  filename: string;
-  alt: string;
   className?: string;
-  imageClass?: string;
+  tone?: "default" | "light";
 }) {
-  const [failed, setFailed] = useState(false);
-  const src = filename.startsWith("/") ? filename : `/${filename}`;
+  const primaryClass =
+    tone === "light"
+      ? `${focus} inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-(--ds-surface) px-4 text-[15px] leading-[1.6] font-semibold text-ink hover:underline`
+      : `${primary} text-[15px]! leading-[1.6]!`;
+  const secondaryClass =
+    tone === "light"
+      ? `${focus} inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--ds-surface)_50%,transparent)] px-3.5 text-[15px] leading-[1.6] font-semibold text-(--ds-surface) hover:bg-[color-mix(in_srgb,var(--ds-surface)_10%,transparent)]`
+      : `${secondary} text-[15px]! leading-[1.6]!`;
   return (
-    <div
-      className={`relative overflow-hidden bg-(--ds-neutral-bg) text-ink-muted ${className}`}
-    >
-      {failed ? (
-        <div className="absolute inset-0 grid place-content-center p-3 text-center text-[13px] leading-[1.6]">
-          <span className="break-all">{filename.replace(/^\//, "")}</span>
-        </div>
-      ) : (
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          className={`absolute inset-0 size-full object-cover ${imageClass}`}
-          onError={() => setFailed(true)}
+    <div className={`flex flex-wrap items-center gap-3 ${className}`}>
+      <Link href="/signup" className={primaryClass}>
+        Create workspace <Icon name="arrow" size={20} tone="filled" />
+      </Link>
+      <a
+        href={DEMO_URL}
+        target="_blank"
+        rel="noreferrer"
+        className={secondaryClass}
+      >
+        <Icon
+          name="play"
+          size={16}
+          tone={tone === "light" ? "inherit" : "brand"}
         />
-      )}
+        Watch demo
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
     </div>
   );
 }
