@@ -609,7 +609,7 @@ Add the same variables in Vercel under Project Settings, then Environment Variab
 | Demo ambassadors | 20 (16 active, 2 pending, 1 inactive, 1 suspended) |
 | Demo programme | 3 campaigns, 7 campaign sources, 3 events, 12 developers, 3 verified projects, retention cohorts |
 | Database tables | 45 |
-| Migrations | `0000` to `0012` |
+| Migrations | `0000` to `0013` |
 
 Run `npm run db:seed-demo -- "Your organisation name"` for ambassadors and `npm run db:seed-programme -- "Your organisation name"` for the full demo programme. Both are idempotent.
 
@@ -984,9 +984,11 @@ This is the heart of the project.
 
 ## Analytics performance
 
-- **Indexes.** Migration `0009` adds indexes for the analytics filters: event organisers by organisation and role, approved event reports, ambassador status history by organisation and date, referral relationships by organisation and date, and project submissions by organisation and campaign.
+- **Indexes.** Migration `0009` adds indexes for the analytics filters: event organisers by organisation and role, approved event reports, ambassador status history by organisation and date, referral relationships by organisation and date, and project submissions by organisation and campaign. Migration `0013` adds `canonical_events(organisation_id, verification_status)` and `canonical_events(organisation_id, source_type)` so telemetry checks and verification filters stay fast as event volume grows.
 - **SQL aggregation.** Status changes, referrals, project submissions and retention cohorts are grouped in PostgreSQL instead of loading every row into memory.
-- **Short cache.** `computeMetricsForRange` and `getRetentionCohorts` cache results in-process for 10 seconds per organisation and filter set, so repeated dashboard requests share one computation on a warm instance.
+- **Fewer round trips.** The metrics query loads the reference geography (states, cities, colleges) in one round trip instead of three, and the Activation Blueprint loads in parallel with the first query batch.
+- **Shared cache.** `cachedAnalytics` uses a shared cache (`src/lib/shared-cache.ts`) backed by Upstash Redis when configured and an in-process map otherwise. It deduplicates in-flight requests, round-trips `Date` values safely and falls back to the in-process map if Redis is unavailable. Workspace context, `hasSimulatedData`, campaign summaries and activation definitions are cached with short TTLs and invalidated on mutations.
+- **Connection timeout.** The postgres.js pool waits up to 15 seconds to connect (`connectTimeoutSeconds`), which gives cross-region Neon connections more room before failing.
 - **Slow query logs.** Queries that take longer than `SLOW_QUERY_MS` (default `1000` ms) emit a single-line JSON warning with `event: "slow_query"`, the label and the duration.
 
 ---
@@ -1052,6 +1054,8 @@ This is the heart of the project.
 - **Code-split landing graphics.** Below-the-fold illustrations in `atlas-graphics.tsx` and `trail-illustrations.tsx` load through the `lazy-graphics.tsx` client wrapper. The landing page's own JavaScript dropped from 12.3 kB to 5.93 kB (First Load JS 123 kB to 117 kB) in the production build.
 - **Images.** The hero image uses `priority` and `fetchPriority="high"` with responsive `sizes`. QR code images use `loading="lazy"` and `decoding="async"`. `next.config.ts` serves AVIF and WebP.
 - **Data fetching.** Dashboard pages fetch independent queries in parallel with `Promise.all`, and the workspace context is cached per request with React `cache`.
+- **Streaming overview.** The overview page renders its header, onboarding checklist and filters first, then streams the heavier metrics sections inside a `Suspense` boundary with a matching skeleton fallback.
+- **Per-route loading skeletons.** Each main workspace route has its own `loading.tsx` built from the shared `PageSkeleton`, so navigation shows a layout close to the destination page instead of a blank screen.
 
 ---
 
@@ -1085,9 +1089,9 @@ DATABASE_URL="$E2E_DATABASE_URL" npm run db:seed
 npm run test:e2e
 ```
 
-The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
+The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Set `E2E_PRODUCTION=1` to build once and serve with `next start` instead of the dev server, which is useful for measuring real production behaviour. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
 
-Current test suite: **85 files, 740 tests**.
+Current test suite: **87 files, 756 tests**.
 
 | Test file | What it covers |
 | --- | --- |
@@ -1137,11 +1141,12 @@ Current test suite: **85 files, 740 tests**.
 | `tests/unit/figma-ui.test.tsx` | Breadcrumb, Figma labels, Overview ordering and shell wiring |
 | `tests/unit/github.test.ts` | OAuth helpers and demo activity |
 | `tests/unit/health.test.ts` | Health check route |
-| `tests/unit/hub.test.ts` | IST month keys |
+| `tests/unit/hub.test.ts` | IST month keys and geography lookups |
 | `tests/unit/i18n.test.ts` | 11-locale UI dictionary and navigation labels |
 | `tests/unit/india-map.test.ts` | 36 tiles, grid placement, heat levels |
 | `tests/unit/integration-health.test.ts` | Integration health derivation and labels |
 | `tests/unit/journey.test.ts` | Developer journey timeline and summary |
+| `tests/unit/loading-skeletons.test.tsx` | Page and overview loading skeletons, Suspense boundary and per-route loading files |
 | `tests/unit/logger.test.ts` | Structured logger |
 | `tests/unit/middleware.test.ts` | Middleware request ID |
 | `tests/unit/notifications.test.ts` | Notification audience, links and list route |
@@ -1166,6 +1171,7 @@ Current test suite: **85 files, 740 tests**.
 | `tests/unit/sarvam.test.ts` | Sarvam model registry and Prism review flags |
 | `tests/unit/scoring.test.ts` | Weights, percentile, consistency, potential score, rising potential |
 | `tests/unit/sdk.test.ts` | SDK signing, webhook payload and DevRelClient |
+| `tests/unit/shared-cache.test.ts` | Shared cache hit, TTL, in-flight dedupe, Redis fallback, Date round-trip and invalidation |
 | `tests/unit/security-headers.test.ts` | Content Security Policy and security headers |
 | `tests/unit/seo.test.ts` | Page metadata, structured data and sitemap |
 | `tests/unit/session.test.ts` | Organisation access helpers |

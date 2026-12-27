@@ -16,6 +16,9 @@ import {
   isSafeRedirectPath,
   type CampaignStatus,
 } from "@/lib/campaigns";
+import { DEFAULT_ANALYTICS_CACHE_TTL_MS } from "@/lib/analytics-cache";
+import { campaignSummaryKey } from "@/lib/cache-keys";
+import { cachedValue } from "@/lib/shared-cache";
 import { isVerifiedApiActivation } from "@/lib/events";
 import {
   buildPaginationMeta,
@@ -279,48 +282,54 @@ export async function getCampaignSummary(organisationId: string): Promise<{
   verifiedActivations: number;
   verifiedProjects: number;
 }> {
-  const db = getDb();
-  const [row] = await db
-    .select({
-      total: sql<number>`count(*)::int`,
-      active: sql<number>`count(*) filter (where ${campaigns.status} = 'active')::int`,
-      registrations: sql<number>`(
-        select count(*)::int from registrations r
-        join campaigns c on c.id = r.campaign_id
-        where c.organisation_id = ${organisationId}
-      )`,
-      attendance: sql<number>`(
-        select count(*)::int from event_attendance ea
-        join registrations r
-          on r.event_id = ea.event_id
-         and r.participant_id = ea.participant_id
-        join campaigns c on c.id = r.campaign_id
-        where c.organisation_id = ${organisationId}
-      )`,
-      verifiedActivations: sql<number>`(
-        select count(distinct ce.participant_id)::int from canonical_events ce
-        join campaigns c on c.id = ce.campaign_id
-        where c.organisation_id = ${organisationId}
-          and ce.event_name = 'first_api_call_succeeded'
-          and ce.verification_status in ('integration_verified', 'admin_verified')
-          and ce.source_type in ('integration', 'admin')
-      )`,
-      verifiedProjects: sql<number>`(
-        select count(*)::int from project_submissions ps
-        join campaigns c on c.id = ps.campaign_id
-        where c.organisation_id = ${organisationId} and ps.status = 'approved'
-      )`,
-    })
-    .from(campaigns)
-    .where(eq(campaigns.organisationId, organisationId));
-  return {
-    total: Number(row?.total ?? 0),
-    active: Number(row?.active ?? 0),
-    registrations: Number(row?.registrations ?? 0),
-    attendance: Number(row?.attendance ?? 0),
-    verifiedActivations: Number(row?.verifiedActivations ?? 0),
-    verifiedProjects: Number(row?.verifiedProjects ?? 0),
-  };
+  return cachedValue(
+    campaignSummaryKey(organisationId),
+    async () => {
+      const db = getDb();
+      const [row] = await db
+        .select({
+          total: sql<number>`count(*)::int`,
+          active: sql<number>`count(*) filter (where ${campaigns.status} = 'active')::int`,
+          registrations: sql<number>`(
+            select count(*)::int from registrations r
+            join campaigns c on c.id = r.campaign_id
+            where c.organisation_id = ${organisationId}
+          )`,
+          attendance: sql<number>`(
+            select count(*)::int from event_attendance ea
+            join registrations r
+              on r.event_id = ea.event_id
+             and r.participant_id = ea.participant_id
+            join campaigns c on c.id = r.campaign_id
+            where c.organisation_id = ${organisationId}
+          )`,
+          verifiedActivations: sql<number>`(
+            select count(distinct ce.participant_id)::int from canonical_events ce
+            join campaigns c on c.id = ce.campaign_id
+            where c.organisation_id = ${organisationId}
+              and ce.event_name = 'first_api_call_succeeded'
+              and ce.verification_status in ('integration_verified', 'admin_verified')
+              and ce.source_type in ('integration', 'admin')
+          )`,
+          verifiedProjects: sql<number>`(
+            select count(*)::int from project_submissions ps
+            join campaigns c on c.id = ps.campaign_id
+            where c.organisation_id = ${organisationId} and ps.status = 'approved'
+          )`,
+        })
+        .from(campaigns)
+        .where(eq(campaigns.organisationId, organisationId));
+      return {
+        total: Number(row?.total ?? 0),
+        active: Number(row?.active ?? 0),
+        registrations: Number(row?.registrations ?? 0),
+        attendance: Number(row?.attendance ?? 0),
+        verifiedActivations: Number(row?.verifiedActivations ?? 0),
+        verifiedProjects: Number(row?.verifiedProjects ?? 0),
+      };
+    },
+    DEFAULT_ANALYTICS_CACHE_TTL_MS,
+  );
 }
 
 export async function listSourceOptions(

@@ -143,5 +143,13 @@ export const canonicalEvents = pgTable(
       t.campaignSourceId,
       t.occurredAt,
     ),
+    index("canonical_events_org_verification_idx").on(
+      t.organisationId,
+      t.verificationStatus,
+    ),
+    index("canonical_events_org_source_type_idx").on(
+      t.organisationId,
+      t.sourceType,
+    ),
   ],
 );

@@ -9,6 +9,8 @@ import {
   users,
 } from "@/db/schema";
 import { hashToken } from "@/lib/crypto";
+import { workspaceMembershipsKey } from "@/lib/cache-keys";
+import { invalidateCacheKey } from "@/lib/shared-cache";
 import { generateOpaqueToken } from "@/lib/slugs";
 import {
   DEFAULT_TEAM_INVITE_EXPIRY_DAYS,
@@ -322,7 +324,7 @@ export async function acceptTeamInvite(input: {
 }> {
   const db = getDb();
   const tokenHash = hashToken(input.token);
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const [invite] = await tx
       .select()
       .from(organisationInvites)
@@ -408,6 +410,8 @@ export async function acceptTeamInvite(input: {
       inviter,
     };
   });
+  await invalidateCacheKey(workspaceMembershipsKey(input.userId));
+  return result;
 }
 
 export async function updateTeamMemberRole(input: {
@@ -424,6 +428,7 @@ export async function updateTeamMemberRole(input: {
     .select({
       id: organisationMembers.id,
       role: organisationMembers.role,
+      userId: organisationMembers.userId,
     })
     .from(organisationMembers)
     .where(
@@ -455,6 +460,7 @@ export async function updateTeamMemberRole(input: {
     resourceId: member.id,
     metadata: { fromRole: member.role, toRole: input.role },
   });
+  await invalidateCacheKey(workspaceMembershipsKey(member.userId));
 }
 
 export async function removeTeamMember(input: {
@@ -500,6 +506,7 @@ export async function removeTeamMember(input: {
     resourceId: member.id,
     metadata: { role: member.role },
   });
+  await invalidateCacheKey(workspaceMembershipsKey(member.userId));
 }
 
 export async function transferOwnership(input: {
@@ -508,6 +515,7 @@ export async function transferOwnership(input: {
   actorUserId: string;
 }): Promise<void> {
   const db = getDb();
+  let newOwnerUserId: string | null = null;
   await db.transaction(async (tx) => {
     const [actor] = await tx
       .select({
@@ -548,6 +556,7 @@ export async function transferOwnership(input: {
     if (target.id === actor.id) {
       throw new TeamError("You already own this organisation.", "validation");
     }
+    newOwnerUserId = target.userId;
     await tx
       .update(organisationMembers)
       .set({ role: "organisation_admin" })
@@ -568,4 +577,8 @@ export async function transferOwnership(input: {
       },
     });
   });
+  await invalidateCacheKey(workspaceMembershipsKey(input.actorUserId));
+  if (newOwnerUserId) {
+    await invalidateCacheKey(workspaceMembershipsKey(newOwnerUserId));
+  }
 }

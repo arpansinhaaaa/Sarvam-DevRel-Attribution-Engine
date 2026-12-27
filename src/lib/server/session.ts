@@ -9,12 +9,18 @@ import {
   organisations,
 } from "@/db/schema";
 import {
+  WORKSPACE_CACHE_TTL_MS,
+  workspaceAmbassadorKey,
+  workspaceMembershipsKey,
+} from "@/lib/cache-keys";
+import {
   ambassadorWorkspaceAccess,
   resolveOrganisationAccess,
   type AmbassadorStatus,
   type OrganisationAccess,
   type OrganisationRole,
 } from "@/lib/rbac";
+import { cachedValue } from "@/lib/shared-cache";
 
 export type { OrganisationAccess };
 
@@ -73,38 +79,55 @@ export async function getWorkspaceContext(): Promise<WorkspaceContext | null> {
   if (!user) {
     return null;
   }
-  const db = getDb();
 
-  const memberships = await db
-    .select({
-      organisationId: organisations.id,
-      organisationName: organisations.name,
-      organisationSlug: organisations.slug,
-      role: organisationMembers.role,
-      logoDataUrl: organisations.logoDataUrl,
-      accentColor: organisations.accentColor,
-    })
-    .from(organisationMembers)
-    .innerJoin(
-      organisations,
-      eq(organisationMembers.organisationId, organisations.id),
-    )
-    .where(eq(organisationMembers.userId, user.id));
+  // Memberships and the ambassador link are cached for a short window so
+  // every navigation does not repeat the same reads. The session check above
+  // stays per request, and mutations invalidate these keys explicitly.
+  const memberships = await cachedValue(
+    workspaceMembershipsKey(user.id),
+    async () => {
+      const db = getDb();
+      return db
+        .select({
+          organisationId: organisations.id,
+          organisationName: organisations.name,
+          organisationSlug: organisations.slug,
+          role: organisationMembers.role,
+          logoDataUrl: organisations.logoDataUrl,
+          accentColor: organisations.accentColor,
+        })
+        .from(organisationMembers)
+        .innerJoin(
+          organisations,
+          eq(organisationMembers.organisationId, organisations.id),
+        )
+        .where(eq(organisationMembers.userId, user.id));
+    },
+    WORKSPACE_CACHE_TTL_MS,
+  );
 
-  const ambassadorRows = await db
-    .select({
-      id: ambassadors.id,
-      organisationId: ambassadors.organisationId,
-      status: ambassadors.status,
-    })
-    .from(ambassadors)
-    .where(eq(ambassadors.userId, user.id))
-    .limit(1);
+  const ambassador = await cachedValue(
+    workspaceAmbassadorKey(user.id),
+    async () => {
+      const db = getDb();
+      const ambassadorRows = await db
+        .select({
+          id: ambassadors.id,
+          organisationId: ambassadors.organisationId,
+          status: ambassadors.status,
+        })
+        .from(ambassadors)
+        .where(eq(ambassadors.userId, user.id))
+        .limit(1);
+      return ambassadorRows[0] ?? null;
+    },
+    WORKSPACE_CACHE_TTL_MS,
+  );
 
   return {
     user,
     memberships,
-    ambassador: ambassadorRows[0] ?? null,
+    ambassador,
   };
 }
 

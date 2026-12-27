@@ -8,7 +8,7 @@ export type DatabasePoolConfig = {
 export const DEFAULT_DATABASE_POOL: DatabasePoolConfig = {
   max: 5,
   idleTimeoutSeconds: 20,
-  connectTimeoutSeconds: 10,
+  connectTimeoutSeconds: 15,
   maxLifetimeSeconds: 1800,
 };
 

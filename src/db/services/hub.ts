@@ -195,6 +195,30 @@ export type HubMetricsResult = {
   periodMonths: number;
 };
 
+export type GeographyLookupRows = {
+  states: Array<{ id: string; code: string; name: string }>;
+  cities: Array<{ id: string; name: string; stateId: string }>;
+  colleges: Array<{
+    id: string;
+    name: string;
+    cityId: string | null;
+    stateId: string | null;
+  }>;
+};
+
+/** Builds the id lookup maps used by the metrics geography breakdown. */
+export function buildGeographyLookups(rows: GeographyLookupRows): {
+  stateById: Map<string, GeographyLookupRows["states"][number]>;
+  cityById: Map<string, GeographyLookupRows["cities"][number]>;
+  collegeById: Map<string, GeographyLookupRows["colleges"][number]>;
+} {
+  return {
+    stateById: new Map(rows.states.map((row) => [row.id, row])),
+    cityById: new Map(rows.cities.map((row) => [row.id, row])),
+    collegeById: new Map(rows.colleges.map((row) => [row.id, row])),
+  };
+}
+
 function emptyGeoStat(): GeoStat {
   return {
     ambassadors: 0,
@@ -304,9 +328,11 @@ async function computeMetricsForRangeUncached(
 ): Promise<HubMetricsResult> {
   const db = getDb();
   const organisationId = filters.organisationId;
-  const activationBlueprint =
-    filters.activationBlueprint ??
-    (await getActiveActivationDefinition(organisationId));
+  // The blueprint is needed for the second batch, not the first, so load it
+  // in parallel with the first batch to save a round trip.
+  const activationBlueprintPromise = filters.activationBlueprint
+    ? Promise.resolve(filters.activationBlueprint)
+    : getActiveActivationDefinition(organisationId);
 
   const ambassadorConditions = [eq(ambassadors.organisationId, organisationId)];
   if (filters.status) {
@@ -343,76 +369,86 @@ async function computeMetricsForRangeUncached(
   const [
     ambassadorRows,
     eventRows,
-    stateRows,
-    cityRows,
-    collegeRows,
+    geographyRows,
     telemetryRow,
+    activationBlueprint,
   ] = await Promise.all([
-    db
-      .select({
-        id: ambassadors.id,
-        displayName: ambassadors.displayName,
-        status: ambassadors.status,
-        joinDate: ambassadors.joinDate,
-        stateId: ambassadors.stateId,
-        stateName: states.name,
-        stateCode: states.code,
-        cityId: ambassadors.cityId,
-        cityName: cities.name,
-        collegeId: ambassadors.collegeId,
-        collegeName: colleges.name,
-      })
-      .from(ambassadors)
-      .leftJoin(states, eq(ambassadors.stateId, states.id))
-      .leftJoin(cities, eq(ambassadors.cityId, cities.id))
-      .leftJoin(colleges, eq(ambassadors.collegeId, colleges.id))
-      .where(and(...ambassadorConditions)),
-    db
-      .select({
-        id: events.id,
-        name: events.name,
-        eventType: events.eventType,
-        startsAt: events.startsAt,
-        endsAt: events.endsAt,
-        status: events.status,
-        stateId: events.stateId,
-        cityId: events.cityId,
-        collegeId: events.collegeId,
-      })
-      .from(events)
-      .where(and(...eventConditions)),
-    db.select({ id: states.id, code: states.code, name: states.name }).from(states),
-    db
-      .select({ id: cities.id, name: cities.name, stateId: cities.stateId })
-      .from(cities),
-    db
-      .select({
-        id: colleges.id,
-        name: colleges.name,
-        cityId: colleges.cityId,
-        stateId: colleges.stateId,
-      })
-      .from(colleges),
-    db
-      .select({ id: canonicalEvents.id })
-      .from(canonicalEvents)
-      .where(
-        and(
-          eq(canonicalEvents.organisationId, organisationId),
-          inArray(canonicalEvents.verificationStatus, [
-            "integration_verified",
-            "admin_verified",
-          ]),
-          inArray(canonicalEvents.sourceType, ["integration", "admin"]),
-        ),
-      )
-      .limit(1),
-  ]);
+      db
+        .select({
+          id: ambassadors.id,
+          displayName: ambassadors.displayName,
+          status: ambassadors.status,
+          joinDate: ambassadors.joinDate,
+          stateId: ambassadors.stateId,
+          stateName: states.name,
+          stateCode: states.code,
+          cityId: ambassadors.cityId,
+          cityName: cities.name,
+          collegeId: ambassadors.collegeId,
+          collegeName: colleges.name,
+        })
+        .from(ambassadors)
+        .leftJoin(states, eq(ambassadors.stateId, states.id))
+        .leftJoin(cities, eq(ambassadors.cityId, cities.id))
+        .leftJoin(colleges, eq(ambassadors.collegeId, colleges.id))
+        .where(and(...ambassadorConditions)),
+      db
+        .select({
+          id: events.id,
+          name: events.name,
+          eventType: events.eventType,
+          startsAt: events.startsAt,
+          endsAt: events.endsAt,
+          status: events.status,
+          stateId: events.stateId,
+          cityId: events.cityId,
+          collegeId: events.collegeId,
+        })
+        .from(events)
+        .where(and(...eventConditions)),
+      // One round trip for the reference geography instead of three.
+      db.execute<{
+        states: Array<{ id: string; code: string; name: string }>;
+        cities: Array<{ id: string; name: string; stateId: string }>;
+        colleges: Array<{
+          id: string;
+          name: string;
+          cityId: string | null;
+          stateId: string | null;
+        }>;
+      }>(sql`
+        select
+          (select coalesce(json_agg(json_build_object('id', id, 'code', code, 'name', name)), '[]'::json) from states_or_uts) as states,
+          (select coalesce(json_agg(json_build_object('id', id, 'name', name, 'stateId', state_id)), '[]'::json) from cities) as cities,
+          (select coalesce(json_agg(json_build_object('id', id, 'name', name, 'cityId', city_id, 'stateId', state_id)), '[]'::json) from colleges) as colleges
+      `),
+      db
+        .select({ id: canonicalEvents.id })
+        .from(canonicalEvents)
+        .where(
+          and(
+            eq(canonicalEvents.organisationId, organisationId),
+            inArray(canonicalEvents.verificationStatus, [
+              "integration_verified",
+              "admin_verified",
+            ]),
+            inArray(canonicalEvents.sourceType, ["integration", "admin"]),
+          ),
+        )
+        .limit(1),
+      activationBlueprintPromise,
+    ]);
 
+  const geographyRow = geographyRows[0];
+  const stateRows = geographyRow?.states ?? [];
+  const cityRows = geographyRow?.cities ?? [];
+  const collegeRows = geographyRow?.colleges ?? [];
   const telemetryConnected = Boolean(telemetryRow);
-  const stateById = new Map(stateRows.map((row) => [row.id, row]));
-  const cityById = new Map(cityRows.map((row) => [row.id, row]));
-  const collegeById = new Map(collegeRows.map((row) => [row.id, row]));
+  const { stateById, cityById, collegeById } = buildGeographyLookups({
+    states: stateRows,
+    cities: cityRows,
+    colleges: collegeRows,
+  });
   const ambassadorById = new Map(
     ambassadorRows.map((row) => [row.id, row]),
   );

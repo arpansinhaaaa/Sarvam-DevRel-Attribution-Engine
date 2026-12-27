@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import CreateOrganisationForm from "@/components/create-organisation-form";
 import HubFilterForm from "@/components/hub-filter-form";
+import { OverviewMetricsSkeleton } from "@/components/loading-skeletons";
 import MonthlyTrendChart from "@/components/monthly-trend-chart-lazy";
 import OnboardingChecklist from "@/components/onboarding-checklist";
 import {
@@ -17,10 +19,12 @@ import {
   buttonPrimary,
   buttonSecondary,
 } from "@/components/ui";
+import { getActiveActivationDefinition } from "@/db/services/activation";
 import {
   getHubOverview,
   getRetentionCohorts,
   listAmbassadorStatusHistoryForOrg,
+  type HubFilters,
 } from "@/db/services/hub";
 import {
   listCampaignOptions,
@@ -36,7 +40,10 @@ import {
   listRecentEvents,
 } from "@/db/services/telemetry";
 import { formatDateTime, formatNumber, formatPercent } from "@/lib/format";
-import { blueprintSummary } from "@/lib/activation-blueprint";
+import {
+  blueprintSummary,
+  type ActivationBlueprint,
+} from "@/lib/activation-blueprint";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import { ONBOARDING_DISMISSED_COOKIE } from "@/lib/onboarding";
 import {
@@ -84,74 +91,29 @@ export default async function AppOverviewPage({
     defaultPreset: "last_90",
   });
 
+  // Only the shell data is awaited here. The heavier metrics queries stream
+  // inside the Suspense boundary below so the header and filters paint first.
   const [
-    overview,
-    recentEvents,
-    integrations,
-    statusHistory,
-    verificationCounts,
-    productEvents,
     states,
     cities,
     colleges,
     campaigns,
     onboarding,
-    retention,
+    verificationCounts,
+    activationBlueprint,
   ] = await Promise.all([
-    getHubOverview(filters),
-    listRecentEvents({
-      organisationId: membership.organisationId,
-      limit: 10,
-    }),
-    listIntegrations(membership.organisationId),
-    listAmbassadorStatusHistoryForOrg(membership.organisationId, 8),
-    countEventsByVerification(membership.organisationId),
-    countProductEvents({
-      organisationId: membership.organisationId,
-      from: filters.from,
-      to: filters.to,
-      campaignId: filters.campaignId,
-    }),
     listStates(),
     listCities(),
     listColleges(),
     listCampaignOptions(membership.organisationId),
     getWorkspaceOnboardingState(membership.organisationId),
-    getRetentionCohorts({
-      organisationId: membership.organisationId,
-      from: filters.from,
-      to: filters.to,
-    }),
+    countEventsByVerification(membership.organisationId),
+    getActiveActivationDefinition(membership.organisationId),
   ]);
   const cookieStore = await cookies();
   const onboardingDismissed =
     cookieStore.get(ONBOARDING_DISMISSED_COOKIE)?.value === "1";
-
-  const totals = overview.metrics.totals;
-  const telemetryConnected = overview.metrics.telemetryConnected;
   const simulatedCount = verificationCounts.simulated ?? 0;
-  const retainedCohort = retention.cohorts.find(
-    (cohort) => cohort.windowDays === 30,
-  );
-  const retainedDevelopers = retention.connected
-    ? (retainedCohort?.retained ?? 0)
-    : null;
-
-  const funnelValues: (number | null)[] = [
-    totals.uniqueRegistrations,
-    totals.attendance,
-    telemetryConnected ? totals.verifiedApiActivations : null,
-    totals.projectSubmissions,
-    totals.verifiedProjects,
-  ];
-
-  const topStates = overview.metrics.geography.states
-    .filter((state) => state.stateId !== null)
-    .sort(
-      (a, b) =>
-        b.ambassadors - a.ambassadors || b.events - a.events,
-    )
-    .slice(0, 5);
 
   return (
     <div className="max-w-6xl space-y-8">
@@ -182,9 +144,9 @@ export default async function AppOverviewPage({
           href="/app/settings/activation"
           className="font-medium text-indigo underline underline-offset-2"
         >
-          {overview.activationBlueprint.name}
+          {activationBlueprint.name}
         </Link>{" "}
-        · {blueprintSummary(overview.activationBlueprint)}
+        · {blueprintSummary(activationBlueprint)}
       </p>
 
       {!onboarding.allComplete && !onboardingDismissed ? (
@@ -223,6 +185,101 @@ export default async function AppOverviewPage({
         showStatus
       />
 
+      <Suspense fallback={<OverviewMetricsSkeleton />}>
+        <OverviewMetrics
+          organisationId={membership.organisationId}
+          filters={filters}
+          dateRangeLabel={dateRange.label}
+          activationBlueprint={activationBlueprint}
+        />
+      </Suspense>
+
+      <section className="flex flex-wrap gap-2">
+        {[
+          { label: "Ambassadors", href: "/app/ambassadors" },
+          { label: "Events", href: "/app/events" },
+          { label: "Event performance", href: "/app/events/performance" },
+          { label: "Campaigns", href: "/app/campaigns" },
+          { label: "Leaderboards", href: "/app/leaderboards" },
+          { label: "India geography", href: "/app/geography" },
+          { label: "Analytics", href: "/app/analytics" },
+          { label: "Settings", href: "/app/settings" },
+        ].map((item) => (
+          <Link key={item.href} href={item.href} className={buttonSecondary}>
+            {item.label}
+          </Link>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+async function OverviewMetrics({
+  organisationId,
+  filters,
+  dateRangeLabel,
+  activationBlueprint,
+}: {
+  organisationId: string;
+  filters: HubFilters;
+  dateRangeLabel: string;
+  activationBlueprint: ActivationBlueprint;
+}) {
+  const [
+    overview,
+    recentEvents,
+    integrations,
+    statusHistory,
+    productEvents,
+    retention,
+  ] = await Promise.all([
+    getHubOverview({ ...filters, activationBlueprint }),
+    listRecentEvents({
+      organisationId,
+      limit: 10,
+    }),
+    listIntegrations(organisationId),
+    listAmbassadorStatusHistoryForOrg(organisationId, 8),
+    countProductEvents({
+      organisationId,
+      from: filters.from,
+      to: filters.to,
+      campaignId: filters.campaignId,
+    }),
+    getRetentionCohorts({
+      organisationId,
+      from: filters.from,
+      to: filters.to,
+    }),
+  ]);
+
+  const totals = overview.metrics.totals;
+  const telemetryConnected = overview.metrics.telemetryConnected;
+  const retainedCohort = retention.cohorts.find(
+    (cohort) => cohort.windowDays === 30,
+  );
+  const retainedDevelopers = retention.connected
+    ? (retainedCohort?.retained ?? 0)
+    : null;
+
+  const funnelValues: (number | null)[] = [
+    totals.uniqueRegistrations,
+    totals.attendance,
+    telemetryConnected ? totals.verifiedApiActivations : null,
+    totals.projectSubmissions,
+    totals.verifiedProjects,
+  ];
+
+  const topStates = overview.metrics.geography.states
+    .filter((state) => state.stateId !== null)
+    .sort(
+      (a, b) =>
+        b.ambassadors - a.ambassadors || b.events - a.events,
+    )
+    .slice(0, 5);
+
+  return (
+    <>
       <section>
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Developer outcomes
@@ -300,7 +357,7 @@ export default async function AppOverviewPage({
           <StatCard
             label="Newly onboarded"
             value={totals.newlyOnboarded}
-            hint={dateRange.label}
+            hint={dateRangeLabel}
           />
           <StatCard
             label="Pending / invited"
@@ -376,7 +433,7 @@ export default async function AppOverviewPage({
 
       <SectionCard
         title="Monthly performance"
-        description={`Calendar months in Asia/Kolkata · ${dateRange.label}.`}
+        description={`Calendar months in Asia/Kolkata · ${dateRangeLabel}.`}
       >
         <MonthlyTrendChart data={overview.metrics.monthly} />
       </SectionCard>
@@ -654,23 +711,6 @@ export default async function AppOverviewPage({
           )}
         </SectionCard>
       </div>
-
-      <section className="flex flex-wrap gap-2">
-        {[
-          { label: "Ambassadors", href: "/app/ambassadors" },
-          { label: "Events", href: "/app/events" },
-          { label: "Event performance", href: "/app/events/performance" },
-          { label: "Campaigns", href: "/app/campaigns" },
-          { label: "Leaderboards", href: "/app/leaderboards" },
-          { label: "India geography", href: "/app/geography" },
-          { label: "Analytics", href: "/app/analytics" },
-          { label: "Settings", href: "/app/settings" },
-        ].map((item) => (
-          <Link key={item.href} href={item.href} className={buttonSecondary}>
-            {item.label}
-          </Link>
-        ))}
-      </section>
-    </div>
+    </>
   );
 }

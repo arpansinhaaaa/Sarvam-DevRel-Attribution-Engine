@@ -6,6 +6,8 @@ import {
   organisationMembers,
   organisations,
 } from "@/db/schema";
+import { workspaceMembershipsKey } from "@/lib/cache-keys";
+import { invalidateCacheKey, invalidateCacheKeys } from "@/lib/shared-cache";
 import { randomSlugSuffix, slugify } from "@/lib/slugs";
 
 export type CreatedOrganisation = {
@@ -41,7 +43,7 @@ export async function createOrganisationForUser(input: {
     slug = `${baseSlug}-${randomSlugSuffix(4)}`;
   }
 
-  return db.transaction(async (tx) => {
+  const organisation = await db.transaction(async (tx) => {
     const [organisation] = await tx
       .insert(organisations)
       .values({
@@ -73,6 +75,8 @@ export async function createOrganisationForUser(input: {
 
     return organisation;
   });
+  await invalidateCacheKey(workspaceMembershipsKey(input.userId));
+  return organisation;
 }
 
 /**
@@ -106,6 +110,13 @@ export async function updateOrganisationBranding(input: {
       },
     });
   });
+  const members = await db
+    .select({ userId: organisationMembers.userId })
+    .from(organisationMembers)
+    .where(eq(organisationMembers.organisationId, input.organisationId));
+  await invalidateCacheKeys(
+    members.map((member) => workspaceMembershipsKey(member.userId)),
+  );
 }
 
 export class OrganisationDeletionError extends Error {
@@ -181,6 +192,11 @@ export async function deleteOrganisation(input: {
     );
   }
 
+  const members = await db
+    .select({ userId: organisationMembers.userId })
+    .from(organisationMembers)
+    .where(eq(organisationMembers.organisationId, input.organisationId));
+
   await db.transaction(async (tx) => {
     await tx.insert(deletionAuditLogs).values({
       organisationId: organisation.id,
@@ -195,6 +211,9 @@ export async function deleteOrganisation(input: {
       .delete(organisations)
       .where(eq(organisations.id, organisation.id));
   });
+  await invalidateCacheKeys(
+    members.map((member) => workspaceMembershipsKey(member.userId)),
+  );
 
   return { deleted: true };
 }

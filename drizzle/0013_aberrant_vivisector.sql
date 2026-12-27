@@ -1,0 +1,2 @@
+CREATE INDEX "canonical_events_org_verification_idx" ON "canonical_events" USING btree ("organisation_id","verification_status");--> statement-breakpoint
+CREATE INDEX "canonical_events_org_source_type_idx" ON "canonical_events" USING btree ("organisation_id","source_type");

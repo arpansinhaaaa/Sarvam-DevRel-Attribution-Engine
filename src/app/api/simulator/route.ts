@@ -9,6 +9,8 @@ import {
   validateEventReferences,
 } from "@/db/services/telemetry";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { simulatedDataKey } from "@/lib/cache-keys";
+import { invalidateCacheKey } from "@/lib/shared-cache";
 import { canManageProgramme } from "@/lib/rbac";
 import {
   getCurrentUser,
@@ -187,6 +189,7 @@ export async function POST(request: Request) {
     verificationStatus: "simulated",
     events,
   });
+  await invalidateCacheKey(simulatedDataKey(parsed.data.organisationId));
 
   const db = getDb();
   await db.insert(auditLogs).values({

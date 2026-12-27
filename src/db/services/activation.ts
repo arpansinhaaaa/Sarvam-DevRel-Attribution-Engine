@@ -9,6 +9,9 @@ import {
   registrations,
 } from "@/db/schema";
 import { listIntegrations } from "@/db/services/integrations";
+import { DEFAULT_ANALYTICS_CACHE_TTL_MS } from "@/lib/analytics-cache";
+import { activationDefinitionsKey } from "@/lib/cache-keys";
+import { cachedValue, invalidateCacheKey } from "@/lib/shared-cache";
 import {
   DEFAULT_ACTIVATION_BLUEPRINT,
   activationTimeForParticipant,
@@ -57,23 +60,29 @@ function validateEventNames(events: string[], label: string): string[] {
 export async function listActivationDefinitions(
   organisationId: string,
 ): Promise<ActivationDefinitionRow[]> {
-  const db = getDb();
-  return db
-    .select({
-      id: activationDefinitions.id,
-      organisationId: activationDefinitions.organisationId,
-      name: activationDefinitions.name,
-      requiredEvents: activationDefinitions.requiredEvents,
-      supportingEvents: activationDefinitions.supportingEvents,
-      timeWindowDays: activationDefinitions.timeWindowDays,
-      builderCriteria: activationDefinitions.builderCriteria,
-      retentionCriteria: activationDefinitions.retentionCriteria,
-      verificationRules: activationDefinitions.verificationRules,
-      createdAt: activationDefinitions.createdAt,
-    })
-    .from(activationDefinitions)
-    .where(eq(activationDefinitions.organisationId, organisationId))
-    .orderBy(desc(activationDefinitions.createdAt));
+  return cachedValue(
+    activationDefinitionsKey(organisationId),
+    async () => {
+      const db = getDb();
+      return db
+        .select({
+          id: activationDefinitions.id,
+          organisationId: activationDefinitions.organisationId,
+          name: activationDefinitions.name,
+          requiredEvents: activationDefinitions.requiredEvents,
+          supportingEvents: activationDefinitions.supportingEvents,
+          timeWindowDays: activationDefinitions.timeWindowDays,
+          builderCriteria: activationDefinitions.builderCriteria,
+          retentionCriteria: activationDefinitions.retentionCriteria,
+          verificationRules: activationDefinitions.verificationRules,
+          createdAt: activationDefinitions.createdAt,
+        })
+        .from(activationDefinitions)
+        .where(eq(activationDefinitions.organisationId, organisationId))
+        .orderBy(desc(activationDefinitions.createdAt));
+    },
+    DEFAULT_ANALYTICS_CACHE_TTL_MS,
+  );
 }
 
 export async function createActivationDefinition(input: {
@@ -108,7 +117,7 @@ export async function createActivationDefinition(input: {
     );
   }
 
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const [definition] = await tx
       .insert(activationDefinitions)
       .values({
@@ -138,6 +147,8 @@ export async function createActivationDefinition(input: {
     });
     return { id: definition.id };
   });
+  await invalidateCacheKey(activationDefinitionsKey(input.organisationId));
+  return result;
 }
 
 export async function updateActivationDefinition(input: {
@@ -232,6 +243,7 @@ export async function updateActivationDefinition(input: {
       metadata: { changed },
     });
   });
+  await invalidateCacheKey(activationDefinitionsKey(input.organisationId));
 }
 
 /**

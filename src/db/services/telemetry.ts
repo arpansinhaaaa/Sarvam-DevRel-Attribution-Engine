@@ -10,6 +10,11 @@ import {
   participants,
 } from "@/db/schema";
 import {
+  SIMULATED_DATA_CACHE_TTL_MS,
+  simulatedDataKey,
+} from "@/lib/cache-keys";
+import { cachedValue } from "@/lib/shared-cache";
+import {
   canonicalEventInputSchema,
   SOURCE_TYPES,
   VERIFICATION_STATUSES,
@@ -618,16 +623,22 @@ export async function countEventsForIntegration(
 export async function hasSimulatedData(
   organisationId: string,
 ): Promise<boolean> {
-  const db = getDb();
-  const [row] = await db
-    .select({ id: canonicalEvents.id })
-    .from(canonicalEvents)
-    .where(
-      and(
-        eq(canonicalEvents.organisationId, organisationId),
-        eq(canonicalEvents.verificationStatus, "simulated"),
-      ),
-    )
-    .limit(1);
-  return Boolean(row);
+  return cachedValue(
+    simulatedDataKey(organisationId),
+    async () => {
+      const db = getDb();
+      const [row] = await db
+        .select({ id: canonicalEvents.id })
+        .from(canonicalEvents)
+        .where(
+          and(
+            eq(canonicalEvents.organisationId, organisationId),
+            eq(canonicalEvents.verificationStatus, "simulated"),
+          ),
+        )
+        .limit(1);
+      return Boolean(row);
+    },
+    SIMULATED_DATA_CACHE_TTL_MS,
+  );
 }

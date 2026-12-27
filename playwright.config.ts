@@ -11,6 +11,9 @@ if (process.env.E2E_DATABASE_URL) {
 const port = process.env.E2E_PORT ?? "3100";
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${port}`;
 const isCI = Boolean(process.env.CI);
+// Opt-in production mode: build once and serve with `next start` instead of
+// the dev server. Useful for measuring real production behaviour in E2E.
+const isProduction = process.env.E2E_PRODUCTION === "1";
 
 const serverEnv: Record<string, string> = {};
 for (const [key, value] of Object.entries(process.env)) {
@@ -49,10 +52,12 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run dev -- --port ${port}`,
+        command: isProduction
+          ? `npm run build && npm run start -- --port ${port}`
+          : `npm run dev -- --port ${port}`,
         url: baseURL,
-        reuseExistingServer: !isCI,
-        timeout: 180_000,
+        reuseExistingServer: isProduction ? false : !isCI,
+        timeout: isProduction ? 300_000 : 180_000,
         env: serverEnv,
       },
 });
