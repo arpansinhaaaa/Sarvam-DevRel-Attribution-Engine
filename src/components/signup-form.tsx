@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import BrandingFields from "@/components/branding-fields";
 import GoogleIcon from "@/components/google-icon";
 import { PublicCard } from "@/components/public-shell";
 import { Alert, buttonPrimary } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
+import { DEFAULT_ACCENT_COLOR } from "@/lib/branding";
 import { AMBASSADOR_PRIVACY_NOTICE } from "@/lib/consent";
 
 /**
@@ -28,6 +30,8 @@ export default function SignupForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [organisationName, setOrganisationName] = useState("");
+  const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
+  const [accentColor, setAccentColor] = useState(DEFAULT_ACCENT_COLOR);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -88,7 +92,13 @@ export default function SignupForm({
       const response = await fetch("/api/organisations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: organisationName }),
+        body: JSON.stringify({
+          name: organisationName,
+          ...(logoDataUrl ? { logoDataUrl } : {}),
+          ...(accentColor && accentColor !== DEFAULT_ACCENT_COLOR
+            ? { accentColor }
+            : {}),
+        }),
       });
       if (!response.ok) {
         // The account exists; the overview page offers organisation creation.
@@ -257,6 +267,15 @@ export default function SignupForm({
               onChange={(event) => setOrganisationName(event.target.value)}
               className={inputClass}
             />
+            <div className="mt-4">
+              <BrandingFields
+                logoDataUrl={logoDataUrl}
+                accentColor={accentColor}
+                onLogoChange={setLogoDataUrl}
+                onAccentChange={setAccentColor}
+                disabled={pending}
+              />
+            </div>
           </div>
         )}
         {error ? <Alert tone="danger">{error}</Alert> : null}

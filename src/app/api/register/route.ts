@@ -18,6 +18,7 @@ const bodySchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(200),
   consentAccepted: z.literal(true),
+  referralCode: z.string().trim().max(120).optional().or(z.literal("")),
 });
 
 /** Public developer registration from a campaign tracking link. */
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
   try {
     const result = await registerDeveloper({
       ...parsed.data,
+      referralCode: parsed.data.referralCode || null,
       visitorAnonymousId,
     });
     return NextResponse.json(

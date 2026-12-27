@@ -73,12 +73,20 @@ export default async function ReportsPage() {
         title="Weekly report"
         description={`${membership.organisationName} · Last 7 days. Export grounded data and let a Sarvam CoWork agent draft the report for a human to review.`}
         actions={
-          <Link
-            href="/app/integrations/cowork"
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
-          >
-            CoWork setup
-          </Link>
+          <span className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/app/reports/print"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+            >
+              Download PDF
+            </Link>
+            <Link
+              href="/app/integrations/cowork"
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+            >
+              CoWork setup
+            </Link>
+          </span>
         }
       />
 

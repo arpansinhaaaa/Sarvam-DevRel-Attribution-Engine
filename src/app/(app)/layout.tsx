@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import LanguageSwitcher from "@/components/language-switcher";
 import NotificationBell from "@/components/notification-bell";
 import OrganisationSwitcher from "@/components/organisation-switcher";
+import ProductTour from "@/components/product-tour";
 import ScrollRestoration from "@/components/scroll-restoration";
 import SignOutButton from "@/components/sign-out-button";
 import { Icon } from "@/components/ui-icons";
@@ -16,6 +17,7 @@ import {
   type WorkspaceNavItem,
 } from "@/components/workspace-nav";
 import { hasSimulatedData } from "@/db/services/telemetry";
+import { normalizeAccentColor } from "@/lib/branding";
 import {
   getUiStrings,
   NAV_LABELS,
@@ -26,6 +28,11 @@ import {
   getActiveMembership,
   getWorkspaceContextCached,
 } from "@/lib/server/session";
+import {
+  shouldShowTour,
+  TOUR_COMPLETED_COOKIE,
+  TOUR_PENDING_COOKIE,
+} from "@/lib/tour";
 import { APP_VERSION } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +52,7 @@ function buildNavigation(labels: Record<string, string>): WorkspaceNavItem[] {
     { label: labels.ambassadors, href: "/app/ambassadors", icon: "ambassadors" },
     { label: labels.journeys, href: "/app/journeys", icon: "journeys" },
     { label: labels.graph, href: "/app/evidence-graph", icon: "graph" },
+    { label: labels.referrals, href: "/app/referrals", icon: "graph" },
     { label: labels.events, href: "/app/events", icon: "events" },
     { label: labels.campaigns, href: "/app/campaigns", icon: "campaigns" },
     { label: labels.projects, href: "/app/projects", icon: "projects" },
@@ -86,6 +94,10 @@ export default async function AppLayout({
   const initials = initialsFor(context.user.name);
   const cookieStore = await cookies();
   const locale = resolveUiLocale(cookieStore.get(UI_LANGUAGE_COOKIE)?.value);
+  const showTour = shouldShowTour({
+    pending: cookieStore.get(TOUR_PENDING_COOKIE)?.value === "1",
+    completed: cookieStore.get(TOUR_COMPLETED_COOKIE)?.value === "1",
+  });
   const navigation = buildNavigation(NAV_LABELS[locale]);
   const uiStrings = getUiStrings(locale);
   const breadcrumbLabels = Object.fromEntries(
@@ -99,10 +111,27 @@ export default async function AppLayout({
       demoData = false;
     }
   }
+  const accentColor = normalizeAccentColor(activeMembership?.accentColor);
+  const logoDataUrl = activeMembership?.logoDataUrl ?? null;
+  const brandStyle = accentColor
+    ? ({
+        "--accent-1": accentColor,
+        "--color-brand": accentColor,
+        "--color-brand-soft": `color-mix(in srgb, ${accentColor} 10%, var(--ds-surface))`,
+        "--color-brand-hover": `color-mix(in srgb, ${accentColor} 88%, black)`,
+        "--color-focus": accentColor,
+        "--color-brand-icon": accentColor,
+      } as React.CSSProperties)
+    : undefined;
 
   return (
-    <div lang={locale} className="flex min-h-screen bg-surface-muted">
+    <div
+      lang={locale}
+      className="flex min-h-screen bg-surface-muted"
+      style={brandStyle}
+    >
       <ScrollRestoration />
+      <ProductTour initialOpen={showTour} />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-surface"
@@ -110,17 +139,17 @@ export default async function AppLayout({
         Skip to content
       </a>
 
-      <aside className="hidden w-64 shrink-0 border-r border-border bg-surface px-4 py-5 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:overflow-y-auto">
+      <aside className="app-chrome hidden w-64 shrink-0 border-r border-border bg-surface px-4 py-5 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:overflow-y-auto">
         <Link
           href="/app"
           className="flex min-h-11 items-center gap-2.5 rounded-control px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <img
-            src="/favicon.png"
+            src={logoDataUrl ?? "/favicon.png"}
             alt=""
             width={32}
             height={32}
-            className="size-8 shrink-0 rounded-lg"
+            className="size-8 shrink-0 rounded-lg object-contain"
           />
           <span className="min-w-0">
             <span className="block truncate font-heading text-[17px] leading-tight font-bold tracking-[-0.04em] text-ink">
@@ -178,7 +207,7 @@ export default async function AppLayout({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface/85 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="app-chrome sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface/85 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <MobileNav items={navigation} labels={uiStrings} />
             <Link
@@ -186,11 +215,11 @@ export default async function AppLayout({
               className="flex min-h-11 items-center gap-2 rounded-control text-sm font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
             >
               <img
-                src="/favicon.png"
+                src={logoDataUrl ?? "/favicon.png"}
                 alt=""
                 width={28}
                 height={28}
-                className="size-7 shrink-0 rounded-lg"
+                className="size-7 shrink-0 rounded-lg object-contain"
               />
               BuildTrail
             </Link>
@@ -238,10 +267,10 @@ export default async function AppLayout({
             <SignOutButton labels={{ signOut: uiStrings.signOut }} />
           </div>
         </header>
-        <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main id="main-content" className="app-main flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
-        <footer className="border-t border-border px-4 py-4 text-xs text-ink-muted sm:px-6 lg:px-8">
+        <footer className="app-chrome border-t border-border px-4 py-4 text-xs text-ink-muted sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <Link href="/docs" className="hover:text-ink">

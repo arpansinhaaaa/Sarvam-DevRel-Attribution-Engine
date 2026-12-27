@@ -204,4 +204,40 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  /* Print-friendly report: hide the workspace chrome and keep colours. */
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+
+    body {
+      background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .app-chrome,
+    .no-print {
+      display: none !important;
+    }
+
+    .app-main {
+      padding: 0 !important;
+    }
+
+    .print-report {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+
+    .print-report section,
+    .print-report table,
+    .print-report header {
+      break-inside: avoid;
+    }
+  }
 }

@@ -359,6 +359,8 @@ async function seedOrganisation(org) {
   let eventsInserted = 0;
   let submissionsInserted = 0;
   let reposInserted = 0;
+  let referralsInserted = 0;
+  const participantIdByKey = new Map();
 
   for (let index = 0; index < DEVELOPERS.length; index += 1) {
     const dev = DEVELOPERS[index];
@@ -376,6 +378,7 @@ async function seedOrganisation(org) {
       `;
       participantsInserted += 1;
     }
+    participantIdByKey.set(dev.key, participant.id);
 
     const event = eventByKey.get(dev.eventKey);
     const campaignId = campaignByKey.get(event.campaignKey);
@@ -690,6 +693,71 @@ async function seedOrganisation(org) {
     WHERE id = ${apiIntegrationId}
   `;
 
+  // Referral examples: two ambassador referrals, one tracked link and one
+  // developer-to-developer declared referral. Idempotent by referred developer.
+  const referralExamples = [
+    {
+      referredKey: "dev01",
+      referrerAmbassadorId: ambassadors[0]?.id ?? null,
+      referrerParticipantId: null,
+      method: "referral_code",
+      referralCode: ambassadors[0]?.id ?? null,
+    },
+    {
+      referredKey: "dev02",
+      referrerAmbassadorId: ambassadors[0]?.id ?? null,
+      referrerParticipantId: null,
+      method: "referral_code",
+      referralCode: ambassadors[0]?.id ?? null,
+    },
+    {
+      referredKey: "dev05",
+      referrerAmbassadorId: ambassadors[1]?.id ?? null,
+      referrerParticipantId: null,
+      method: "tracked_link",
+      referralCode: null,
+    },
+    {
+      referredKey: "dev03",
+      referrerAmbassadorId: null,
+      referrerParticipantId: participantIdByKey.get("dev01") ?? null,
+      method: "declared",
+      referralCode: null,
+    },
+    {
+      referredKey: "dev06",
+      referrerAmbassadorId: null,
+      referrerParticipantId: participantIdByKey.get("dev02") ?? null,
+      method: "referral_code",
+      referralCode: participantIdByKey.get("dev02") ?? null,
+    },
+  ];
+  for (const example of referralExamples) {
+    const referredParticipantId = participantIdByKey.get(example.referredKey);
+    if (!referredParticipantId) continue;
+    if (!example.referrerAmbassadorId && !example.referrerParticipantId) continue;
+    const [existingReferral] = await sql`
+      SELECT id FROM referral_relationships
+      WHERE organisation_id = ${org.id}
+        AND referred_participant_id = ${referredParticipantId}
+      LIMIT 1
+    `;
+    if (!existingReferral) {
+      await sql`
+        INSERT INTO referral_relationships (
+          organisation_id, referred_participant_id, referrer_ambassador_id,
+          referrer_participant_id, method, referral_code
+        )
+        VALUES (
+          ${org.id}, ${referredParticipantId}, ${example.referrerAmbassadorId},
+          ${example.referrerParticipantId}, ${example.method},
+          ${example.referralCode}
+        )
+      `;
+      referralsInserted += 1;
+    }
+  }
+
   const [existingAudit] = await sql`
     SELECT id FROM audit_logs
     WHERE organisation_id = ${org.id} AND action = 'seed.demo_programme'
@@ -719,6 +787,7 @@ async function seedOrganisation(org) {
     eventsInserted,
     submissionsInserted,
     reposInserted,
+    referralsInserted,
   };
 }
 
@@ -746,7 +815,7 @@ try {
   for (const org of orgs) {
     const summary = await seedOrganisation(org);
     console.log(
-      `Organisation: ${org.name} (slug ${org.slug}) · campaigns ${summary.campaigns} · new developers ${summary.participantsInserted} · new events ${summary.eventsInserted} · new submissions ${summary.submissionsInserted} · new repositories ${summary.reposInserted}`,
+      `Organisation: ${org.name} (slug ${org.slug}) · campaigns ${summary.campaigns} · new developers ${summary.participantsInserted} · new events ${summary.eventsInserted} · new submissions ${summary.submissionsInserted} · new repositories ${summary.reposInserted} · new referrals ${summary.referralsInserted}`,
     );
   }
   console.log(

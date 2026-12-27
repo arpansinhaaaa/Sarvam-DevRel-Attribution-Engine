@@ -34,6 +34,7 @@ export type IntegrationSetupGuideProps = {
   examplePayload: string;
   exampleCurl: string;
   sdkSnippet: string;
+  pythonSnippet?: string;
   eventExamples: IntegrationEventExample[];
   authType?: "signature" | "bearer";
   showSdk?: boolean;
@@ -108,6 +109,7 @@ export function IntegrationSetupGuide({
   examplePayload,
   exampleCurl,
   sdkSnippet,
+  pythonSnippet,
   eventExamples,
   authType = "signature",
   showSdk = true,
@@ -298,6 +300,28 @@ export function IntegrationSetupGuide({
                 </pre>
                 <div className="mt-3">
                   <CopyButton value={sdkSnippet} label="Copy SDK code" />
+                </div>
+              </article>
+            ) : null}
+
+            {showSdk && pythonSnippet ? (
+              <article className="flex min-w-0 flex-col rounded-panel border border-border bg-surface p-4 shadow-card">
+                <div className="flex items-center gap-2">
+                  <Icon name="integrations" size={18} />
+                  <h3 className="text-sm font-semibold text-ink">
+                    Python SDK
+                  </h3>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  Use the devrel-attribution package on your server. It uses
+                  only the standard library and signs, retries and deduplicates
+                  every event.
+                </p>
+                <pre className="mt-3 flex-1 overflow-x-auto rounded-control bg-ink p-3 text-xs text-surface">
+                  {pythonSnippet}
+                </pre>
+                <div className="mt-3">
+                  <CopyButton value={pythonSnippet} label="Copy Python code" />
                 </div>
               </article>
             ) : null}

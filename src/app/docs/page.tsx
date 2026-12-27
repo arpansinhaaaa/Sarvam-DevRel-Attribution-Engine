@@ -15,7 +15,7 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Developer Activity API and SDK Documentation",
   description:
-    "Quick start for the BuildTrail canonical event API, signed webhooks and the @devrel-attribution/sdk TypeScript SDK.",
+    "Quick start for the BuildTrail canonical event API, signed webhooks, cURL and the TypeScript and Python SDKs.",
   path: "/docs",
 });
 
@@ -137,6 +137,51 @@ const result = await client.sendEvent({
   developerId: "00000000-0000-0000-0000-000000000010",
   metadata: { product: "sarvam-105b" },
 });`}
+        </pre>
+      </MarketingSection>
+
+      <MarketingSection eyebrow="Python SDK" title="Python SDK">
+        <p className="text-sm leading-relaxed text-ink-muted">
+          Install the standard-library-only <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-ink">devrel-attribution</code>{" "}
+          package from <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-ink">packages/sdk-python</code>{" "}
+          and send events with signing, timeout, retry and idempotency.
+        </p>
+        <pre className="mt-4 overflow-x-auto rounded-xl bg-ink p-4 text-xs text-surface">
+{`from devrel_attribution import DevRelClient, DevRelEvent
+
+client = DevRelClient(
+    endpoint="https://your-app.vercel.app",
+    integration_id=os.environ["DEVREL_INTEGRATION_ID"],
+    secret=os.environ["DEVREL_SECRET"],
+    timeout_ms=5000,
+    max_retries=2,
+    environment="production",
+)
+
+result = client.send_event(
+    DevRelEvent(
+        event_name="first_api_call_succeeded",
+        developer_id="00000000-0000-0000-0000-000000000010",
+        metadata={"product": "sarvam-105b"},
+    )
+)`}
+        </pre>
+      </MarketingSection>
+
+      <MarketingSection eyebrow="cURL" title="Signed cURL">
+        <p className="text-sm leading-relaxed text-ink-muted">
+          Sign <code className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-ink">timestamp.rawBody</code>{" "}
+          with HMAC-SHA256 and send the timestamp and signature headers.
+        </p>
+        <pre className="mt-4 overflow-x-auto rounded-xl bg-ink p-4 text-xs text-surface">
+{`TS=$(date +%s)
+BODY='{"events":[{"event_id":"evt_example_001","event_name":"first_api_call_succeeded","occurred_at":"2026-12-27T10:00:00Z","environment":"production","metadata":{"product":"speech"}}]}'
+SIG=$(printf '%s' "$TS.$BODY" | openssl dgst -sha256 -hmac "$INTEGRATION_SECRET" | awk '{print $2}')
+curl -X POST "https://your-app.vercel.app/api/integrations/$INTEGRATION_ID/events" \\
+  -H "Content-Type: application/json" \\
+  -H "x-devrel-timestamp: $TS" \\
+  -H "x-devrel-signature: sha256=$SIG" \\
+  -d "$BODY"`}
         </pre>
       </MarketingSection>
 

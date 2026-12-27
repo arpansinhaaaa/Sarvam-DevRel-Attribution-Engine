@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import DeclareReferralForm from "@/components/declare-referral-form";
 import RemoveParticipantForm from "@/components/remove-participant-form";
 import {
   EmptyState,
@@ -14,9 +15,13 @@ import {
   DeveloperNotFoundError,
   getDeveloperProfile,
 } from "@/db/services/developers";
+import {
+  getParticipantReferrals,
+  listReferralOptions,
+} from "@/db/services/referrals";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { projectStatusLabel } from "@/lib/projects";
-import { canDeleteData } from "@/lib/rbac";
+import { canDeleteData, canManageProgramme } from "@/lib/rbac";
 import {
   getActiveMembership,
   getWorkspaceContextCached,
@@ -52,6 +57,17 @@ export default async function DeveloperProfilePage({
 
   const { participant, acquisition, counts } = profile;
   const canRemove = canDeleteData(membership.role);
+  const canDeclareReferral = canManageProgramme(membership.role);
+  const [referrals, referralOptions] = await Promise.all([
+    getParticipantReferrals({
+      organisationId: membership.organisationId,
+      participantId: participant.id,
+    }),
+    listReferralOptions({
+      organisationId: membership.organisationId,
+      excludeParticipantId: participant.id,
+    }),
+  ]);
 
   return (
     <div className="max-w-5xl space-y-8">
@@ -164,6 +180,71 @@ export default async function DeveloperProfilePage({
             </dd>
           </div>
         </dl>
+      </SectionCard>
+
+      <SectionCard
+        title="Referrals"
+        description="Referral relationships come only from a referral link, a tracked link or a declared referral. They are never inferred."
+        actions={
+          <Link
+            href="/app/referrals"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+          >
+            Referral graph
+          </Link>
+        }
+      >
+        <div className="space-y-4">
+          {referrals.referredBy.length > 0 ? (
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                Referred by
+              </p>
+              <ul className="mt-2 space-y-1 text-sm text-ink">
+                {referrals.referredBy.map((referral) => (
+                  <li key={referral.id}>
+                    {referral.referrerLabel} ({referral.referrerType}, method:{" "}
+                    {referral.method.replaceAll("_", " ")}, {
+                      formatDateTime(referral.createdAt)
+                    })
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="text-sm text-ink-muted">
+              No referrer is recorded for this developer yet.
+            </p>
+          )}
+
+          {referrals.referred.length > 0 ? (
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                Referred developers
+              </p>
+              <ul className="mt-2 space-y-1 text-sm text-ink">
+                {referrals.referred.map((referral) => (
+                  <li key={referral.id}>
+                    {referral.referrerLabel} (method:{" "}
+                    {referral.method.replaceAll("_", " ")}, {
+                      formatDateTime(referral.createdAt)
+                    })
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {referrals.referredBy.length === 0 ? (
+            <DeclareReferralForm
+              participantId={participant.id}
+              organisationId={membership.organisationId}
+              ambassadors={referralOptions.ambassadors}
+              developers={referralOptions.developers}
+              canManage={canDeclareReferral}
+            />
+          ) : null}
+        </div>
       </SectionCard>
 
       <SectionCard

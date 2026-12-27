@@ -114,6 +114,10 @@ export const organisations = pgTable(
     /** Display timezone. Timestamps are stored in UTC and rendered here. */
     timezone: text("timezone").notNull().default("Asia/Kolkata"),
     currency: text("currency").notNull().default("INR"),
+    /** Optional company logo stored as a data URL (PNG, JPEG or WebP, max 200 KB). */
+    logoDataUrl: text("logo_data_url"),
+    /** Optional organisation accent colour as a hex value, validated for contrast. */
+    accentColor: text("accent_color"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

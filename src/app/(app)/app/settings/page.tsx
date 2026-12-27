@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import AiModelPicker from "@/components/ai-model-picker";
+import BrandingForm from "@/components/branding-form";
 import DeleteOrganisationForm from "@/components/delete-organisation-form";
 import ExportDataButton from "@/components/export-data-button";
 import RecalculateScoresButton from "@/components/recalculate-scores-button";
 import RetentionPanel from "@/components/retention-panel";
 import ScoreConfigForm from "@/components/score-config-form";
+import StartTourButton from "@/components/start-tour-button";
 import { NoOrganisationState, PageHeader, SectionCard } from "@/components/ui";
 import { listActivationDefinitions } from "@/db/services/activation";
 import { getOrganisationAiSettings } from "@/db/services/ai-settings";
@@ -17,6 +19,7 @@ import {
   canDeleteData,
   canDeleteOrganisation,
   canExportData,
+  canManageProgramme,
   canManageScheduledExports,
   canViewAuditLogs,
   canViewObservability,
@@ -117,6 +120,18 @@ export default async function SettingsPage() {
       />
 
       <SectionCard
+        title="Organisation branding"
+        description="Upload a company logo and choose an accent colour. The logo appears in the workspace sidebar and the accent colour themes buttons, links and focus rings."
+      >
+        <BrandingForm
+          organisationId={membership.organisationId}
+          initialLogoDataUrl={membership.logoDataUrl}
+          initialAccentColor={membership.accentColor}
+          canConfigure={canManageProgramme(membership.role)}
+        />
+      </SectionCard>
+
+      <SectionCard
         title="Potential score weights"
         description="Weights are normalised to 100. Missing evidence is excluded from the weighted average and shown as insufficient data, never as zero performance."
       >
@@ -173,6 +188,13 @@ export default async function SettingsPage() {
           policy={retentionPolicy}
           canRun={canRunRetention}
         />
+      </SectionCard>
+
+      <SectionCard
+        title="Product tour"
+        description="Replay the guided tour of the workspace. The tour covers the overview, campaigns, integrations, Copilot and reports."
+      >
+        <StartTourButton />
       </SectionCard>
 
       {canDeleteOrg ? (

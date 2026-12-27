@@ -19,6 +19,11 @@ import type {
   ConnectorEventMapping,
   SanitisedCustomConnectorConfig,
 } from "@/lib/connectors/adapter";
+import {
+  CONNECTOR_TEMPLATES,
+  getConnectorTemplate,
+  templateEventMappings,
+} from "@/lib/connectors/templates";
 
 type Health = "healthy" | "waiting" | "inactive" | "revoked" | "errors";
 
@@ -63,7 +68,23 @@ export default function CustomConnectorForm({
   const [pending, setPending] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [templateId, setTemplateId] = useState("");
   const actionRef = useRef(false);
+
+  const selectedTemplate = templateId
+    ? getConnectorTemplate(templateId)
+    : undefined;
+
+  function applyTemplate(id: string) {
+    setTemplateId(id);
+    const template = getConnectorTemplate(id);
+    if (!template) return;
+    setAuthType(template.authType);
+    setMappings(templateEventMappings(template));
+    setMessage(
+      `Loaded the ${template.name} starter template. Review the mapping, then save and send a test event.`,
+    );
+  }
 
   function updateMapping(index: number, patch: Partial<ConnectorEventMapping>) {
     setMappings((current) =>
@@ -215,6 +236,30 @@ export default function CustomConnectorForm({
               {'{ "events": [...] }'}
             </code>{" "}
             with up to 100 events.
+          </p>
+        </div>
+
+        <div>
+          <label htmlFor="custom-template" className={labelClass}>
+            Starter template
+          </label>
+          <select
+            id="custom-template"
+            value={templateId}
+            onChange={(event) => applyTemplate(event.target.value)}
+            className={`${fieldClass} mt-1`}
+          >
+            <option value="">Start from scratch</option>
+            {CONNECTOR_TEMPLATES.map((template) => (
+              <option key={template.id} value={template.id}>
+                {template.name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+            {selectedTemplate
+              ? `${selectedTemplate.description} ${selectedTemplate.note}`
+              : "Pick a platform to pre-fill the authentication type and event mapping. Templates are starting points, not certified integrations."}
           </p>
         </div>
 

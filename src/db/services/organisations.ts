@@ -22,6 +22,8 @@ export async function createOrganisationForUser(input: {
   userId: string;
   name: string;
   website?: string | null;
+  logoDataUrl?: string | null;
+  accentColor?: string | null;
 }): Promise<CreatedOrganisation> {
   const db = getDb();
   const baseSlug = slugify(input.name) || "organisation";
@@ -46,6 +48,8 @@ export async function createOrganisationForUser(input: {
         name: input.name,
         slug,
         website: input.website ?? null,
+        logoDataUrl: input.logoDataUrl ?? null,
+        accentColor: input.accentColor ?? null,
       })
       .returning({
         id: organisations.id,
@@ -68,6 +72,39 @@ export async function createOrganisationForUser(input: {
     });
 
     return organisation;
+  });
+}
+
+/**
+ * Updates the organisation logo and accent colour. Pass null to clear a
+ * field. Values must already be validated by the caller.
+ */
+export async function updateOrganisationBranding(input: {
+  organisationId: string;
+  actorUserId: string;
+  logoDataUrl: string | null;
+  accentColor: string | null;
+}): Promise<void> {
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    await tx
+      .update(organisations)
+      .set({
+        logoDataUrl: input.logoDataUrl,
+        accentColor: input.accentColor,
+      })
+      .where(eq(organisations.id, input.organisationId));
+    await tx.insert(auditLogs).values({
+      organisationId: input.organisationId,
+      actorUserId: input.actorUserId,
+      action: "organisation.branding_updated",
+      resourceType: "organisation",
+      resourceId: input.organisationId,
+      metadata: {
+        hasLogo: Boolean(input.logoDataUrl),
+        accentColor: input.accentColor,
+      },
+    });
   });
 }
 

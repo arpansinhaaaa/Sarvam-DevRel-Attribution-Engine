@@ -5,9 +5,11 @@ import {
   consents,
   identityLinks,
   participants,
+  referralRelationships,
   visitors,
 } from "@/db/schema";
 import { getCampaignSourceBySlug } from "@/db/services/campaigns";
+import { resolveReferralCode } from "@/db/services/referrals";
 import { ingestCanonicalEvent } from "@/db/services/telemetry";
 import {
   DEVELOPER_REGISTRATION_CONSENT_TYPE,
@@ -33,6 +35,8 @@ export type PublicRegistrationInput = {
   email: string;
   consentAccepted: boolean;
   visitorAnonymousId?: string | null;
+  /** Optional referral code from a ?ref= link. Resolved within the organisation. */
+  referralCode?: string | null;
 };
 
 /**
@@ -68,6 +72,13 @@ export async function registerDeveloper(
   const name = input.name.trim();
   const email = input.email.trim().toLowerCase();
   const db = getDb();
+  const referralCode = input.referralCode?.trim() || null;
+  const referral = referralCode
+    ? await resolveReferralCode({
+        organisationId: source.organisationId,
+        code: referralCode,
+      })
+    : null;
 
   const result = await db.transaction(async (tx) => {
     // Serialise concurrent registrations for the same organisation and email
@@ -145,6 +156,38 @@ export async function registerDeveloper(
         });
     }
 
+    if (
+      referral &&
+      !("referrerParticipantId" in referral && referral.referrerParticipantId === participantId)
+    ) {
+      const [existingReferral] = await tx
+        .select({ id: referralRelationships.id })
+        .from(referralRelationships)
+        .where(
+          and(
+            eq(referralRelationships.organisationId, source.organisationId),
+            eq(referralRelationships.referredParticipantId, participantId),
+          ),
+        )
+        .limit(1);
+      if (!existingReferral) {
+        await tx.insert(referralRelationships).values({
+          organisationId: source.organisationId,
+          referredParticipantId: participantId,
+          referrerAmbassadorId:
+            "referrerAmbassadorId" in referral
+              ? referral.referrerAmbassadorId
+              : null,
+          referrerParticipantId:
+            "referrerParticipantId" in referral
+              ? referral.referrerParticipantId
+              : null,
+          method: "referral_code",
+          referralCode,
+        });
+      }
+    }
+
     await tx.insert(auditLogs).values({
       organisationId: source.organisationId,
       action: "registration.public_completed",
@@ -154,6 +197,7 @@ export async function registerDeveloper(
         campaignId: source.campaignId,
         sourceSlug: source.sourceSlug,
         created,
+        referral: Boolean(referral),
       },
     });
 

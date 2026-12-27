@@ -7,10 +7,12 @@ export default function PublicRegistrationForm({
   campaignId,
   sourceSlug,
   privacyNotice,
+  referralCode,
 }: {
   campaignId: string;
   sourceSlug: string;
   privacyNotice: string;
+  referralCode?: string;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -36,6 +38,7 @@ export default function PublicRegistrationForm({
           name,
           email,
           consentAccepted,
+          ...(referralCode ? { referralCode } : {}),
         }),
       });
       if (!response.ok) {

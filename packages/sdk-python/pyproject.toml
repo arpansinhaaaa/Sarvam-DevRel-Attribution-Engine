@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devrel-attribution"
+version = "0.1.0"
+description = "Server-side Python SDK for the DevRel Attribution Engine universal webhook."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "UNLICENSED" }
+keywords = ["devrel", "attribution", "webhook", "sarvam", "sdk"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/arpansinhaaaa/Sarvam-DevRel-Attribution-Engine/tree/master/packages/sdk-python#readme"
+Repository = "https://github.com/arpansinhaaaa/Sarvam-DevRel-Attribution-Engine"
+
+[tool.setuptools.packages.find]
+include = ["devrel_attribution*"]
+
+[tool.setuptools.package-data]
+devrel_attribution = ["py.typed"]

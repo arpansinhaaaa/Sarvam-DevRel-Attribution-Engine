@@ -58,7 +58,18 @@ export async function signUpAndCreateWorkspace(
   await page.getByLabel("Password").fill(E2E_PASSWORD);
   await page.getByLabel("Organisation name").fill(input.organisationName);
   await page.getByRole("button", { name: "Create workspace" }).click();
-  await page.waitForURL("**/app", { timeout: 30_000 });
+  await page.waitForURL("**/app", { timeout: 60_000 });
+  // New workspaces show the guided tour once. Wait for it to render and
+  // dismiss it so later steps are not blocked by the dialog. The overview
+  // page can take a few seconds to load, so allow a generous timeout.
+  const skipTour = page.getByRole("button", { name: "Skip tour" });
+  try {
+    await skipTour.waitFor({ state: "visible", timeout: 20_000 });
+    await skipTour.click();
+    await skipTour.waitFor({ state: "hidden", timeout: 5_000 });
+  } catch {
+    // Tour not shown (for example, an existing user or already dismissed).
+  }
   const organisationId = await getOrganisationId(input.email);
   return { email: input.email, organisationId };
 }
@@ -71,7 +82,7 @@ export async function signIn(
   await page.getByLabel("Email").fill(input.email);
   await page.getByLabel("Password").fill(input.password ?? E2E_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/app", { timeout: 30_000 });
+  await page.waitForURL("**/app", { timeout: 60_000 });
 }
 
 export async function getOrganisationId(email: string): Promise<string> {

@@ -2,10 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import BrandingFields from "@/components/branding-fields";
+import { DEFAULT_ACCENT_COLOR } from "@/lib/branding";
 
 export default function CreateOrganisationForm() {
   const router = useRouter();
   const [name, setName] = useState("");
+  const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
+  const [accentColor, setAccentColor] = useState(DEFAULT_ACCENT_COLOR);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const submittingRef = useRef(false);
@@ -20,7 +24,13 @@ export default function CreateOrganisationForm() {
       const response = await fetch("/api/organisations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({
+          name,
+          ...(logoDataUrl ? { logoDataUrl } : {}),
+          ...(accentColor && accentColor !== DEFAULT_ACCENT_COLOR
+            ? { accentColor }
+            : {}),
+        }),
       });
       if (!response.ok) {
         const body = (await response
@@ -72,6 +82,13 @@ export default function CreateOrganisationForm() {
           className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none transition-colors focus:border-brand"
         />
       </div>
+      <BrandingFields
+        logoDataUrl={logoDataUrl}
+        accentColor={accentColor}
+        onLogoChange={setLogoDataUrl}
+        onAccentChange={setAccentColor}
+        disabled={pending}
+      />
       {error ? (
         <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
           {error}

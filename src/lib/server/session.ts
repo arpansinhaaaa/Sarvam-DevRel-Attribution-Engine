@@ -31,6 +31,8 @@ export type Membership = {
   organisationName: string;
   organisationSlug: string;
   role: OrganisationRole;
+  logoDataUrl: string | null;
+  accentColor: string | null;
 };
 
 export type AmbassadorProfile = {
@@ -79,6 +81,8 @@ export async function getWorkspaceContext(): Promise<WorkspaceContext | null> {
       organisationName: organisations.name,
       organisationSlug: organisations.slug,
       role: organisationMembers.role,
+      logoDataUrl: organisations.logoDataUrl,
+      accentColor: organisations.accentColor,
     })
     .from(organisationMembers)
     .innerJoin(

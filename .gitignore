@@ -54,3 +54,6 @@ playwright/.cache/
 
 # design system reference folder - never commit (Owner Standing Instructions)
 /Design_System_reference/
+
+# local report preview
+/example-report.html

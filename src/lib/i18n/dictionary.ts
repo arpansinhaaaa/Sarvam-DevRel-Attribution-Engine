@@ -39,6 +39,7 @@ export type NavLabelKey =
   | "ambassadors"
   | "journeys"
   | "graph"
+  | "referrals"
   | "events"
   | "campaigns"
   | "projects"
@@ -60,6 +61,7 @@ const EN: Record<NavLabelKey, string> = {
   ambassadors: "Ambassadors",
   journeys: "Journeys",
   graph: "Evidence Graph",
+  referrals: "Referrals",
   events: "Events",
   campaigns: "Campaigns",
   projects: "Projects",
@@ -84,6 +86,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "राजदूत",
     journeys: "यात्राएँ",
     graph: "प्रमाण ग्राफ़",
+    referrals: "रेफ़रल",
     events: "कार्यक्रम",
     campaigns: "अभियान",
     projects: "परियोजनाएँ",
@@ -105,6 +108,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "অ্যাম্বাসেডর",
     journeys: "যাত্রা",
     graph: "প্রমাণ গ্রাফ",
+    referrals: "রেফারেল",
     events: "ইভেন্ট",
     campaigns: "ক্যাম্পেইন",
     projects: "প্রকল্প",
@@ -126,6 +130,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "தூதர்கள்",
     journeys: "பயணங்கள்",
     graph: "சான்று வரைபடம்",
+    referrals: "பரிந்துரைகள்",
     events: "நிகழ்வுகள்",
     campaigns: "பிரச்சாரங்கள்",
     projects: "திட்டங்கள்",
@@ -147,6 +152,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "రాయబారులు",
     journeys: "ప్రయాణాలు",
     graph: "ఆధార గ్రాఫ్",
+    referrals: "రెఫరల్స్",
     events: "ఈవెంట్‌లు",
     campaigns: "ప్రచారాలు",
     projects: "ప్రాజెక్ట్‌లు",
@@ -168,6 +174,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "राजदूत",
     journeys: "प्रवास",
     graph: "पुरावा आलेख",
+    referrals: "रेफरल",
     events: "कार्यक्रम",
     campaigns: "मोहिमा",
     projects: "प्रकल्प",
@@ -189,6 +196,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "રાજદૂતો",
     journeys: "મુસાફરીઓ",
     graph: "પુરાવા ગ્રાફ",
+    referrals: "રેફરલ્સ",
     events: "ઇવેન્ટ્સ",
     campaigns: "ઝુંબેશ",
     projects: "પ્રોજેક્ટ્સ",
@@ -210,6 +218,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "ರಾಯಭಾರಿಗಳು",
     journeys: "ಪ್ರಯಾಣಗಳು",
     graph: "ಸಾಕ್ಷ್ಯ ಗ್ರಾಫ್",
+    referrals: "ರೆಫರಲ್‌ಗಳು",
     events: "ಈವೆಂಟ್‌ಗಳು",
     campaigns: "ಅಭಿಯಾನಗಳು",
     projects: "ಯೋಜನೆಗಳು",
@@ -231,6 +240,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "അംബാസഡർമാർ",
     journeys: "യാത്രകൾ",
     graph: "തെളിവ് ഗ്രാഫ്",
+    referrals: "റെഫറലുകൾ",
     events: "ഇവന്റുകൾ",
     campaigns: "കാമ്പെയ്‌നുകൾ",
     projects: "പ്രോജക്റ്റുകൾ",
@@ -252,6 +262,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "ਰਾਜਦੂਤ",
     journeys: "ਯਾਤਰਾਵਾਂ",
     graph: "ਸਬੂਤ ਗ੍ਰਾਫ਼",
+    referrals: "ਰੈਫਰਲ",
     events: "ਸਮਾਗਮ",
     campaigns: "ਮੁਹਿੰਮਾਂ",
     projects: "ਪ੍ਰੋਜੈਕਟ",
@@ -273,6 +284,7 @@ export const NAV_LABELS: Record<UiLocale, Record<NavLabelKey, string>> = {
     ambassadors: "ରାଜଦୂତ",
     journeys: "ଯାତ୍ରା",
     graph: "ପ୍ରମାଣ ଗ୍ରାଫ୍",
+    referrals: "ରେଫରାଲ୍",
     events: "ଇଭେଣ୍ଟ",
     campaigns: "ଅଭିଯାନ",
     projects: "ପ୍ରକଳ୍ପ",

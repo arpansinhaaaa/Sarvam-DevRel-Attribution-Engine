@@ -85,6 +85,13 @@
       "when": 1798314104473,
       "tag": "0011_light_stature",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798369933394,
+      "tag": "0012_nervous_black_queen",
+      "breakpoints": true
     }
   ]
 }

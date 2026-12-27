@@ -24,13 +24,19 @@ export const metadata: Metadata = {
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ campaign?: string; source?: string }>;
+  searchParams: Promise<{
+    campaign?: string;
+    source?: string;
+    ref?: string;
+  }>;
 }) {
   const params = await searchParams;
   const campaignId =
     typeof params.campaign === "string" ? params.campaign.trim() : "";
   const sourceSlug =
     typeof params.source === "string" ? params.source.trim() : "";
+  const referralCode =
+    typeof params.ref === "string" ? params.ref.trim().slice(0, 120) : "";
   const source = sourceSlug ? await getCampaignSourceBySlug(sourceSlug) : null;
   const valid = Boolean(
     source && campaignId && source.campaignId === campaignId,
@@ -121,6 +127,7 @@ export default async function RegisterPage({
                 campaignId={source.campaignId}
                 sourceSlug={source.sourceSlug}
                 privacyNotice={DEVELOPER_REGISTRATION_PRIVACY_NOTICE}
+                referralCode={referralCode || undefined}
               />
             </div>
             <p className="mt-4 text-xs text-ink-muted">

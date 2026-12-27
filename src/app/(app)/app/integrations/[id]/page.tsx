@@ -137,6 +137,21 @@ await client.sendEvent({
   eventName: "api_key_created",
   developerId: "YOUR_DEVELOPER_ID",
 });`;
+  const pythonSnippet = `from devrel_attribution import DevRelClient, DevRelEvent
+
+client = DevRelClient(
+    endpoint="${baseUrl}",
+    integration_id="${integration.id}",
+    secret=os.environ["DEVREL_SECRET"],
+    environment="production",
+)
+
+result = client.send_event(
+    DevRelEvent(
+        event_name="api_key_created",
+        developer_id="YOUR_DEVELOPER_ID",
+    )
+)`;
   const eventExamples = [
     {
       eventName: "api_key_created",
@@ -393,6 +408,7 @@ curl -X POST "${customEndpoint}" \\
         examplePayload={guideExamplePayload}
         exampleCurl={guideExampleCurl}
         sdkSnippet={sdkSnippet}
+        pythonSnippet={pythonSnippet}
         eventExamples={guideEventExamples}
         authType={isCustom ? customAuthType : "signature"}
         showSdk={!isCustom}

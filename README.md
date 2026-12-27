@@ -609,7 +609,7 @@ Add the same variables in Vercel under Project Settings, then Environment Variab
 | Demo ambassadors | 20 (16 active, 2 pending, 1 inactive, 1 suspended) |
 | Demo programme | 3 campaigns, 7 campaign sources, 3 events, 12 developers, 3 verified projects, retention cohorts |
 | Database tables | 45 |
-| Migrations | `0000` to `0011` |
+| Migrations | `0000` to `0012` |
 
 Run `npm run db:seed-demo -- "Your organisation name"` for ambassadors and `npm run db:seed-programme -- "Your organisation name"` for the full demo programme. Both are idempotent.
 
@@ -677,7 +677,9 @@ Run `npm run db:seed-demo -- "Your organisation name"` for ambassadors and `npm 
 | AI Insights | `/app/insights` | DevRel Copilot plain-language questions with evidence, caveats and grounded recommendations |
 | Developer journey | `/app/journeys` | Chronological replay of stored events, registrations, attendance, GitHub and projects |
 | Evidence graph | `/app/evidence-graph` | Attribution evidence graph for a developer or campaign |
+| Referral graph | `/app/referrals` | Who referred whom, with activated, verified builder and retained outcome badges |
 | Weekly report | `/app/reports` | Grounded JSON and CoWork prompt |
+| Print report | `/app/reports/print` | Print-friendly weekly report with CSS charts, provenance labels and a Download PDF button |
 | Assistant | `/app/assistant` | ChatGPT-style assistant with CSV, image, PDF and Google Forms uploads, voice and translation |
 | Translate | `/app/translate` | Mayura and Sarvam Translate with Bulbul playback |
 | Documents | `/app/documents` | Document AI (Sarvam Vision) parsing for images, PDFs and CSV |
@@ -780,6 +782,7 @@ Run `npm run db:seed-demo -- "Your organisation name"` for ambassadors and `npm 
 | `/api/imports/preview` | `POST` | Preview and validate mapped CSV rows |
 | `/api/imports/[id]` | `GET` | Import batch detail with rejected rows and row errors |
 | `/api/organisations/[id]` | `DELETE` | Delete an organisation (owner only, typed confirmation) |
+| `/api/organisations/[id]/branding` | `PATCH` | Update the organisation logo and accent colour (owner, admin and programme manager) |
 | `/api/organisations/[id]/export` | `GET` | Download all organisation data as JSON |
 | `/api/organisations/[id]/retention` | `POST` | Run the retention policy for an organisation |
 | `/api/team` | `GET` | List team members and pending invitations |
@@ -799,6 +802,7 @@ Run `npm run db:seed-demo -- "Your organisation name"` for ambassadors and `npm 
 | `/api/status` | `GET` | Public status snapshot: database health, latest cron runs and version |
 | `/api/ambassador/profile` | `PATCH` | Update the signed-in ambassador's own profile |
 | `/api/participants/[id]` | `DELETE` | Anonymise or delete a developer |
+| `/api/participants/[id]/referral` | `POST` | Declare a referral for a developer (owner, admin and programme manager) |
 | `/api/audit-logs` | `GET` | Paginated audit log with action, actor, resource and date filters |
 | `/api/integrations/[id]/health` | `GET` | Delivery health: last event, failure count and last error |
 | `/api/health` | `GET` | Public health check: database connectivity, version and uptime |
@@ -1083,7 +1087,7 @@ npm run test:e2e
 
 The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
 
-Current test suite: **80 files, 709 tests**.
+Current test suite: **85 files, 740 tests**.
 
 | Test file | What it covers |
 | --- | --- |
@@ -1106,8 +1110,10 @@ Current test suite: **80 files, 709 tests**.
 | `tests/unit/attribution.test.ts` | Attribution window, first touch and last touch |
 | `tests/unit/audit.test.ts` | Audit page parsing and filter normalisation |
 | `tests/unit/auth-config.test.ts` | Trusted origins and Google auth configuration |
+| `tests/unit/branding.test.ts` | Logo type, size and magic-byte checks and accent colour contrast validation |
 | `tests/unit/campaigns.test.ts` | Tracking links and redirect allow-list |
 | `tests/unit/client-error.test.ts` | Client error reporting helper |
+| `tests/unit/connector-templates.test.ts` | Starter connector templates and canonical event mapping |
 | `tests/unit/consent.test.ts` | Ambassador onboarding consent |
 | `tests/unit/copilot.test.ts` | Copilot intent routing, evidence, caveats and deterministic answers |
 | `tests/unit/cowork-agent.test.ts` | CoWork Managed Agents response parsing |
@@ -1144,6 +1150,7 @@ Current test suite: **80 files, 709 tests**.
 | `tests/unit/organisation-isolation.test.ts` | Organisation isolation |
 | `tests/unit/pagination.test.ts` | Pagination parsing, metadata and page links |
 | `tests/unit/performance.test.ts` | Lazy loading, image formats and bundle helpers |
+| `tests/unit/print-report.test.ts` | Print report metrics, funnel, retention, campaigns and caveats |
 | `tests/unit/product-events.test.ts` | Product event counts and repeated API users |
 | `tests/unit/projects.test.ts` | Project helpers |
 | `tests/unit/project-review-assist.test.ts` | Prism project review assistance, deterministic draft and fallback |
@@ -1151,6 +1158,7 @@ Current test suite: **80 files, 709 tests**.
 | `tests/unit/query-timing.test.ts` | Slow query threshold and logging |
 | `tests/unit/rate-limit.test.ts` | Client IP, in-memory fallback and Upstash rate limits |
 | `tests/unit/readme-accuracy.test.ts` | README API routes and pages match the code |
+| `tests/unit/referrals.test.ts` | Referral UUID validation and activated, builder and retained outcomes |
 | `tests/unit/rbac.test.ts` | Role guards |
 | `tests/unit/request-id.test.ts` | Request ID generation |
 | `tests/unit/sarvam-client.test.ts` | Sarvam client configuration, chat completions and Prism decisions |
@@ -1167,6 +1175,7 @@ Current test suite: **80 files, 709 tests**.
 | `tests/unit/team.test.ts` | Team role helpers, RBAC and invite email |
 | `tests/unit/telemetry.test.ts` | Webhook signatures, metadata allow-list, canonical validation |
 | `tests/unit/token-factory.test.ts` | Token Factory chat adapter and fallback reporting |
+| `tests/unit/tour.test.ts` | New-user-only product tour visibility and steps |
 
 ---
 
