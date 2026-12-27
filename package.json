@@ -18,7 +18,9 @@
     "db:check": "node scripts/check-migrations.mjs",
     "db:studio": "drizzle-kit studio",
     "db:seed": "node scripts/seed-geography.mjs",
-    "db:seed-demo": "node scripts/seed-demo-ambassadors.mjs"
+    "db:seed-demo": "node scripts/seed-demo-ambassadors.mjs",
+    "db:seed-programme": "node scripts/seed-demo-programme.mjs",
+    "env:check": "node scripts/check-env.mjs"
   },
   "dependencies": {
     "better-auth": "^1.2.0",

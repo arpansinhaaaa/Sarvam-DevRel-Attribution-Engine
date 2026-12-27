@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MeetupArt } from "@/components/landing/home-artwork";
+import { DashboardPreview } from "@/components/landing/dashboard-preview";
 import {
   HeroPhoto,
   MobileMenu,
@@ -71,6 +72,7 @@ const links = [
   ["Product", "#product"],
   ["How it works", "#how-it-works"],
   ["Features", "#features"],
+  ["Security", "#security"],
   ["Pricing", "#pricing"],
   ["FAQ", "#faq"],
 ] as const;
@@ -81,6 +83,33 @@ const publicLinks = [
   ["Docs", "/docs"],
   ["Support", "/support"],
   ["Status", "/status"],
+] as const;
+
+const security = [
+  [
+    "Signed webhooks",
+    "Every integration event is verified with HMAC-SHA256 and a replay window. Invalid or stale requests are rejected.",
+  ],
+  [
+    "Encrypted secrets",
+    "Integration secrets are encrypted at rest, shown once and never written to logs or analytics.",
+  ],
+  [
+    "Organisation isolation",
+    "Every query and mutation is scoped to your organisation, with role-based access checks on the server.",
+  ],
+  [
+    "Audit logs",
+    "Status changes, integration changes, score changes and reviews are recorded with the actor and reason.",
+  ],
+  [
+    "Data controls",
+    "Export all organisation data, delete an organisation or developer, and apply configurable retention windows.",
+  ],
+  [
+    "Honest AI",
+    "SQL and the app compute every metric. Models only explain supplied aggregates and never receive secrets or raw personal data.",
+  ],
 ] as const;
 
 const journey = [
@@ -544,6 +573,24 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section
+          id="dashboard-preview"
+          aria-labelledby="dashboard-preview-heading"
+          className={`${section} scroll-mt-4 bg-surface`}
+        >
+          <TrailMark />
+          <div className={wrap}>
+            <Heading
+              id="dashboard-preview-heading"
+              title="See the dashboard before you sign up"
+              subtitle="A rendered preview of the Overview workspace with example data. Every number in your workspace comes from stored records."
+            />
+            <div className="mt-8">
+              <DashboardPreview />
+            </div>
+          </div>
+        </section>
+
         <section aria-labelledby="connect-heading" className="relative py-16">
           <TrailMark />
           <div className={wrap}>
@@ -779,6 +826,46 @@ export default function HomePage() {
               className="aspect-[4/3] rounded-(--ds-radius-panel)"
               imageClass="object-center"
             />
+          </div>
+        </section>
+
+        <section
+          id="security"
+          aria-labelledby="security-heading"
+          className={`${section} scroll-mt-4`}
+        >
+          <TrailMark />
+          <div className={wrap}>
+            <Heading
+              id="security-heading"
+              title="Security built into every record"
+              subtitle="The same controls protect every workspace, from webhook signatures to data deletion."
+            />
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {security.map(([name, detail]) => (
+                <article key={name} className={`${panel} p-5`}>
+                  <h3 className={cardType}>{name}</h3>
+                  <p className={`mt-2 text-ink-muted ${bodyType}`}>{detail}</p>
+                </article>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-ink-muted">
+              Read the details in the{" "}
+              <Link
+                href="/docs"
+                className="font-semibold text-(--accent-1) underline"
+              >
+                documentation
+              </Link>{" "}
+              and the{" "}
+              <Link
+                href="/integrations"
+                className="font-semibold text-(--accent-1) underline"
+              >
+                integrations guide
+              </Link>
+              .
+            </p>
           </div>
         </section>
 

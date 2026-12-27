@@ -482,7 +482,7 @@ npm run db:migrate
 npm run db:seed
 ```
 
-This adds 36 states and union territories, 76 cities and 83 colleges. It is safe to run again.
+This adds 36 states and union territories, 76 cities and 89 colleges. It is safe to run again.
 
 ### 5. Seed demo ambassadors (optional)
 
@@ -492,7 +492,15 @@ npm run db:seed-demo -- "Mobrio Studio"
 
 This creates the demo organisation **Mobrio Studio** with 20 labelled demo ambassadors: 16 active, 2 pending, 1 inactive and 1 suspended.
 
-### 6. Start the app
+### 6. Seed the demo programme (optional)
+
+```bash
+npm run db:seed-programme -- "Mobrio Studio"
+```
+
+This adds three campaigns, seven campaign sources, three events, 12 labelled demo developers, registrations, attendance, verified API usage events, GitHub demo repositories, project submissions and reviews, and retention examples. Run it for any organisation by name, or use `--all` to seed every organisation. It is idempotent and safe to run again.
+
+### 7. Start the app
 
 ```bash
 npm run dev
@@ -563,6 +571,31 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 
 > **Security:** `SARVAM_API_KEY`, `ENCRYPTION_KEY` and OAuth secrets are server-side only. Never prefix them with `NEXT_PUBLIC_`.
 
+### Production environment checklist
+
+Run `npm run env:check` to see which variables are set, empty or missing without printing their values. The app runs in demo mode when optional variables are empty.
+
+Required in production:
+
+- `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `ENCRYPTION_KEY`.
+
+Recommended for full functionality:
+
+- `CRON_SECRET` for `/api/cron/*` routes.
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for shared rate limits.
+- `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for transactional email. Set `EMAIL_NOTIFICATIONS_ENABLED=true` to send notification and weekly report emails.
+- `SUPPORT_EMAIL` for the public support and contact pages.
+- `SENTRY_DSN` for error tracking.
+
+Optional integrations:
+
+- `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for live GitHub OAuth. Without them, GitHub demo mode stays available.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google sign-in.
+- `SARVAM_API_KEY` for live Sarvam AI features. Without it, deterministic fallbacks stay in place.
+- `SARVAM_COWORK_AGENT_ID` for the CoWork weekly report agent.
+
+Add the same variables in Vercel under Project Settings, then Environment Variables, for Production, Preview and Development.
+
 ---
 
 ## Demo data
@@ -571,11 +604,14 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | --- | --- |
 | States and union territories | 36 |
 | Cities | 76 |
-| Colleges | 83 |
-| Demo organisation | Mobrio Studio (`mobrio-studio`) |
+| Colleges | 89 |
+| Demo organisation | Any organisation by name, or `--all` for every organisation |
 | Demo ambassadors | 20 (16 active, 2 pending, 1 inactive, 1 suspended) |
-| Database tables | 42 |
-| Migrations | `0000` to `0009` |
+| Demo programme | 3 campaigns, 7 campaign sources, 3 events, 12 developers, 3 verified projects, retention cohorts |
+| Database tables | 45 |
+| Migrations | `0000` to `0011` |
+
+Run `npm run db:seed-demo -- "Your organisation name"` for ambassadors and `npm run db:seed-programme -- "Your organisation name"` for the full demo programme. Both are idempotent.
 
 ---
 
@@ -900,6 +936,7 @@ This is the heart of the project.
 - **Sitemap and robots.** `/sitemap.xml` lists every public page. `/robots.txt` allows public pages and disallows `/app`, `/ambassador`, `/api`, `/invite`, `/team-invite`, `/login`, `/signup`, `/forgot-password`, `/reset-password` and `/register`.
 - **Answer engine content.** Product, integrations, docs and support pages answer common questions directly, define technical terms and avoid fabricated statistics or testimonials.
 - **Internal links.** The landing page footer and the public header link every public page together.
+- **Landing page preview.** The home page renders a genuine Overview dashboard preview with clearly labelled example data (metrics, funnel and retention cohorts) and a Security section covering signed webhooks, encrypted secrets, organisation isolation, audit logs, data controls and honest AI.
 
 ---
 
@@ -1046,7 +1083,7 @@ npm run test:e2e
 
 The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
 
-Current test suite: **79 files, 703 tests**.
+Current test suite: **80 files, 709 tests**.
 
 | Test file | What it covers |
 | --- | --- |
@@ -1082,6 +1119,7 @@ Current test suite: **79 files, 703 tests**.
 | `tests/unit/custom-connector.test.ts` | Generic custom connector adapter and configuration |
 | `tests/unit/data-controls.test.ts` | Organisation confirmation, export filenames and retention policy |
 | `tests/unit/date-range.test.ts` | Asia/Kolkata date presets and query strings |
+| `tests/unit/day5-landing.test.tsx` | Landing dashboard preview, security section, demo seed and env check |
 | `tests/unit/db-pool.test.ts` | Database pool configuration |
 | `tests/unit/email.test.ts` | Email configuration, sending and templates |
 | `tests/unit/env.test.ts` | Empty environment placeholders count as unset |
@@ -1129,6 +1167,25 @@ Current test suite: **79 files, 703 tests**.
 | `tests/unit/team.test.ts` | Team role helpers, RBAC and invite email |
 | `tests/unit/telemetry.test.ts` | Webhook signatures, metadata allow-list, canonical validation |
 | `tests/unit/token-factory.test.ts` | Token Factory chat adapter and fallback reporting |
+
+---
+
+## Production and security verification
+
+Run these checks after every production deploy:
+
+- Open the production URL and confirm the landing page, `/product`, `/integrations`, `/docs`, `/contact`, `/support` and `/status` load.
+- Sign up, sign in, create an organisation and switch between organisations.
+- Create a campaign, add a source, open the tracking link and register a developer with consent.
+- Run the simulator full journey and confirm simulated data is labelled.
+- Connect GitHub demo mode, link a repository, submit a project and record a review.
+- Send a signed webhook event and confirm an invalid signature is rejected.
+- Run the SDK test event, custom connector test event and CSV import.
+- Generate the weekly report and ask the Copilot a question.
+- Check the browser console and server logs for errors.
+- Check the mobile layout at 390px width.
+- Confirm `/app` and `/ambassador` pages are `noindex` and `/robots.txt` disallows them.
+- Confirm no secrets appear in logs, analytics or error reports.
 
 ---
 
