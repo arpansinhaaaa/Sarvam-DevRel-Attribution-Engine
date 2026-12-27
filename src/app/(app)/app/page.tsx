@@ -169,6 +169,9 @@ export default async function AppOverviewPage({
             <Link href="/app/analytics" className={buttonSecondary}>
               View analytics
             </Link>
+            <Link href="/app/campaigns/quality" className={buttonSecondary}>
+              Compare campaigns
+            </Link>
           </>
         }
       />

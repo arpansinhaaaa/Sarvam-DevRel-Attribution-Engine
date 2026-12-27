@@ -75,3 +75,45 @@ export function hasProjectEvidence(input: {
 }): boolean {
   return Boolean(input.repositoryUrl?.trim() || input.demoUrl?.trim());
 }
+
+export type ProjectReviewFlag = {
+  question: string;
+  answer: string;
+  probability: number;
+};
+
+export type ProjectReviewRubricItem = {
+  key: string;
+  label: string;
+  present: boolean;
+  weight: number;
+};
+
+export type ProjectClassification =
+  | "verified_builder_candidate"
+  | "promising"
+  | "needs_more_evidence"
+  | "not_eligible";
+
+export type ProjectReviewRecommendation =
+  | "approve"
+  | "request_changes"
+  | "reject";
+
+/**
+ * Draft assistance from Prism or the deterministic fallback. It is stored
+ * with a human review as assistance only; the human decision always wins.
+ */
+export type ProjectReviewAssistance = {
+  classification: ProjectClassification;
+  recommendation: ProjectReviewRecommendation;
+  confidence: number;
+  rubricVersion: string;
+  modelId: string;
+  prismModelId?: string;
+  liveModelCall: boolean;
+  rubric: ProjectReviewRubricItem[];
+  reasons: string[];
+  summary: string;
+  flags: ProjectReviewFlag[];
+};

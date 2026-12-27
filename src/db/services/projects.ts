@@ -5,6 +5,7 @@ import {
   campaigns,
   canonicalEvents,
   events,
+  githubRepositories,
   participants,
   projectReviews,
   projectSubmissions,
@@ -207,6 +208,7 @@ export async function reviewProject(input: {
   submissionId: string;
   decision: ProjectReviewDecision;
   reason?: string | null;
+  prismPayload?: Record<string, unknown> | null;
 }): Promise<{ id: string; status: ProjectSubmissionStatus }> {
   const db = getDb();
   const status = projectStatusForDecision(input.decision);
@@ -249,6 +251,7 @@ export async function reviewProject(input: {
       reviewerUserId: input.actorUserId,
       decision: input.decision,
       reason,
+      prismPayload: input.prismPayload ?? null,
     });
     await tx.insert(auditLogs).values({
       organisationId: input.organisationId,
@@ -292,6 +295,42 @@ export async function reviewProject(input: {
     }
 
     return { id: submission.id, status };
+  });
+}
+
+function normalizeRepositoryUrl(value: string): string {
+  return value.trim().toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
+}
+
+/**
+ * True when the developer has a linked GitHub repository that matches the
+ * submission's repository URL. Used as one evidence signal for review
+ * assistance; it never approves a project on its own.
+ */
+export async function hasLinkedGithubRepository(input: {
+  organisationId: string;
+  participantId: string;
+  repositoryUrl?: string | null;
+}): Promise<boolean> {
+  const target = normalizeRepositoryUrl(input.repositoryUrl ?? "");
+  if (!target) return false;
+  const db = getDb();
+  const rows = await db
+    .select({
+      htmlUrl: githubRepositories.htmlUrl,
+      fullName: githubRepositories.fullName,
+    })
+    .from(githubRepositories)
+    .where(
+      and(
+        eq(githubRepositories.organisationId, input.organisationId),
+        eq(githubRepositories.participantId, input.participantId),
+      ),
+    );
+  return rows.some((row) => {
+    const htmlUrl = normalizeRepositoryUrl(row.htmlUrl ?? "");
+    if (htmlUrl && htmlUrl === target) return true;
+    return target.endsWith(`/${row.fullName.toLowerCase()}`);
   });
 }
 

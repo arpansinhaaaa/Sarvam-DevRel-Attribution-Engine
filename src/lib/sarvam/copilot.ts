@@ -19,6 +19,7 @@ export type CopilotIntent =
   | "retention"
   | "geography"
   | "overview"
+  | "recommendations"
   | "unsupported";
 
 export type CopilotProvenance =
@@ -121,9 +122,18 @@ export const COPILOT_SUGGESTED_QUESTIONS: Array<{
     intent: "overview",
     question: "Give me an overview of our DevRel programme.",
   },
+  {
+    intent: "recommendations",
+    question: "What should we do next to improve developer outcomes?",
+  },
 ];
 
 const INTENT_PATTERNS: Array<{ intent: CopilotIntent; pattern: RegExp }> = [
+  {
+    intent: "recommendations",
+    pattern:
+      /\b(recommend\w*|next steps?|what should (we|i) do|how (can|do) we improve|improve|advice|suggest\w*|prioriti[sz]e|action plan)\b/i,
+  },
   {
     intent: "top_sources",
     pattern: /\b(source|channel|attribut|utm|referral|acquisition)\b/i,
@@ -345,6 +355,60 @@ export function buildCopilotEvidence(
     return overviewEvidence;
   }
 
+  if (intent === "recommendations") {
+    const evidence: CopilotEvidence[] = [...overviewEvidence];
+    const topSource = context.attribution.topSources[0];
+    if (topSource) {
+      evidence.push({
+        key: "top_source",
+        label: "Top source",
+        value: `${topSource.label} · ${topSource.total} attributed conversions`,
+        provenance: "derived",
+      });
+    }
+    const topAmbassador = context.topAmbassadors[0];
+    if (topAmbassador) {
+      evidence.push({
+        key: "top_ambassador",
+        label: "Top ambassador",
+        value: `${topAmbassador.displayName} · score ${topAmbassador.score}`,
+        provenance: "derived",
+      });
+    }
+    if (context.retention.connected) {
+      const cohort =
+        context.retention.cohorts.find((item) => item.windowDays === 30) ??
+        context.retention.cohorts[0];
+      if (cohort) {
+        evidence.push({
+          key: `retention_${cohort.windowDays}d`,
+          label: `Day ${cohort.windowDays} retention`,
+          value: `${formatPercent(cohort.retentionRatePercent)} · ${cohort.retained} of ${cohort.cohortSize} retained · ${cohort.incomplete} incomplete`,
+          provenance: "derived",
+        });
+      }
+    } else {
+      evidence.push({
+        key: "retention",
+        label: "Retention",
+        value: "not connected",
+        provenance: "not_connected",
+      });
+    }
+    const campaign = context.campaigns.find(
+      (item) => item.registrations > 0,
+    );
+    if (campaign) {
+      evidence.push({
+        key: "campaign_funnel",
+        label: "Campaign funnel",
+        value: `${campaign.name} · ${campaign.registrations} registrations · ${campaign.attendance} attended · ${campaign.verifiedApiActivations} verified activations · ${campaign.verifiedProjects} verified projects`,
+        provenance: "derived",
+      });
+    }
+    return evidence;
+  }
+
   return [];
 }
 
@@ -359,6 +423,7 @@ export function buildCopilotPrompt(input: {
     "Answer the manager's question using only the aggregates and evidence below.",
     "Never invent numbers, names, campaigns or sources. If the data is missing, say so.",
     "Do not approve, reject, or rank people as good or bad.",
+    "When asked for recommendations, suggest at most 3 concrete next steps grounded in the evidence. Never promise outcomes.",
     "Keep the answer to 2 to 4 short sentences in simple English.",
     "Mention the period and any caveat that changes how the numbers should be read.",
     "",
@@ -456,7 +521,62 @@ export function buildDeterministicCopilotAnswer(input: {
     return `In this workspace there are ${totals.totalAmbassadors} ambassadors (${totals.activeAmbassadors} active), ${totals.events} approved or completed events, ${totals.uniqueRegistrations} unique registrations, ${totals.attendance} attendees (${formatPercent(totals.attendanceConversionPercent)} attendance conversion), ${context.telemetryConnected ? `${totals.verifiedApiActivations ?? 0} verified API activations` : "API telemetry not connected"}, ${totals.projectSubmissions} project submissions and ${totals.verifiedProjects} verified projects.`;
   }
 
-  return "I can answer questions about top ambassadors, sources, campaign funnels, retention, geography and the overall programme. Try one of the suggested questions.";
+  if (intent === "recommendations") {
+    const steps: string[] = [];
+    if (!context.telemetryConnected) {
+      steps.push(
+        "connect API telemetry so verified API activations and retention can be measured instead of shown as not connected",
+      );
+    }
+    if (totals.events === 0) {
+      steps.push(
+        "run an event and record registrations and attendance so the funnel has data",
+      );
+    } else if (
+      totals.attendanceConversionPercent !== null &&
+      totals.attendanceConversionPercent < 50
+    ) {
+      steps.push(
+        `follow up with registrants before events: attendance conversion is ${formatPercent(totals.attendanceConversionPercent)}`,
+      );
+    }
+    const topSource = context.attribution.topSources[0];
+    if (topSource) {
+      steps.push(
+        `double down on ${topSource.label}, the top source with ${topSource.total} attributed conversions`,
+      );
+    } else if (context.attribution.firstTouch.unattributed > 0) {
+      steps.push(
+        "add campaign sources and tracking links so more conversions are attributed instead of unattributed",
+      );
+    }
+    if (context.retention.connected) {
+      const cohort =
+        context.retention.cohorts.find((item) => item.windowDays === 30) ??
+        context.retention.cohorts[0];
+      if (
+        cohort &&
+        cohort.retentionRatePercent !== null &&
+        cohort.retentionRatePercent < 30
+      ) {
+        steps.push(
+          `build a follow-up loop for activated developers: Day ${cohort.windowDays} retention is ${formatPercent(cohort.retentionRatePercent)}`,
+        );
+      }
+    }
+    if (totals.projectSubmissions > totals.verifiedProjects) {
+      const pending = totals.projectSubmissions - totals.verifiedProjects;
+      steps.push(
+        `review ${pending} pending project submission${pending === 1 ? "" : "s"} so verified builders are counted`,
+      );
+    }
+    if (steps.length === 0) {
+      return "There is not enough data to recommend a next step yet. Record events, registrations and verified API activity first, then ask again.";
+    }
+    return `Grounded next steps from the current aggregates: ${steps.slice(0, 3).join("; ")}. These are suggestions from stored data, not predictions. Simulated demo events are excluded.`;
+  }
+
+  return "I can answer questions about top ambassadors, sources, campaign funnels, retention, geography, recommendations and the overall programme. Try one of the suggested questions.";
 }
 
 export type CopilotModelResult = {

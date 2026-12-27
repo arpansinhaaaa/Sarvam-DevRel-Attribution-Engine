@@ -18,6 +18,12 @@ const reviewSchema = z.object({
   organisationId: z.string().uuid(),
   decision: z.enum(PROJECT_REVIEW_DECISIONS),
   reason: z.string().trim().max(500).optional(),
+  prismPayload: z
+    .record(z.unknown())
+    .refine((value) => JSON.stringify(value).length <= 8000, {
+      message: "Review assistance payload is too large.",
+    })
+    .optional(),
 });
 
 export async function POST(
@@ -68,6 +74,7 @@ export async function POST(
       submissionId: id,
       decision: parsed.data.decision,
       reason: parsed.data.reason ?? null,
+      prismPayload: parsed.data.prismPayload ?? null,
     });
     return NextResponse.json(result, { status: 201 });
   } catch (error) {

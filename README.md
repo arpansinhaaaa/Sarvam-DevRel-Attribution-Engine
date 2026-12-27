@@ -86,7 +86,7 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 - **Ambassador directory and profile** (`/app/ambassadors`, `/app/ambassadors/[id]`) with status history, events, potential score breakdown and evidence coverage.
 - **Events** (`/app/events`, `/app/events/[id]`, `/app/events/performance`) with a review workflow, report evidence rubric, attendance and project records.
 - **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`, `/app/campaigns/quality`) with sources, tracking links, QR codes, activation definition selection, first-touch / last-touch attribution and the Campaign Quality Lab.
-- **Projects** (`/app/projects`, `/app/projects/[id]`) for developer project submissions with evidence URLs and human review. Approving a project emits an admin-verified `project_verified` event.
+- **Projects** (`/app/projects`, `/app/projects/[id]`) for developer project submissions with evidence URLs and human review. Prism review assistance drafts a classification, evidence completeness check and recommendation, and the payload is stored with the human review. Approving a project emits an admin-verified `project_verified` event.
 - **Developer profile** (`/app/developers/[id]`) with identity, acquisition campaign and source, registrations, ordered event timeline, product events, GitHub repositories and project submissions.
 - **Public registration** (`/register`) reached from a campaign tracking link. Records the participant, explicit consent, a consent-based visitor link and a `registration_completed` event.
 - **Leaderboards** (`/app/leaderboards`) for registrations, attendance, conversion, developers acquired, verified API activations, projects, repeat participants, consistency, referrals, potential score and rising ambassadors.
@@ -125,8 +125,8 @@ Status legend:
 
 | # | Product | What it does | Where it fits in our app | Example | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **Sarvam 105B** | Open-weight language model for chat, support and tool-calling agents in Indian languages and English | A chat panel on the dashboard. The backend sends the question plus relevant campaign data to the model. The answer shows which numbers it used. | "Which campaign had the most repeat API users?" | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
-| 2 | **Sarvam Prism** | Decision model. Picks from a fixed set of options and returns calibrated probabilities in about 44 ms | Send each event report or feedback item with a yes/no or choice question. Show the result and its probability as a flag for a person to review. | "Does this report need follow-up?" | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
+| 1 | **Sarvam 105B** | Open-weight language model for chat, support and tool-calling agents in Indian languages and English | A chat panel on the dashboard. The backend sends the question plus relevant campaign data to the model. The answer shows which numbers it used. | "Which campaign had the most repeat API users?" | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 2 | **Sarvam Prism** | Decision model. Picks from a fixed set of options and returns calibrated probabilities in about 44 ms | Send each event report or project submission with a yes/no or choice question. Show the result and its probability as a flag for a person to review. | "Does this report need follow-up?" | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 | 3 | **Saaras** (also written Saras) | Speech to text for 22 Indian languages and English, with transcribe, translate and code-mix modes | A mic button in the chatbot. Convert speech to text, then send it to Sarvam 105B. | "Ask the DevRel assistant by voice." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 | 4 | **Bulbul** | Expressive text to speech across 11 languages, with many voices and styles | A "Play summary" button that turns the written weekly summary into speech. | "Listen to the weekly summary." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 | 5 | **Dictate** | Dictation jobs that turn speech into text | A mic on campaign description and follow-up note fields. The user edits the text before saving. | "Speak instead of typing." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
@@ -135,7 +135,7 @@ Status legend:
 | 8 | **Document AI** (Sarvam Vision) | Parses tables, forms, key-value pairs, handwriting and OCR in Indian languages | Upload an attendee sheet or event PDF, extract the details, and show a review screen before importing. Label the result as imported. | "Import an attendance sheet from a college event." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 | 9 | **Voice Agents** (Samvaad) | Build, test and deploy AI calling agents on your own phone numbers | An ambassador check-in agent. It asks about the campaign, attendance, problems and follow-ups. The ambassador reviews the report before saving. Label it "Participant reported". | "Call an ambassador after an event to collect a report." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 | 10 | **Content Studio** | Content and dubbing tools, including voice cloning with permission | Turn an ambassador training video into other Indian languages and add it to a campaign's resources. Only clone a voice with that person's permission. | "Dub a training video into three Indian languages." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
-| 11 | **Token Factory** | Model platform with an OpenAI-compatible API, model list and fallback models | In Settings, let the team choose which model powers the chatbot. Keep a fallback model for resilience. | "Switch the assistant from 105B to a fallback model." | ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square) |
+| 11 | **Token Factory** | Model platform with an OpenAI-compatible API, model list and fallback models | In Settings, let the team choose which model powers the chatbot. Keep a fallback model for resilience. | "Switch the assistant from 105B to a fallback model." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 | 12 | **CoWork** | Agent workspace at `indus.sarvam.ai/indus`. Chat, agents, connectors, skills, knowledge bases and scheduled tasks | A weekly report agent. Give it the exported dashboard data and ask it to draft a weekly report for review. | "Draft the weekly DevRel report every Monday." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 | 13 | **Managed Agents** | REST API to create, deploy and talk to agents from code | The code-facing sibling of CoWork. Create an agent, deploy it, send the weekly report data, and post results back through our signed webhook. | "Run the weekly report agent from our backend." | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 
@@ -638,7 +638,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | Leaderboards | `/app/leaderboards` | Twelve ambassador leaderboards with provenance |
 | Geography | `/app/geography` | Schematic India tile map, states, cities, colleges |
 | Analytics | `/app/analytics` | Monthly, quarterly, product usage, retention cohorts, status changes |
-| AI Insights | `/app/insights` | DevRel Copilot plain-language questions with evidence and caveats |
+| AI Insights | `/app/insights` | DevRel Copilot plain-language questions with evidence, caveats and grounded recommendations |
 | Developer journey | `/app/journeys` | Chronological replay of stored events, registrations, attendance, GitHub and projects |
 | Evidence graph | `/app/evidence-graph` | Attribution evidence graph for a developer or campaign |
 | Weekly report | `/app/reports` | Grounded JSON and CoWork prompt |
@@ -696,6 +696,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/projects` | `GET`, `POST` | List and submit developer projects |
 | `/api/projects/[id]` | `GET` | Read a project submission with reviews |
 | `/api/projects/[id]/review` | `POST` | Record a human review decision |
+| `/api/projects/[id]/review-assist` | `POST` | Prism review assistance: classification, evidence completeness and recommendation |
 | `/api/events` | `GET`, `POST` | List and create events |
 | `/api/events/[id]` | `GET`, `PATCH` | Read and update an event |
 | `/api/events/[id]/registrations` | `POST` | Add registrations |
@@ -722,7 +723,7 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `/api/activation-definitions` | `GET`, `POST` | List and create activation blueprints |
 | `/api/activation-definitions/[id]` | `PATCH` | Update an activation blueprint |
 | `/api/activation-definitions/preview` | `POST` | Preview metrics for a candidate blueprint without saving |
-| `/api/copilot` | `POST` | DevRel Copilot plain-language questions with evidence and caveats |
+| `/api/copilot` | `POST` | DevRel Copilot plain-language questions with evidence, caveats and grounded recommendations |
 | `/api/cowork/draft` | `POST` | Draft a weekly report prompt for CoWork |
 | `/api/evidence-graph` | `GET` | Attribution evidence graph for a developer or campaign |
 | `/api/settings/ai` | `POST` | Save the organisation primary and fallback chat model |
@@ -972,6 +973,8 @@ This is the heart of the project.
 ## Token Factory model routing
 
 - **Task routing.** `SARVAM_TASK_ROUTING` in `src/lib/sarvam/models.ts` maps the Copilot and event report review summary to a primary model and a Token Factory fallback. `runSarvamChat`, `runCopilotAnswer` and `runLiveEventReview` read these defaults.
+- **Copilot intents.** The DevRel Copilot answers allow-listed intents: top ambassadors, top sources, campaign funnel, retention, geography, overview and grounded recommendations. Recommendations suggest at most three concrete next steps from the stored aggregates and never promise outcomes.
+- **Prism review assistance.** Event report review and project submission review both use Prism for structured flags. Project submissions get a draft classification, evidence completeness check and recommendation from `POST /api/projects/[id]/review-assist`; the payload is stored with the human review and never changes status on its own.
 - **Organisation model picker.** `/app/settings` lets owners and admins choose the primary and fallback chat model from the Token Factory list. The choice is stored in `organisation_ai_settings` and used by the Copilot, event report review, DevRel Assistant, Content Studio, Document import and Voice Agent.
 - **Automatic fallback.** When the primary model fails, the adapter retries with the fallback model and marks the answer with `usedFallback`. Every AI answer shows which model answered, and the UI adds "(fallback)" when the fallback model was used.
 - **Deterministic fallback.** When Sarvam is not configured or every model call fails, the app returns a clearly labelled deterministic result instead of pretending a live call ran.
@@ -1043,7 +1046,7 @@ npm run test:e2e
 
 The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
 
-Current test suite: **78 files, 683 tests**.
+Current test suite: **79 files, 703 tests**.
 
 | Test file | What it covers |
 | --- | --- |
@@ -1105,6 +1108,7 @@ Current test suite: **78 files, 683 tests**.
 | `tests/unit/performance.test.ts` | Lazy loading, image formats and bundle helpers |
 | `tests/unit/product-events.test.ts` | Product event counts and repeated API users |
 | `tests/unit/projects.test.ts` | Project helpers |
+| `tests/unit/project-review-assist.test.ts` | Prism project review assistance, deterministic draft and fallback |
 | `tests/unit/quality-lab.test.ts` | Quality Lab outcome metrics and helpers |
 | `tests/unit/query-timing.test.ts` | Slow query threshold and logging |
 | `tests/unit/rate-limit.test.ts` | Client IP, in-memory fallback and Upstash rate limits |
@@ -1172,9 +1176,9 @@ flowchart LR
 ```
 
 - **Phase 1 and 2 are built:** core platform, attribution, events, campaigns, hub analytics, leaderboards, geography, retention, settings and reports.
-- **Phase 3 is in progress:** the event report review agent has a deterministic fallback. The live Sarvam client for 105B, Prism, Saaras, Bulbul, Dictate, Mayura, Sarvam Translate, Document AI, Voice Agents and Content Studio is next.
-- **Phase 4 is ready in the app:** weekly report export, signed webhook and CoWork setup page. The live loop needs your CoWork agent ID and Sarvam API key.
-- **Phase 5 is in progress:** the public landing page and the `/register` page for campaign tracking links are built. Notifications and more exports remain.
+- **Phase 3 is built:** the live Sarvam client covers 105B, Prism, Saaras, Bulbul, Dictate, Mayura, Sarvam Translate, Document AI, Voice Agents and Content Studio, with deterministic fallbacks when Sarvam is not configured.
+- **Phase 4 is built:** weekly report export, signed webhook, CoWork setup page, CoWork and Managed Agents client, and scheduled runs. The live loop needs your CoWork agent ID and Sarvam API key.
+- **Phase 5 is built:** the public landing page, `/register`, notifications, exports, observability, onboarding, multilingual UI, accessibility, performance and SEO are in place.
 
 ---
 

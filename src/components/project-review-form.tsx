@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import {
   PROJECT_REVIEW_DECISIONS,
+  type ProjectReviewAssistance,
   type ProjectReviewDecision,
 } from "@/lib/projects";
 
@@ -27,7 +28,47 @@ export default function ProjectReviewForm({
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [assistance, setAssistance] =
+    useState<ProjectReviewAssistance | null>(null);
+  const [assistPending, setAssistPending] = useState(false);
+  const [assistError, setAssistError] = useState<string | null>(null);
   const submittingRef = useRef(false);
+
+  async function handleAssist() {
+    if (assistPending) return;
+    setAssistPending(true);
+    setAssistError(null);
+    try {
+      const response = await fetch(
+        `/api/projects/${submissionId}/review-assist`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ organisationId }),
+        },
+      );
+      if (!response.ok) {
+        const body = (await response
+          .json()
+          .catch(() => null)) as { error?: string } | null;
+        setAssistError(
+          body?.error ?? "Could not load review assistance. Try again.",
+        );
+        setAssistPending(false);
+        return;
+      }
+      const body = (await response.json()) as {
+        assistance: ProjectReviewAssistance;
+      };
+      setAssistance(body.assistance);
+      setAssistPending(false);
+    } catch {
+      setAssistError(
+        "Could not load review assistance. Check your connection and try again.",
+      );
+      setAssistPending(false);
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +85,7 @@ export default function ProjectReviewForm({
           organisationId,
           decision,
           ...(reason.trim() ? { reason: reason.trim() } : {}),
+          ...(assistance ? { prismPayload: assistance } : {}),
         }),
       });
       if (!response.ok) {
@@ -57,6 +99,7 @@ export default function ProjectReviewForm({
       }
       setMessage("Review recorded.");
       setReason("");
+      setAssistance(null);
       submittingRef.current = false;
       setPending(false);
       router.refresh();
@@ -72,6 +115,97 @@ export default function ProjectReviewForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
+      <div className="rounded-lg border border-line bg-surface-subtle p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-semibold text-ink">
+              Review assistance
+            </p>
+            <p className="mt-0.5 text-xs text-muted">
+              Prism checks evidence completeness and drafts a classification.
+              It never approves or rejects a project.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleAssist}
+            disabled={assistPending}
+            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-muted disabled:opacity-60"
+          >
+            {assistPending ? "Checking..." : "Get review assistance"}
+          </button>
+        </div>
+        {assistError ? (
+          <p className="mt-3 rounded-md bg-error-bg px-3 py-2 text-sm text-error">
+            {assistError}
+          </p>
+        ) : null}
+        {assistance ? (
+          <div className="mt-3 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-ink">
+                Draft classification:{" "}
+                {assistance.classification.replaceAll("_", " ")}
+              </span>
+              <span
+                className={`inline-block rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${
+                  assistance.liveModelCall
+                    ? "border-brand/25 bg-brand-soft text-indigo"
+                    : "border-border bg-surface-subtle text-muted"
+                }`}
+              >
+                {assistance.liveModelCall
+                  ? "Live Prism call"
+                  : "Deterministic fallback"}
+              </span>
+            </div>
+            <p className="text-xs text-muted">
+              Suggested recommendation:{" "}
+              {assistance.recommendation.replaceAll("_", " ")} · confidence{" "}
+              {Math.round(assistance.confidence * 100)}% · model{" "}
+              {assistance.modelId}
+              {assistance.prismModelId
+                ? ` · Prism ${assistance.prismModelId}`
+                : ""}{" "}
+              · rubric {assistance.rubricVersion}
+            </p>
+            <p className="text-sm text-ink">{assistance.summary}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">
+                  Evidence rubric
+                </p>
+                <ul className="mt-1 space-y-1 text-xs text-ink">
+                  {assistance.rubric.map((item) => (
+                    <li key={item.key}>
+                      {item.present ? "Present" : "Missing"} · {item.label} (
+                      {item.weight}%)
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">
+                  Flags
+                </p>
+                <ul className="mt-1 space-y-1 text-xs text-ink">
+                  {assistance.flags.map((flag) => (
+                    <li key={flag.question}>
+                      {flag.question}{" "}
+                      <span className="font-medium">{flag.answer}</span> (
+                      {Math.round(flag.probability * 100)}%)
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <p className="text-xs text-muted">
+              Draft assistance only. A human reviewer makes the final decision.
+            </p>
+          </div>
+        ) : null}
+      </div>
+
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label
