@@ -8,7 +8,7 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-3ECF8E?style=for-the-badge&logo=postgresql&logoColor=white)](https://supabase.com)
 [![Drizzle ORM](https://img.shields.io/badge/Drizzle-ORM-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black)](https://orm.drizzle.team)
 [![Better Auth](https://img.shields.io/badge/Better-Auth-7C3AED?style=for-the-badge)](https://www.better-auth.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
@@ -341,7 +341,7 @@ flowchart LR
     F["Pure logic<br/>scoring, attribution, telemetry, cowork"]
   end
   subgraph DATA["Data"]
-    G[("Neon PostgreSQL<br/>39 tables")]
+    G[("Supabase PostgreSQL<br/>45 tables")]
   end
   subgraph SARVAM["Sarvam AI"]
     H["Sarvam 105B + Prism"]
@@ -434,7 +434,7 @@ flowchart TD
 | Framework | Next.js 15 App Router, React 19 | Server components, route handlers and fast pages in one codebase |
 | Language | TypeScript 5.7 | Types across the database, services, API and UI |
 | Styling | Tailwind CSS 4 | Small, consistent UI without a heavy component library |
-| Database | Neon PostgreSQL | Managed Postgres with branching for development |
+| Database | Supabase PostgreSQL | Managed Postgres in Mumbai (`ap-south-1`) with the `pg` driver |
 | ORM | Drizzle ORM | Typed schema and SQL-first migrations |
 | Auth | Better Auth | Email and password sessions with organisation roles |
 | Validation | Zod | One schema for API input, environment and event payloads |
@@ -450,7 +450,7 @@ flowchart TD
 ### Prerequisites
 
 - Node.js 22 or newer
-- A Neon PostgreSQL database, or any PostgreSQL database
+- A Supabase PostgreSQL database, or any PostgreSQL database
 - Optional: a Sarvam API key for live AI features
 - Optional: GitHub OAuth credentials for the GitHub integration
 
@@ -530,8 +530,9 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 
 | Variable | Required | What it is |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string. Required in production. Use the Neon pooled connection string (host contains `-pooler`) |
-| `DATABASE_POOL_MAX` | No | Maximum postgres.js pool connections per instance. Default `5`, capped at `20` |
+| `DATABASE_URL` | Yes | PostgreSQL connection string. Required in production. Use the Supabase transaction pooler connection string (port `6543`, `sslmode=require`) |
+| `DATABASE_POOL_MAX` | No | Maximum `pg` pool connections per instance. Default `5`, capped at `20` |
+| `DATABASE_SSL_CA` | No | Optional PEM certificate for full TLS verification of the Supabase pooler. Without it, the Supabase pooler connection stays encrypted but skips chain verification |
 | `AUTH_SECRET` | Yes | Secret for session signing. Use at least 32 characters. Required in production |
 | `APP_URL` | Yes in production | Public URL of the app, for example `https://your-domain.com`. Defaults to `http://localhost:3000` locally |
 | `ENCRYPTION_KEY` | Yes in production | Key for encrypting integration secrets. Use at least 32 characters. Falls back to `AUTH_SECRET` locally |
@@ -875,16 +876,22 @@ This is the heart of the project.
 - **Deploy order.** Apply migrations before deploying code that reads new columns or tables. Migrations are additive and forward-only: add nullable columns or new tables first, deploy the code, then clean up in a later migration.
 - **Rollback.** Drizzle does not generate down migrations. To undo a change, write a new forward migration that reverses it, or restore from a backup if data was lost.
 
+### Connection and driver
+
+- **Driver.** The app uses Drizzle ORM with the `pg` (node-postgres) driver. `pg` sends each parameterized query in one round trip, which works reliably with Supabase's transaction pooler.
+- **Pooler.** Use the Supabase transaction pooler connection string (port `6543`, `sslmode=require`) for the app runtime. Use the session pooler (port `5432`) for migrations and `pg_dump`/`pg_restore`.
+- **SSL.** The Supabase pooler presents a certificate chain that Node does not trust by default. The client keeps the connection encrypted and skips chain verification for `*.pooler.supabase.com`. Set `DATABASE_SSL_CA` to the Supabase CA certificate PEM to verify the full chain.
+
 ### Backups
 
-- **Neon automatic backups.** Neon keeps automatic backups and point-in-time restore according to your Neon plan. Check the retention window in the Neon console before relying on it.
+- **Supabase automatic backups.** Supabase keeps automatic backups and point-in-time restore according to your Supabase plan. Check the retention window in the Supabase dashboard before relying on it.
 - **Manual backup before a risky migration.** Run `pg_dump "$DATABASE_URL" --format=custom --file=backup-$(date +%Y%m%d-%H%M).dump` before a migration that rewrites or drops data.
-- **Test on a branch.** Create a Neon branch, apply the migration there, and run the app against the branch before touching production.
-- **Restore.** Create a new Neon branch or database from the backup, point `DATABASE_URL` at it, run `npm run db:migrate` to confirm the schema is current, then check `/api/health` and `/status`.
+- **Test on a branch.** Create a Supabase branch or a separate test database, apply the migration there, and run the app against it before touching production.
+- **Restore.** Create a new Supabase branch or database from the backup, point `DATABASE_URL` at it, run `npm run db:migrate` to confirm the schema is current, then check `/api/health` and `/status`.
 
 ### Safe migration checklist
 
-1. Back up production or create a Neon branch.
+1. Back up production or create a Supabase branch.
 2. Run `npm run db:generate` and review the SQL.
 3. Run `npm run db:check`, `npm run typecheck`, `npm run lint` and `npm run test`.
 4. Apply the migration to the branch and test the app.
@@ -988,7 +995,7 @@ This is the heart of the project.
 - **SQL aggregation.** Status changes, referrals, project submissions and retention cohorts are grouped in PostgreSQL instead of loading every row into memory.
 - **Fewer round trips.** The metrics query loads the reference geography (states, cities, colleges) in one round trip instead of three, and the Activation Blueprint loads in parallel with the first query batch.
 - **Shared cache.** `cachedAnalytics` uses a shared cache (`src/lib/shared-cache.ts`) backed by Upstash Redis when configured and an in-process map otherwise. It deduplicates in-flight requests, round-trips `Date` values safely and falls back to the in-process map if Redis is unavailable. Workspace context, `hasSimulatedData`, campaign summaries and activation definitions are cached with short TTLs and invalidated on mutations.
-- **Connection timeout.** The postgres.js pool waits up to 15 seconds to connect (`connectTimeoutSeconds`), which gives cross-region Neon connections more room before failing.
+- **Connection timeout.** The `pg` pool waits up to 15 seconds to connect (`connectTimeoutSeconds`), which gives remote Supabase connections more room before failing.
 - **Slow query logs.** Queries that take longer than `SLOW_QUERY_MS` (default `1000` ms) emit a single-line JSON warning with `event: "slow_query"`, the label and the duration.
 
 ---
@@ -1091,7 +1098,7 @@ npm run test:e2e
 
 The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Set `E2E_PRODUCTION=1` to build once and serve with `next start` instead of the dev server, which is useful for measuring real production behaviour. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
 
-Current test suite: **87 files, 756 tests**.
+Current test suite: **87 files, 757 tests**.
 
 | Test file | What it covers |
 | --- | --- |
