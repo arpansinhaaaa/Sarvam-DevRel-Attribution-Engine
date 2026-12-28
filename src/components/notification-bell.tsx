@@ -197,7 +197,7 @@ export default function NotificationBell({
           id={panelId}
           role="region"
           aria-label={copy.notifications}
-          className="absolute right-0 z-50 mt-2 w-[min(92vw,360px)] rounded-xl border border-border bg-surface p-3 shadow-overlay"
+          className="fixed inset-x-3 top-[4.75rem] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-3 shadow-overlay sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:max-h-none sm:w-[min(92vw,360px)] sm:overflow-visible"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-ink">
@@ -207,7 +207,7 @@ export default function NotificationBell({
               <button
                 type="button"
                 onClick={() => void markAllRead()}
-                className="text-xs font-medium text-(--accent-1) underline underline-offset-2"
+                className="inline-flex min-h-11 items-center text-xs font-medium text-(--accent-1) underline underline-offset-2"
               >
                 {copy.markAllRead}
               </button>
@@ -231,7 +231,7 @@ export default function NotificationBell({
                   <button
                     type="button"
                     onClick={() => void openItem(item)}
-                    className="block w-full rounded-lg px-2 py-2 text-left hover:bg-surface-subtle"
+                    className="block min-h-11 w-full rounded-lg px-2 py-2 text-left hover:bg-surface-subtle"
                   >
                     <span className="flex items-start gap-2">
                       <span
@@ -260,7 +260,7 @@ export default function NotificationBell({
             <Link
               href="/app/notifications"
               onClick={() => setOpen(false)}
-              className="text-xs font-semibold text-(--accent-1) underline underline-offset-2"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-(--accent-1) underline underline-offset-2"
             >
               {copy.viewAllNotifications}
             </Link>
