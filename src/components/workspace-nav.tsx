@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./ui-icons";
 import { buttonSecondary, fieldClass, panelClass } from "./ui-styles";
 import type { UiStrings } from "@/lib/i18n/dictionary";
@@ -212,6 +213,13 @@ export function MobileNav({
   useEffect(() => {
     if (!open) return;
     closeButtonRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
+    function onViewportChange(event: MediaQueryListEvent) {
+      if (event.matches) setOpen(false);
+    }
+    desktopQuery.addEventListener("change", onViewportChange);
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpen(false);
@@ -238,7 +246,11 @@ export function MobileNav({
       }
     }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      desktopQuery.removeEventListener("change", onViewportChange);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [open]);
 
   function closeNav() {
@@ -260,46 +272,49 @@ export function MobileNav({
         <Icon name="menu" size={20} />
       </button>
 
-      {open ? (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <button
-            type="button"
-            aria-label={labels.closeNavigation}
-            onClick={closeNav}
-            className="absolute inset-0 bg-ink/35 backdrop-blur-sm"
-          />
-          <div
-            ref={drawerRef}
-            id="mobile-navigation"
-            role="dialog"
-            aria-modal="true"
-            aria-label={labels.workspace}
-            className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface p-4 shadow-overlay"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-heading text-sm font-semibold text-ink">
-                BuildTrail
-              </span>
+      {open
+        ? createPortal(
+            <div className="fixed inset-0 z-50 md:hidden">
               <button
-                ref={closeButtonRef}
                 type="button"
-                onClick={closeNav}
                 aria-label={labels.closeNavigation}
-                className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                <Icon name="close" size={20} />
-              </button>
-            </div>
-            <div className="mt-4 flex-1 overflow-y-auto">
-              <NavLinks
-                items={items}
-                label={labels.workspace}
-                onNavigate={() => setOpen(false)}
+                onClick={closeNav}
+                className="absolute inset-0 touch-none bg-ink/35 backdrop-blur-sm"
               />
-            </div>
-          </div>
-        </div>
-      ) : null}
+              <div
+                ref={drawerRef}
+                id="mobile-navigation"
+                role="dialog"
+                aria-modal="true"
+                aria-label={labels.workspace}
+                className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface p-4 shadow-overlay"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-heading text-sm font-semibold text-ink">
+                    BuildTrail
+                  </span>
+                  <button
+                    ref={closeButtonRef}
+                    type="button"
+                    onClick={closeNav}
+                    aria-label={labels.closeNavigation}
+                    className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    <Icon name="close" size={20} />
+                  </button>
+                </div>
+                <div className="mt-4 flex-1 touch-pan-y overflow-y-auto overscroll-contain">
+                  <NavLinks
+                    items={items}
+                    label={labels.workspace}
+                    onNavigate={() => setOpen(false)}
+                  />
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

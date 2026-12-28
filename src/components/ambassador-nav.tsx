@@ -17,7 +17,7 @@ export default function AmbassadorNav({
   const pathname = usePathname();
   return (
     <nav
-      className="flex items-center gap-1 text-sm"
+      className="flex flex-wrap items-center gap-1 text-sm"
       aria-label="Ambassador workspace"
     >
       {ITEMS.map((item) => {

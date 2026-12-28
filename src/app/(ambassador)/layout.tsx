@@ -43,16 +43,18 @@ export default async function AmbassadorLayout({
         Skip to content
       </a>
       <header className="sticky top-0 z-30 border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
-          <div className="flex min-w-0 flex-wrap items-center gap-4">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 sm:flex-none">
             <BrandLink href="/ambassador" subtitle={uiStrings.workspace} />
-            <AmbassadorNav
-              labels={{
-                home: uiStrings.home,
-                events: uiStrings.events,
-                profile: uiStrings.profile,
-              }}
-            />
+            <div className="w-full sm:w-auto">
+              <AmbassadorNav
+                labels={{
+                  home: uiStrings.home,
+                  events: uiStrings.events,
+                  profile: uiStrings.profile,
+                }}
+              />
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-ink-muted sm:inline">
