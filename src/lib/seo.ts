@@ -8,6 +8,8 @@ export const GITHUB_REPO_URL =
 
 export const GITHUB_ISSUES_URL = `${GITHUB_REPO_URL}/issues`;
 
+export const CONTACT_URL = "https://www.mrsinhaaaa.in/contact";
+
 export function buildPageMetadata(input: {
   title: string;
   description: string;

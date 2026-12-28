@@ -9,6 +9,7 @@ import { buttonPrimary, buttonSecondary } from "@/components/ui";
 import {
   breadcrumbJsonLd,
   buildPageMetadata,
+  CONTACT_URL,
   faqJsonLd,
   GITHUB_ISSUES_URL,
 } from "@/lib/seo";
@@ -67,7 +68,6 @@ const faq = [
 ] as const;
 
 export default function SupportPage() {
-  const supportEmail = process.env.SUPPORT_EMAIL?.trim();
   return (
     <MarketingShell>
       <JsonLd
@@ -149,25 +149,20 @@ export default function SupportPage() {
             </a>
           </div>
           <div className="rounded-xl border border-border bg-surface p-5">
-            <h3 className="text-base font-semibold text-ink">Email</h3>
-            {supportEmail ? (
-              <>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                  For private questions, email the support address below.
-                </p>
-                <a
-                  href={`mailto:${supportEmail}`}
-                  className="mt-3 inline-block text-sm font-semibold text-(--accent-1) underline underline-offset-2"
-                >
-                  {supportEmail}
-                </a>
-              </>
-            ) : (
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                No support email is configured for this deployment. Use GitHub
-                issues, or set SUPPORT_EMAIL to show an email address here.
-              </p>
-            )}
+            <h3 className="text-base font-semibold text-ink">Contact</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              For private questions or anything that does not fit a public
+              GitHub issue, reach out directly.
+            </p>
+            <a
+              href={CONTACT_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-block text-sm font-semibold text-(--accent-1) underline underline-offset-2"
+            >
+              Contact Us
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </div>
         </div>
       </MarketingSection>
