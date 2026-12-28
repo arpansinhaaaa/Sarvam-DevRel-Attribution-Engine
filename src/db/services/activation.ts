@@ -434,7 +434,9 @@ export async function previewActivationBlueprint(input: {
     db
       .select({
         participantId: canonicalEvents.participantId,
-        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
+        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`.mapWith(
+          (value) => new Date(value),
+        ),
       })
       .from(canonicalEvents)
       .where(

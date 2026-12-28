@@ -220,7 +220,9 @@ export async function getCampaignQualityLab(input: {
       .select({
         campaignId: canonicalEvents.campaignId,
         participantId: canonicalEvents.participantId,
-        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
+        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`.mapWith(
+          (value) => new Date(value),
+        ),
       })
       .from(canonicalEvents)
       .where(
@@ -280,7 +282,9 @@ export async function getCampaignQualityLab(input: {
       .select({
         campaignSourceId: canonicalEvents.campaignSourceId,
         participantId: canonicalEvents.participantId,
-        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
+        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`.mapWith(
+          (value) => new Date(value),
+        ),
       })
       .from(canonicalEvents)
       .where(

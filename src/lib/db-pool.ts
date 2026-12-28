@@ -15,8 +15,8 @@ export const DEFAULT_DATABASE_POOL: DatabasePoolConfig = {
 export const MAX_DATABASE_POOL = 20;
 
 /**
- * Resolves the postgres.js pool settings. Serverless functions should keep
- * `max` small and use the Neon pooled connection string; long-running
+ * Resolves the pg pool settings. Serverless functions should keep `max` small
+ * and use the Supabase transaction pooler connection string; long-running
  * servers can raise `DATABASE_POOL_MAX` up to 20.
  */
 export function resolveDatabasePoolConfig(

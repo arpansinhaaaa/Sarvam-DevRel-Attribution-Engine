@@ -369,7 +369,7 @@ async function computeMetricsForRangeUncached(
   const [
     ambassadorRows,
     eventRows,
-    geographyRows,
+    geographyResult,
     telemetryRow,
     activationBlueprint,
   ] = await Promise.all([
@@ -439,7 +439,7 @@ async function computeMetricsForRangeUncached(
       activationBlueprintPromise,
     ]);
 
-  const geographyRow = geographyRows[0];
+  const geographyRow = geographyResult.rows[0];
   const stateRows = geographyRow?.states ?? [];
   const cityRows = geographyRow?.cities ?? [];
   const collegeRows = geographyRow?.colleges ?? [];
@@ -608,7 +608,9 @@ async function computeMetricsForRangeUncached(
     db
       .select({
         participantId: canonicalEvents.participantId,
-        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
+        firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`.mapWith(
+          (value) => new Date(value),
+        ),
       })
       .from(canonicalEvents)
       .where(
@@ -2294,7 +2296,9 @@ async function getRetentionCohortsUncached(input: {
         db
           .select({
             participantId: canonicalEvents.participantId,
-            lastActivityAt: sql<Date>`max(${canonicalEvents.occurredAt})`,
+            lastActivityAt: sql<Date>`max(${canonicalEvents.occurredAt})`.mapWith(
+              (value) => new Date(value),
+            ),
           })
           .from(canonicalEvents)
           .where(
@@ -2307,7 +2311,9 @@ async function getRetentionCohortsUncached(input: {
         db
           .select({
             participantId: canonicalEvents.participantId,
-            firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`,
+            firstTouchAt: sql<Date>`min(${canonicalEvents.occurredAt})`.mapWith(
+              (value) => new Date(value),
+            ),
           })
           .from(canonicalEvents)
           .where(
