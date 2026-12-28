@@ -23,7 +23,7 @@ import {
   listRecentEvents,
 } from "@/db/services/telemetry";
 import { getServerEnv } from "@/lib/env";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatEventName } from "@/lib/format";
 import {
   deriveIntegrationHealth,
   integrationHealthLabel,
@@ -463,7 +463,7 @@ curl -X POST "${customEndpoint}" \\
                     className="border-b border-line align-top"
                   >
                     <td className="py-2 pr-4 font-medium text-ink">
-                      {event.eventName}
+                      {formatEventName(event.eventName)}
                     </td>
                     <td className="py-2 pr-4 break-all text-xs text-ink-muted">
                       {event.externalEventId}

@@ -7,6 +7,8 @@ import {
   RETENTION_WINDOW_OPTIONS,
   type ActivationPreviewMetrics,
 } from "@/lib/activation-blueprint";
+import { selectClass } from "@/components/ui";
+import { formatEventName } from "@/lib/format";
 
 export type ActivationDefinitionInitial = {
   name: string;
@@ -255,7 +257,7 @@ export default function ActivationDefinitionForm({
                   toggle(requiredEvents, setRequiredEvents, eventName)
                 }
               />
-              {eventName}
+              {formatEventName(eventName)}
             </label>
           ))}
         </div>
@@ -278,7 +280,7 @@ export default function ActivationDefinitionForm({
                   toggle(supportingEvents, setSupportingEvents, eventName)
                 }
               />
-              {eventName}
+              {formatEventName(eventName)}
             </label>
           ))}
         </div>
@@ -300,7 +302,7 @@ export default function ActivationDefinitionForm({
                 event.target.value === "any" ? "any" : "approved",
               )
             }
-            className={inputClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="approved">An approved project submission</option>
             <option value="any">Any project submission</option>
@@ -319,7 +321,7 @@ export default function ActivationDefinitionForm({
             onChange={(event) =>
               setRetentionWindowDays(Number(event.target.value))
             }
-            className={inputClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             {RETENTION_WINDOW_OPTIONS.map((days) => (
               <option key={days} value={days}>
@@ -355,7 +357,7 @@ export default function ActivationDefinitionForm({
                   )
                 }
               />
-              {eventName}
+              {formatEventName(eventName)}
             </label>
           ))}
         </div>
@@ -463,14 +465,14 @@ export default function ActivationDefinitionForm({
           type="button"
           onClick={() => void handlePreview()}
           disabled={previewPending || requiredEvents.length === 0}
-          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
+          className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
         >
           {previewPending ? "Previewing..." : "Preview metrics"}
         </button>
         <button
           type="submit"
           disabled={pending || requiredEvents.length === 0}
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending
             ? mode === "edit"

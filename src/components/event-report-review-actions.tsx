@@ -75,7 +75,7 @@ export default function EventReportReviewActions({
           type="button"
           disabled={pending !== null}
           onClick={() => run("approve")}
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending === "approve" ? "Approving..." : "Approve report"}
         </button>
@@ -83,7 +83,7 @@ export default function EventReportReviewActions({
           type="button"
           disabled={pending !== null}
           onClick={() => run("request_changes")}
-          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
+          className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
         >
           {pending === "request_changes"
             ? "Requesting changes..."
@@ -93,7 +93,7 @@ export default function EventReportReviewActions({
           type="button"
           disabled={pending !== null}
           onClick={() => run("reject")}
-          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
+          className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
         >
           {pending === "reject" ? "Rejecting..." : "Reject report"}
         </button>

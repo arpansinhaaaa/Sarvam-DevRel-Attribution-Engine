@@ -71,7 +71,7 @@ export default function CoworkDraftButton({
           type="button"
           onClick={() => void draft()}
           disabled={pending}
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "CoWork is drafting..." : "Draft with CoWork"}
         </button>
@@ -98,7 +98,7 @@ export default function CoworkDraftButton({
             <button
               type="button"
               onClick={() => void copyDraft()}
-              className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-page"
+              className="min-h-11 rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-page"
             >
               {copied ? "Copied" : "Copy draft"}
             </button>

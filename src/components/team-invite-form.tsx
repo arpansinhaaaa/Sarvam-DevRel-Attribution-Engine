@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import CopyButton from "@/components/copy-button";
 import { TEAM_ROLES, TEAM_ROLE_LABELS } from "@/lib/team";
+import { selectClass } from "@/components/ui";
 
 export default function TeamInviteForm({
   organisationId,
@@ -98,7 +99,7 @@ export default function TeamInviteForm({
             id="team-invite-role"
             value={role}
             onChange={(event) => setRole(event.target.value)}
-            className={inputClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             {TEAM_ROLES.map((value) => (
               <option key={value} value={value}>

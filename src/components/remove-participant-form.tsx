@@ -82,7 +82,7 @@ export default function RemoveParticipantForm({
             type="button"
             onClick={() => remove("delete")}
             disabled={pending !== null}
-            className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            className="min-h-11 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
           >
             {pending === "delete" ? "Deleting..." : "Confirm delete"}
           </button>
@@ -91,7 +91,7 @@ export default function RemoveParticipantForm({
             type="button"
             onClick={() => setConfirmDelete(true)}
             disabled={pending !== null}
-            className="rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+            className="min-h-11 rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
           >
             Delete developer
           </button>

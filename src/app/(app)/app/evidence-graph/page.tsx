@@ -59,14 +59,14 @@ export default async function EvidenceGraphPage({
             actions={
               <Link
                 href="/app/evidence-graph"
-                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 Back to picker
               </Link>
             }
           />
 
-          <section className="grid grid-cols-3 gap-3">
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <StatCard
               label="Nodes"
               value={formatNumber(graph.summary.nodeCount)}
@@ -147,7 +147,7 @@ export default async function EvidenceGraphPage({
                   </div>
                   <Link
                     href={`/app/evidence-graph?participantId=${participant.id}`}
-                    className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
                   >
                     View graph
                   </Link>
@@ -184,7 +184,7 @@ export default async function EvidenceGraphPage({
                   </div>
                   <Link
                     href={`/app/evidence-graph?campaignId=${campaign.id}`}
-                    className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
                   >
                     View graph
                   </Link>

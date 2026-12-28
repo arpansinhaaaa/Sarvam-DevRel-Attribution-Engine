@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { selectClass } from "@/components/ui";
 
 export default function OrganisationSwitcher({
   memberships,
@@ -83,7 +84,7 @@ export default function OrganisationSwitcher({
         value={activeOrganisationId}
         disabled={pending}
         onChange={(event) => handleChange(event.target.value)}
-        className="min-h-11 w-full rounded-control border border-border bg-surface px-2.5 py-2 text-sm text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+        className={`w-full ${selectClass}`}
       >
         {memberships.map((membership) => (
           <option

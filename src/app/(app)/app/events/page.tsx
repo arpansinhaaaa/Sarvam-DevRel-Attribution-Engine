@@ -13,12 +13,15 @@ import {
 import CreateEventForm from "@/components/create-event-form";
 import Pagination from "@/components/pagination";
 import {
+  buttonPrimary,
   EmptyState,
+  fieldClass,
   NoOrganisationState,
   PageHeader,
   SectionCard,
   StatCard,
   StatusBadge,
+  selectClass,
 } from "@/components/ui";
 import { EVENT_STATUSES, EVENT_TYPES, eventTypeLabel } from "@/lib/events";
 import { formatDate } from "@/lib/format";
@@ -131,7 +134,7 @@ export default async function EventsPage({
         actions={
           <Link
             href="/app/events/performance"
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Event type performance
           </Link>
@@ -171,9 +174,9 @@ export default async function EventsPage({
         <form
           action="/app/events"
           method="get"
-          className="flex flex-wrap items-end gap-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
         >
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="event-search"
               className="block text-xs font-medium text-ink"
@@ -186,10 +189,10 @@ export default async function EventsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${fieldClass}`}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="event-status-filter"
               className="block text-xs font-medium text-ink"
@@ -200,7 +203,7 @@ export default async function EventsPage({
               id="event-status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {EVENT_STATUSES.map((value) => (
@@ -210,7 +213,7 @@ export default async function EventsPage({
               ))}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="event-type-filter"
               className="block text-xs font-medium text-ink"
@@ -221,7 +224,7 @@ export default async function EventsPage({
               id="event-type-filter"
               name="eventType"
               defaultValue={eventType ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {EVENT_TYPES.map((type) => (
@@ -231,7 +234,7 @@ export default async function EventsPage({
               ))}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="event-state-filter"
               className="block text-xs font-medium text-ink"
@@ -242,7 +245,7 @@ export default async function EventsPage({
               id="event-state-filter"
               name="stateId"
               defaultValue={stateId ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {states.map((state) => (
@@ -252,7 +255,7 @@ export default async function EventsPage({
               ))}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="event-city-filter"
               className="block text-xs font-medium text-ink"
@@ -263,7 +266,7 @@ export default async function EventsPage({
               id="event-city-filter"
               name="cityId"
               defaultValue={cityId ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {cityOptions.map((city) => (
@@ -273,7 +276,7 @@ export default async function EventsPage({
               ))}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="event-college-filter"
               className="block text-xs font-medium text-ink"
@@ -284,7 +287,7 @@ export default async function EventsPage({
               id="event-college-filter"
               name="collegeId"
               defaultValue={collegeId ?? ""}
-              className="mt-1 max-w-56 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full lg:max-w-56 ${selectClass}`}
             >
               <option value="">All</option>
               {collegeOptions.map((college) => (
@@ -295,7 +298,7 @@ export default async function EventsPage({
             </select>
           </div>
           {campaigns.length > 0 ? (
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="event-campaign-filter"
                 className="block text-xs font-medium text-ink"
@@ -306,7 +309,7 @@ export default async function EventsPage({
                 id="event-campaign-filter"
                 name="campaignId"
                 defaultValue={campaignId ?? ""}
-                className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+                className={`mt-1 w-full ${selectClass}`}
               >
                 <option value="">All</option>
                 {campaigns.map((campaign) => (
@@ -317,10 +320,7 @@ export default async function EventsPage({
               </select>
             </div>
           ) : null}
-          <button
-            type="submit"
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
-          >
+          <button type="submit" className={buttonPrimary}>
             Apply filters
           </button>
         </form>

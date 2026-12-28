@@ -6,6 +6,7 @@ import {
   buttonPrimary,
   buttonSecondary,
   fieldClass,
+  selectClass,
 } from "@/components/ui";
 import { SARVAM_LANGUAGES } from "@/lib/sarvam/languages";
 
@@ -140,7 +141,7 @@ export default function TranslatePanel({
           <select
             value={sourceLanguage}
             onChange={(event) => setSourceLanguage(event.target.value)}
-            className={fieldClass}
+            className={selectClass}
           >
             <option value="auto">Detect language</option>
             {SARVAM_LANGUAGES.map((language) => (
@@ -157,7 +158,7 @@ export default function TranslatePanel({
           <select
             value={targetLanguage}
             onChange={(event) => setTargetLanguage(event.target.value)}
-            className={fieldClass}
+            className={selectClass}
           >
             {SARVAM_LANGUAGES.map((language) => (
               <option key={language.code} value={language.code}>
@@ -173,7 +174,7 @@ export default function TranslatePanel({
           <select
             value={model}
             onChange={(event) => setModel(event.target.value)}
-            className={fieldClass}
+            className={selectClass}
           >
             <option value="auto">Auto (Mayura / Sarvam Translate)</option>
             <option value="mayura:v1">Mayura (short and medium)</option>

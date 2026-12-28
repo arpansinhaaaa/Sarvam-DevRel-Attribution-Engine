@@ -18,7 +18,7 @@ import {
 import { getGitHubConnection } from "@/db/services/github";
 import { listIntegrationsPage } from "@/db/services/integrations";
 import { listRecentEvents } from "@/db/services/telemetry";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatEventName } from "@/lib/format";
 import { isGitHubConfigured } from "@/lib/github";
 import { buildPageHref, parsePagination } from "@/lib/pagination";
 import {
@@ -233,7 +233,7 @@ export default async function IntegrationsPage({
                     className="border-b border-line align-top"
                   >
                     <td className="py-2 pr-4 font-medium text-ink">
-                      {event.eventName}
+                      {formatEventName(event.eventName)}
                     </td>
                     <td className="py-2 pr-4 text-ink-muted">
                       {event.participantName ?? "-"}

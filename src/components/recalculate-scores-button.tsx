@@ -56,7 +56,7 @@ export default function RecalculateScoresButton({
         type="button"
         onClick={handleClick}
         disabled={pending}
-        className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
+        className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
       >
         {pending ? "Recalculating..." : "Store score snapshots"}
       </button>

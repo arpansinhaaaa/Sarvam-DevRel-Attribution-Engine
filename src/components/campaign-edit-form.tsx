@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import VoiceNoteButton from "@/components/voice-note-button";
 import { CAMPAIGN_STATUSES, CAMPAIGN_TYPES } from "@/lib/campaigns";
 import { isoToIstLocalInput, istLocalInputToIso } from "@/lib/format";
+import { selectClass } from "@/components/ui";
 
 export default function CampaignEditForm({
   campaignId,
@@ -133,7 +134,7 @@ export default function CampaignEditForm({
               id="edit-campaign-type"
               value={campaignType}
               onChange={(event) => setCampaignType(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               {CAMPAIGN_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
@@ -152,7 +153,7 @@ export default function CampaignEditForm({
               onChange={(event) =>
                 setActivationDefinitionId(event.target.value)
               }
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">Organisation default</option>
               {activationDefinitions.map((definition) => (
@@ -170,7 +171,7 @@ export default function CampaignEditForm({
               id="edit-campaign-status"
               value={status}
               onChange={(event) => setStatus(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               {CAMPAIGN_STATUSES.map((value) => (
                 <option key={value} value={value}>
@@ -292,7 +293,7 @@ export default function CampaignEditForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Saving..." : "Save changes"}
         </button>

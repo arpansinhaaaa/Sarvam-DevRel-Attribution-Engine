@@ -7,6 +7,7 @@ import {
   type ProjectReviewAssistance,
   type ProjectReviewDecision,
 } from "@/lib/projects";
+import { selectClass } from "@/components/ui";
 
 const DECISION_LABELS: Record<ProjectReviewDecision, string> = {
   start_review: "Start review",
@@ -130,7 +131,7 @@ export default function ProjectReviewForm({
             type="button"
             onClick={handleAssist}
             disabled={assistPending}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-muted disabled:opacity-60"
+            className="min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-muted disabled:opacity-60"
           >
             {assistPending ? "Checking..." : "Get review assistance"}
           </button>
@@ -220,7 +221,7 @@ export default function ProjectReviewForm({
             onChange={(event) =>
               setDecision(event.target.value as ProjectReviewDecision)
             }
-            className={inputClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             {PROJECT_REVIEW_DECISIONS.map((value) => (
               <option key={value} value={value}>
@@ -259,7 +260,7 @@ export default function ProjectReviewForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
+        className="min-h-11 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
       >
         {pending ? "Recording..." : "Record review"}
       </button>

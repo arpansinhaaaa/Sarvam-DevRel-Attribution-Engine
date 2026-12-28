@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { selectCompactClass } from "@/components/ui";
 import type { AmbassadorStatus } from "@/lib/rbac";
 
 const STATUS_OPTIONS: AmbassadorStatus[] = [
@@ -81,7 +82,7 @@ export default function AmbassadorStatusForm({
         onChange={(event) =>
           setStatus(event.target.value as AmbassadorStatus)
         }
-        className="rounded-lg border border-border px-2 py-1 text-xs outline-none transition-colors focus:border-brand"
+        className={selectCompactClass}
       >
         {STATUS_OPTIONS.map((option) => (
           <option key={option} value={option}>
@@ -101,7 +102,7 @@ export default function AmbassadorStatusForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-on-brand disabled:opacity-60"
+        className="min-h-11 rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-on-brand disabled:opacity-60"
       >
         {pending ? "Updating..." : "Update"}
       </button>

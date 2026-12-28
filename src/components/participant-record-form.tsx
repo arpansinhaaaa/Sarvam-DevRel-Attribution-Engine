@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { maskEmail } from "@/lib/consent";
+import { selectClass } from "@/components/ui";
 
 export default function ParticipantRecordForm({
   eventId,
@@ -100,7 +101,7 @@ export default function ParticipantRecordForm({
           id={`${kind}-participant`}
           value={participantId}
           onChange={(event) => setParticipantId(event.target.value)}
-          className={inputClass}
+          className={`mt-1 w-full ${selectClass}`}
         >
           <option value="">New participant</option>
           {participants.map((participant) => (
@@ -156,7 +157,7 @@ export default function ParticipantRecordForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
+        className="min-h-11 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
       >
         {pending
           ? "Recording..."

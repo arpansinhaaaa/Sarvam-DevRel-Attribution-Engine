@@ -6,12 +6,15 @@ import AmbassadorStatusForm from "@/components/ambassador-status-form";
 import InviteAmbassadorForm from "@/components/invite-ambassador-form";
 import Pagination from "@/components/pagination";
 import {
+  buttonPrimary,
   EmptyState,
+  fieldClass,
   NoOrganisationState,
   PageHeader,
   SectionCard,
   StatCard,
   StatusBadge,
+  selectClass,
 } from "@/components/ui";
 import { buildPageHref, parsePagination } from "@/lib/pagination";
 import { canManageAmbassadors } from "@/lib/rbac";
@@ -114,9 +117,9 @@ export default async function AmbassadorsPage({
         <form
           action="/app/ambassadors"
           method="get"
-          className="flex flex-wrap items-end gap-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
         >
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="q"
               className="block text-xs font-medium text-ink"
@@ -129,10 +132,10 @@ export default async function AmbassadorsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${fieldClass}`}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="status-filter"
               className="block text-xs font-medium text-ink"
@@ -143,7 +146,7 @@ export default async function AmbassadorsPage({
               id="status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {STATUS_VALUES.map((value) => (
@@ -153,10 +156,7 @@ export default async function AmbassadorsPage({
               ))}
             </select>
           </div>
-          <button
-            type="submit"
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand transition-colors hover:bg-brand-hover"
-          >
+          <button type="submit" className={buttonPrimary}>
             Apply filters
           </button>
         </form>

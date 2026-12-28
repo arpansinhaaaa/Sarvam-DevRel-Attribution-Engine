@@ -77,7 +77,7 @@ export default function AttributionPanel({
           type="button"
           disabled={pending !== null}
           onClick={() => calculate("first_touch")}
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending === "first_touch"
             ? "Calculating..."
@@ -87,7 +87,7 @@ export default function AttributionPanel({
           type="button"
           disabled={pending !== null}
           onClick={() => calculate("last_touch")}
-          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
+          className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
         >
           {pending === "last_touch"
             ? "Calculating..."

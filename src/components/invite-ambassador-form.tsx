@@ -120,7 +120,7 @@ export default function InviteAmbassadorForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Creating invitation..." : "Create invitation"}
         </button>

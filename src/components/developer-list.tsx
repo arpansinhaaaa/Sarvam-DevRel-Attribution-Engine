@@ -40,13 +40,13 @@ export default function DeveloperList({
           <span className="flex flex-wrap items-center gap-2">
             <Link
               href={`/app/developers/${participant.id}`}
-              className="rounded-control border border-border-strong px-2.5 py-1 text-xs font-medium text-ink-muted hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-2.5 py-1 text-xs font-medium text-ink-muted hover:bg-surface-subtle"
             >
               Profile
             </Link>
             <Link
               href={`/app/journeys?participantId=${participant.id}`}
-              className="rounded-control border border-border-strong px-2.5 py-1 text-xs font-medium text-ink-muted hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-2.5 py-1 text-xs font-medium text-ink-muted hover:bg-surface-subtle"
             >
               View journey
             </Link>

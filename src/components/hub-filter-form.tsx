@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonPrimary, buttonSecondary } from "@/components/ui";
+import { buttonPrimary, buttonSecondary, selectClass } from "@/components/ui";
 import type {
   CampaignOption,
   CityOption,
@@ -54,17 +54,17 @@ export default function HubFilterForm({
     return true;
   });
 
-  const selectClass =
-    "mt-1 min-h-11 rounded-control border border-border bg-surface px-3 py-1.5 text-sm text-ink transition-colors focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  const inputClass =
+    "mt-1 min-h-11 w-full rounded-control border border-border bg-surface px-3 py-1.5 text-sm text-ink transition-colors focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
   const fieldLabelClass = "block text-xs font-semibold text-ink";
 
   return (
     <form
       action={action}
       method="get"
-      className="flex flex-wrap items-end gap-3 rounded-panel border border-line bg-surface p-4 shadow-panel"
+      className="grid grid-cols-1 gap-3 rounded-panel border border-line bg-surface p-4 shadow-panel sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
     >
-      <div>
+      <div className="min-w-0">
         <label htmlFor="filter-preset" className={fieldLabelClass}>
           Date range
         </label>
@@ -72,7 +72,7 @@ export default function HubFilterForm({
           id="filter-preset"
           name="preset"
           defaultValue={dateRange.preset}
-          className={selectClass}
+          className={`mt-1 w-full ${selectClass}`}
         >
           {DATE_RANGE_PRESETS.map((preset) => (
             <option key={preset.value} value={preset.value}>
@@ -81,7 +81,7 @@ export default function HubFilterForm({
           ))}
         </select>
       </div>
-      <div>
+      <div className="min-w-0">
         <label htmlFor="filter-from" className={fieldLabelClass}>
           From (IST)
         </label>
@@ -90,10 +90,10 @@ export default function HubFilterForm({
           name="from"
           type="date"
           defaultValue={dateRange.fromInput}
-          className={selectClass}
+          className={inputClass}
         />
       </div>
-      <div>
+      <div className="min-w-0">
         <label htmlFor="filter-to" className={fieldLabelClass}>
           To (IST)
         </label>
@@ -102,7 +102,7 @@ export default function HubFilterForm({
           name="to"
           type="date"
           defaultValue={dateRange.toInput}
-          className={selectClass}
+          className={inputClass}
         />
       </div>
       {states.length > 0 ? (
@@ -114,7 +114,7 @@ export default function HubFilterForm({
             id="filter-state"
             name="stateId"
             defaultValue={selected.stateId ?? ""}
-            className={selectClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="">All</option>
             {states.map((state) => (
@@ -134,7 +134,7 @@ export default function HubFilterForm({
             id="filter-city"
             name="cityId"
             defaultValue={selected.cityId ?? ""}
-            className={selectClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="">All</option>
             {cityOptions.map((city) => (
@@ -154,7 +154,7 @@ export default function HubFilterForm({
             id="filter-college"
             name="collegeId"
             defaultValue={selected.collegeId ?? ""}
-            className={`${selectClass} max-w-56`}
+            className={`mt-1 w-full lg:max-w-56 ${selectClass}`}
           >
             <option value="">All</option>
             {collegeOptions.map((college) => (
@@ -174,7 +174,7 @@ export default function HubFilterForm({
             id="filter-event-type"
             name="eventType"
             defaultValue={selected.eventType ?? ""}
-            className={selectClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="">All</option>
             {EVENT_TYPES.map((type) => (
@@ -194,7 +194,7 @@ export default function HubFilterForm({
             id="filter-campaign"
             name="campaignId"
             defaultValue={selected.campaignId ?? ""}
-            className={selectClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="">All</option>
             {campaigns.map((campaign) => (
@@ -214,7 +214,7 @@ export default function HubFilterForm({
             id="filter-status"
             name="status"
             defaultValue={selected.status ?? ""}
-            className={selectClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="">All</option>
             {STATUS_OPTIONS.map((status) => (

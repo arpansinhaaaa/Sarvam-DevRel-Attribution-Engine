@@ -91,3 +91,32 @@ export function isoToIstLocalInput(
     parts.find((part) => part.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
+
+const EVENT_NAME_ACRONYMS: Record<string, string> = {
+  api: "API",
+  sdk: "SDK",
+  url: "URL",
+  id: "ID",
+  ai: "AI",
+  csv: "CSV",
+  github: "GitHub",
+};
+
+/**
+ * Turns a stored snake_case event name into readable display text.
+ * Display only: stored values and matching logic stay unchanged.
+ */
+export function formatEventName(value: string | null | undefined): string {
+  if (!value) return "-";
+  const words = value
+    .split("_")
+    .filter(Boolean)
+    .map((word) => EVENT_NAME_ACRONYMS[word.toLowerCase()] ?? word);
+  if (words.length === 0) return value;
+  const first = words[0];
+  const capitalized =
+    first === first.toUpperCase()
+      ? first
+      : first.charAt(0).toUpperCase() + first.slice(1);
+  return [capitalized, ...words.slice(1)].join(" ");
+}

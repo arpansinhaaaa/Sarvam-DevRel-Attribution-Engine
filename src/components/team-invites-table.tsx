@@ -90,7 +90,7 @@ export default function TeamInvitesTable({
                       type="button"
                       disabled={pendingId === invite.id}
                       onClick={() => void revoke(invite)}
-                      className="rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
+                      className="min-h-11 rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
                     >
                       {pendingId === invite.id ? "Revoking..." : "Revoke"}
                     </button>

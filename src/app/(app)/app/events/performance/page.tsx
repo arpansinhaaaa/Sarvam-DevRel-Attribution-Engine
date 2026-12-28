@@ -7,11 +7,14 @@ import {
   listStates,
 } from "@/db/services/geography";
 import {
+  buttonPrimary,
   EmptyState,
+  fieldClass,
   NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
   SectionCard,
+  selectClass,
 } from "@/components/ui";
 import { eventTypeLabel } from "@/lib/events";
 import { formatNumber, formatPercent } from "@/lib/format";
@@ -143,9 +146,9 @@ export default async function EventPerformancePage({
         <form
           action="/app/events/performance"
           method="get"
-          className="flex flex-wrap items-end gap-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
         >
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="perf-from"
               className="block text-xs font-medium text-ink"
@@ -157,10 +160,10 @@ export default async function EventPerformancePage({
               name="from"
               type="date"
               defaultValue={from}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${fieldClass}`}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="perf-to"
               className="block text-xs font-medium text-ink"
@@ -172,10 +175,10 @@ export default async function EventPerformancePage({
               name="to"
               type="date"
               defaultValue={to}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${fieldClass}`}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="perf-state"
               className="block text-xs font-medium text-ink"
@@ -186,7 +189,7 @@ export default async function EventPerformancePage({
               id="perf-state"
               name="stateId"
               defaultValue={stateId ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {states.map((state) => (
@@ -196,7 +199,7 @@ export default async function EventPerformancePage({
               ))}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="perf-city"
               className="block text-xs font-medium text-ink"
@@ -207,7 +210,7 @@ export default async function EventPerformancePage({
               id="perf-city"
               name="cityId"
               defaultValue={cityId ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {cityOptions.map((city) => (
@@ -217,7 +220,7 @@ export default async function EventPerformancePage({
               ))}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="perf-college"
               className="block text-xs font-medium text-ink"
@@ -228,7 +231,7 @@ export default async function EventPerformancePage({
               id="perf-college"
               name="collegeId"
               defaultValue={collegeId ?? ""}
-              className="mt-1 max-w-56 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full lg:max-w-56 ${selectClass}`}
             >
               <option value="">All</option>
               {collegeOptions.map((college) => (
@@ -239,7 +242,7 @@ export default async function EventPerformancePage({
             </select>
           </div>
           {campaigns.length > 0 ? (
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="perf-campaign"
                 className="block text-xs font-medium text-ink"
@@ -250,7 +253,7 @@ export default async function EventPerformancePage({
                 id="perf-campaign"
                 name="campaignId"
                 defaultValue={campaignId ?? ""}
-                className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+                className={`mt-1 w-full ${selectClass}`}
               >
                 <option value="">All</option>
                 {campaigns.map((campaign) => (
@@ -261,7 +264,7 @@ export default async function EventPerformancePage({
               </select>
             </div>
           ) : null}
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="perf-sort"
               className="block text-xs font-medium text-ink"
@@ -272,7 +275,7 @@ export default async function EventPerformancePage({
               id="perf-sort"
               name="sort"
               defaultValue={sort}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -281,10 +284,7 @@ export default async function EventPerformancePage({
               ))}
             </select>
           </div>
-          <button
-            type="submit"
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
-          >
+          <button type="submit" className={buttonPrimary}>
             Apply
           </button>
         </form>

@@ -11,6 +11,7 @@ import type {
   CollegeOption,
   StateOption,
 } from "@/db/services/geography";
+import { selectClass } from "@/components/ui";
 
 export default function CreateEventForm({
   organisationId,
@@ -166,7 +167,7 @@ export default function CreateEventForm({
               id="event-type"
               value={eventType}
               onChange={(event) => setEventType(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               {EVENT_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
@@ -185,7 +186,7 @@ export default function CreateEventForm({
               onChange={(event) =>
                 setFormat(event.target.value as "online" | "offline" | "hybrid")
               }
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="offline">Offline</option>
               <option value="online">Online</option>
@@ -228,7 +229,7 @@ export default function CreateEventForm({
                 setCityId("");
                 setCollegeId("");
               }}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">Not specified</option>
               {states.map((state) => (
@@ -249,7 +250,7 @@ export default function CreateEventForm({
                 setCityId(event.target.value);
                 setCollegeId("");
               }}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">Not specified</option>
               {filteredCities.map((city) => (
@@ -267,7 +268,7 @@ export default function CreateEventForm({
               id="event-college"
               value={collegeId}
               onChange={(event) => setCollegeId(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">Not specified</option>
               {filteredColleges.map((college) => (
@@ -299,7 +300,7 @@ export default function CreateEventForm({
                 id="event-campaign"
                 value={campaignId}
                 onChange={(event) => setCampaignId(event.target.value)}
-                className={inputClass}
+                className={`mt-1 w-full ${selectClass}`}
               >
                 <option value="">No campaign</option>
                 {campaigns.map((campaign) => (
@@ -321,7 +322,7 @@ export default function CreateEventForm({
                 onChange={(event) =>
                   setPrimaryAmbassadorId(event.target.value)
                 }
-                className={inputClass}
+                className={`mt-1 w-full ${selectClass}`}
               >
                 <option value="">DevRel team member (you)</option>
                 {ambassadors.map((ambassador) => (
@@ -404,7 +405,7 @@ export default function CreateEventForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Creating event..." : "Create event"}
         </button>

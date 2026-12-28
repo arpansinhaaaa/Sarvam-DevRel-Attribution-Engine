@@ -36,7 +36,7 @@ export default async function InsightsPage() {
         actions={
           <Link
             href="/app/settings"
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             AI model settings
           </Link>

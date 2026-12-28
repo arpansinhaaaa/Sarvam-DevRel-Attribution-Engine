@@ -19,6 +19,15 @@ export const buttonOnBrand =
 export const fieldClass =
   "block min-h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:bg-surface-subtle disabled:text-ink-muted";
 
+const selectChevron =
+  "bg-[url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235b6472%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E)] bg-[length:16px_16px] bg-[position:right_14px_center] bg-no-repeat";
+
+/** Shared full-size select style. Native behaviour and accessibility stay intact. */
+export const selectClass = `block min-h-11 min-w-0 appearance-none cursor-pointer rounded-control border border-border bg-surface py-2 pl-3 pr-10 text-sm text-ink transition-colors hover:border-brand/40 hover:bg-page focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-ink-muted ${selectChevron}`;
+
+/** Compact select for dense controls such as the language switcher. */
+export const selectCompactClass = `min-h-11 appearance-none cursor-pointer rounded-control border border-border bg-surface py-2 pl-2.5 pr-9 text-xs text-ink transition-colors hover:border-brand/40 hover:bg-page focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-ink-muted ${selectChevron}`;
+
 export const labelClass = "block text-sm font-semibold text-ink";
 
 export const mutedClass = "text-sm leading-relaxed text-ink-muted";

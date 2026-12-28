@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import { selectClass } from "@/components/ui";
+import { formatEventName } from "@/lib/format";
 
 const ACTIONS = [
   { value: "full_journey", label: "Full developer journey (9 events)" },
@@ -114,7 +116,7 @@ export default function SimulatorPanel({
               id="sim-action"
               value={action}
               onChange={(event) => setAction(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               {ACTIONS.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -149,7 +151,7 @@ export default function SimulatorPanel({
                   setCampaignId(event.target.value);
                   setCampaignSourceId("");
                 }}
-                className={inputClass}
+                className={`mt-1 w-full ${selectClass}`}
               >
                 <option value="">No campaign</option>
                 {campaigns.map((campaign) => (
@@ -169,7 +171,7 @@ export default function SimulatorPanel({
                 id="sim-source"
                 value={campaignSourceId}
                 onChange={(event) => setCampaignSourceId(event.target.value)}
-                className={inputClass}
+                className={`mt-1 w-full ${selectClass}`}
               >
                 <option value="">No source</option>
                 {filteredSources.map((source) => (
@@ -189,7 +191,7 @@ export default function SimulatorPanel({
                 id="sim-ambassador"
                 value={ambassadorId}
                 onChange={(event) => setAmbassadorId(event.target.value)}
-                className={inputClass}
+                className={`mt-1 w-full ${selectClass}`}
               >
                 <option value="">No ambassador</option>
                 {ambassadors.map((ambassador) => (
@@ -209,7 +211,7 @@ export default function SimulatorPanel({
                 id="sim-event"
                 value={eventRecordId}
                 onChange={(event) => setEventRecordId(event.target.value)}
-                className={inputClass}
+                className={`mt-1 w-full ${selectClass}`}
               >
                 <option value="">No event</option>
                 {events.map((event) => (
@@ -229,7 +231,7 @@ export default function SimulatorPanel({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Simulating..." : "Run simulation"}
         </button>
@@ -252,7 +254,7 @@ export default function SimulatorPanel({
           <ul className="mt-2 space-y-1 text-xs text-ink-muted">
             {result.events.map((event) => (
               <li key={event.eventId}>
-                {event.eventName} · {event.occurredAt}
+                {formatEventName(event.eventName)} · {event.occurredAt}
               </li>
             ))}
           </ul>

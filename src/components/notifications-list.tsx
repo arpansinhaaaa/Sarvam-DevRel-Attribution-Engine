@@ -138,7 +138,7 @@ export default function NotificationsList({
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <a
                   href={notificationLink(item.type, role)}
-                  className="text-xs font-semibold text-(--accent-1) underline underline-offset-2"
+                  className="inline-flex min-h-11 items-center text-xs font-semibold text-(--accent-1) underline underline-offset-2"
                 >
                   Open
                 </a>
@@ -147,7 +147,7 @@ export default function NotificationsList({
                     type="button"
                     disabled={pendingId === item.id}
                     onClick={() => void markRead(item.id)}
-                    className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
+                    className="min-h-11 rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
                   >
                     {pendingId === item.id ? "Marking..." : "Mark read"}
                   </button>

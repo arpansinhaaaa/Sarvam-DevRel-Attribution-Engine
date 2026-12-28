@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { selectCompactClass } from "@/components/ui";
 import {
   UI_LANGUAGE_COOKIE,
   UI_LOCALES,
@@ -39,7 +40,7 @@ export default function LanguageSwitcher({
         onChange={(event) => change(event.target.value)}
         disabled={pending}
         aria-label={label}
-        className="min-h-11 rounded-control border border-border bg-surface px-2 text-xs text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+        className={selectCompactClass}
       >
         {UI_LOCALES.map((locale) => (
           <option key={locale.code} value={locale.code}>

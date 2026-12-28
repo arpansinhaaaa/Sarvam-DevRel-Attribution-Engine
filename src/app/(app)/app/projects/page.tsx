@@ -2,11 +2,14 @@ import Pagination from "@/components/pagination";
 import ProjectSubmissionForm from "@/components/project-submission-form";
 import ProjectSubmissionsTable from "@/components/project-submissions-table";
 import {
+  buttonPrimary,
   EmptyState,
+  fieldClass,
   NoOrganisationState,
   PageHeader,
   SectionCard,
   StatCard,
+  selectClass,
 } from "@/components/ui";
 import { listCampaigns } from "@/db/services/campaigns";
 import { listEvents, listParticipants } from "@/db/services/events";
@@ -125,9 +128,9 @@ export default async function ProjectsPage({
         <form
           action="/app/projects"
           method="get"
-          className="flex flex-wrap items-end gap-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
         >
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="project-search"
               className="block text-xs font-medium text-ink"
@@ -140,10 +143,10 @@ export default async function ProjectsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${fieldClass}`}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="project-status-filter"
               className="block text-xs font-medium text-ink"
@@ -154,7 +157,7 @@ export default async function ProjectsPage({
               id="project-status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {PROJECT_SUBMISSION_STATUSES.map((value) => (
@@ -164,10 +167,7 @@ export default async function ProjectsPage({
               ))}
             </select>
           </div>
-          <button
-            type="submit"
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
-          >
+          <button type="submit" className={buttonPrimary}>
             Apply filters
           </button>
           {participantId ? (

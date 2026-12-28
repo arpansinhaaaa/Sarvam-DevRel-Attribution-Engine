@@ -25,7 +25,7 @@ export default function CopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className="rounded-lg border border-border-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:bg-page"
+      className="min-h-11 rounded-lg border border-border-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:bg-page"
     >
       {copied ? "Copied" : label}
     </button>

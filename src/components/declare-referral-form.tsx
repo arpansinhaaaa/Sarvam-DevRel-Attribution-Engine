@@ -5,8 +5,8 @@ import { useRef, useState } from "react";
 import {
   Alert,
   buttonPrimary,
-  fieldClass,
   labelClass,
+  selectClass,
 } from "@/components/ui";
 
 export type ReferralOption = {
@@ -110,7 +110,7 @@ export default function DeclareReferralForm({
           id="declared-referrer"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          className={`${fieldClass} mt-1`}
+          className={`mt-1 ${selectClass}`}
         >
           <option value="">Choose an ambassador or developer</option>
           {ambassadors.length > 0 ? (

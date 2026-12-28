@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import CopyButton from "@/components/copy-button";
+import { selectClass } from "@/components/ui";
 
 export default function IntegrationActions({
   integrationId,
@@ -190,7 +191,7 @@ export default function IntegrationActions({
             value={eventName}
             onChange={(event) => setEventName(event.target.value)}
             disabled={!active}
-            className="mt-1 rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand disabled:bg-surface-subtle disabled:text-ink-muted"
+            className={`mt-1 ${selectClass}`}
           >
             {allowedEventNames.map((name) => (
               <option key={name} value={name}>
@@ -203,7 +204,7 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null || !active}
           onClick={sendTest}
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending === "test" ? "Sending..." : "Send test event"}
         </button>
@@ -211,7 +212,7 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null}
           onClick={() => void setStatus(active ? "inactive" : "active")}
-          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
+          className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
         >
           {pending === "activate"
             ? "Activating..."
@@ -225,7 +226,7 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null}
           onClick={rotateSecret}
-          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
+          className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
         >
           {pending === "rotate" ? "Rotating..." : "Rotate secret"}
         </button>
@@ -233,7 +234,7 @@ export default function IntegrationActions({
           type="button"
           disabled={pending !== null}
           onClick={revoke}
-          className="rounded-md border border-error/30 px-3 py-1.5 text-sm font-medium text-error hover:bg-error-bg disabled:opacity-60"
+          className="min-h-11 rounded-md border border-error/30 px-3 py-1.5 text-sm font-medium text-error hover:bg-error-bg disabled:opacity-60"
         >
           {pending === "revoke" ? "Revoking..." : "Revoke integration"}
         </button>

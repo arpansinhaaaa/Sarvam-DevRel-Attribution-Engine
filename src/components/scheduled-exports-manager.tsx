@@ -2,7 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { buttonPrimary, buttonSecondary } from "@/components/ui";
+import {
+  buttonPrimary,
+  buttonSecondary,
+  selectClass,
+} from "@/components/ui";
 import { formatDateTime } from "@/lib/format";
 
 export type ScheduledExportItem = {
@@ -186,7 +190,7 @@ export default function ScheduledExportsManager({
               onChange={(event) =>
                 changeFormat(event.target.value === "json" ? "json" : "csv")
               }
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="csv">CSV</option>
               <option value="json">JSON</option>
@@ -200,7 +204,7 @@ export default function ScheduledExportsManager({
               id="scheduled-dataset"
               value={dataset}
               onChange={(event) => setDataset(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               {optionsForFormat.map((option) => (
                 <option key={option.key} value={option.key}>
@@ -217,7 +221,7 @@ export default function ScheduledExportsManager({
               id="scheduled-frequency"
               value={frequency}
               onChange={(event) => setFrequency(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
@@ -322,7 +326,7 @@ export default function ScheduledExportsManager({
                         type="button"
                         disabled={pendingId === item.id}
                         onClick={() => void remove(item)}
-                        className="rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
+                        className="min-h-11 rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
                       >
                         Delete
                       </button>

@@ -7,6 +7,7 @@ import {
   buttonSecondary,
   fieldClass,
   ProvenanceBadge,
+  selectClass,
 } from "@/components/ui";
 import Markdown from "@/components/markdown";
 import {
@@ -120,7 +121,7 @@ export default function ContentStudioPanel({
           <select
             value={format}
             onChange={(event) => setFormat(event.target.value as ContentFormat)}
-            className={fieldClass}
+            className={selectClass}
           >
             {CONTENT_FORMATS.map((item) => (
               <option key={item.id} value={item.id}>
@@ -136,7 +137,7 @@ export default function ContentStudioPanel({
           <select
             value={tone}
             onChange={(event) => setTone(event.target.value as ContentTone)}
-            className={fieldClass}
+            className={selectClass}
           >
             {CONTENT_TONES.map((item) => (
               <option key={item.id} value={item.id}>
@@ -152,7 +153,7 @@ export default function ContentStudioPanel({
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className={fieldClass}
+            className={selectClass}
           >
             {SARVAM_LANGUAGES.map((item) => (
               <option key={item.code} value={item.code}>

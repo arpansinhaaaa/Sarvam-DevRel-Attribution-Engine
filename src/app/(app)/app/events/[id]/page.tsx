@@ -441,7 +441,7 @@ export default async function EventDetailPage({
                         href={link.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-block rounded border border-line px-2 py-1 text-xs text-ink hover:bg-surface-subtle"
+                        className="inline-flex min-h-11 items-center rounded border border-line px-2 py-1 text-xs text-ink hover:bg-surface-subtle"
                       >
                         {link.label}
                         <span className="sr-only"> (opens in a new tab)</span>

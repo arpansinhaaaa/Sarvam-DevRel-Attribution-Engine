@@ -13,8 +13,10 @@ import {
   buttonSecondary,
   fieldClass,
   labelClass,
+  selectClass,
 } from "@/components/ui";
 import { parseCsv } from "@/lib/csv";
+import { formatEventName } from "@/lib/format";
 import {
   IMPORT_FIELDS,
   MAX_IMPORT_BYTES,
@@ -302,7 +304,7 @@ export default function CsvImportPanel({
                   onChange={(event) =>
                     updateMapping(field.key, event.target.value)
                   }
-                  className={`${fieldClass} mt-1`}
+                  className={`mt-1 ${selectClass}`}
                 >
                   <option value="">Not mapped</option>
                   {headers.map((header) => (
@@ -368,7 +370,7 @@ export default function CsvImportPanel({
                         {item.event.eventId}
                       </td>
                       <td className="px-4 py-3 font-medium text-ink">
-                        {item.event.eventName}
+                        {formatEventName(item.event.eventName)}
                       </td>
                       <td className="px-4 py-3 text-ink-muted">
                         {item.event.occurredAt}

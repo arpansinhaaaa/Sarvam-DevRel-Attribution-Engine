@@ -18,7 +18,7 @@ import {
 } from "@/db/services/github";
 import { listRecentEvents } from "@/db/services/telemetry";
 import { getServerEnv } from "@/lib/env";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatEventName } from "@/lib/format";
 import {
   getGitHubRedirectUri,
   GITHUB_EVENT_NAMES,
@@ -279,7 +279,7 @@ export default async function GitHubIntegrationPage({
                     className="border-b border-line align-top"
                   >
                     <td className="py-2 pr-4 font-medium text-ink">
-                      {event.eventName}
+                      {formatEventName(event.eventName)}
                     </td>
                     <td className="py-2 pr-4 text-ink-muted">
                       {typeof event.metadata.repository === "string"

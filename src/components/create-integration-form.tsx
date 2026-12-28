@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import CopyButton from "@/components/copy-button";
+import { selectClass } from "@/components/ui";
 
 const PROVIDERS = [
   {
@@ -132,7 +133,7 @@ export default function CreateIntegrationForm({
             id="integration-provider"
             value={provider}
             onChange={(event) => setProvider(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+            className={`mt-1 w-full ${selectClass}`}
           >
             {PROVIDERS.map((item) => (
               <option key={item.value} value={item.value}>
@@ -167,7 +168,7 @@ export default function CreateIntegrationForm({
           <button
             type="submit"
             disabled={pending}
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
+            className="min-h-11 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60"
           >
             {pending ? "Creating..." : "Create integration"}
           </button>

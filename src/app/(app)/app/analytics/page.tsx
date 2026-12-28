@@ -79,7 +79,7 @@ export default async function AnalyticsPage({
         actions={
           <Link
             href="/app/reports"
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
+            className="inline-flex min-h-11 items-center rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Weekly report
           </Link>

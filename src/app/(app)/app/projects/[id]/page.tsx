@@ -12,7 +12,7 @@ import {
   getProjectSubmission,
   ProjectNotFoundError,
 } from "@/db/services/projects";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatEventName } from "@/lib/format";
 import { projectStatusLabel } from "@/lib/projects";
 import { canApproveEvents } from "@/lib/rbac";
 import {
@@ -108,7 +108,9 @@ export default async function ProjectDetailPage({
               Event
             </dt>
             <dd className="mt-1 text-ink">
-              {submission.eventName ?? "Not linked"}
+              {submission.eventName
+                ? formatEventName(submission.eventName)
+                : "Not linked"}
             </dd>
           </div>
           <div>

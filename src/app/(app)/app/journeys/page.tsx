@@ -2,7 +2,9 @@ import Link from "next/link";
 import DeveloperList from "@/components/developer-list";
 import {
   Alert,
+  buttonPrimary,
   EmptyState,
+  fieldClass,
   NoOrganisationState,
   PageHeader,
   ProvenanceBadge,
@@ -15,7 +17,7 @@ import {
   JourneyNotFoundError,
   type DeveloperJourney,
 } from "@/db/services/journey";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDateTime, formatEventName, formatNumber } from "@/lib/format";
 import type { JourneyStepCategory } from "@/lib/journey";
 import { firstSearchParam, trimmedSearchParam } from "@/lib/search-params";
 import {
@@ -49,19 +51,19 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
           <span className="flex flex-wrap items-center gap-2">
             <Link
               href={`/app/developers/${participant.id}`}
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Profile
             </Link>
             <Link
               href={`/app/projects?participantId=${participant.id}`}
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Projects
             </Link>
             <Link
               href="/app/journeys"
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               All developers
             </Link>
@@ -130,7 +132,7 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
                     </td>
                     <td className="py-2 pr-4 text-ink">
                       {row.conversionEventName
-                        ? row.conversionEventName.replaceAll("_", " ")
+                        ? formatEventName(row.conversionEventName)
                         : "n/a"}
                     </td>
                     <td className="py-2 text-muted">
@@ -211,7 +213,7 @@ function JourneyView({ journey }: { journey: DeveloperJourney }) {
                     <div>
                       <dt className="inline font-medium">Event: </dt>
                       <dd className="inline">
-                        {step.evidence.eventName.replaceAll("_", " ")}
+                        {formatEventName(step.evidence.eventName)}
                       </dd>
                     </div>
                   ) : null}
@@ -311,8 +313,8 @@ export default async function JourneysPage({
         title="Choose a developer"
         description="Search by name, then open a journey."
       >
-        <form method="get" className="flex flex-wrap items-end gap-2">
-          <div className="min-w-56 flex-1">
+        <form method="get" className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-end">
+          <div className="min-w-0 sm:min-w-56 sm:flex-1">
             <label
               htmlFor="journey-search"
               className="block text-xs font-medium text-ink"
@@ -324,13 +326,10 @@ export default async function JourneysPage({
               name="q"
               defaultValue={rawQuery}
               placeholder="Search developers..."
-              className="mt-1 w-full rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${fieldClass}`}
             />
           </div>
-          <button
-            type="submit"
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
-          >
+          <button type="submit" className={buttonPrimary}>
             Search
           </button>
         </form>

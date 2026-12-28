@@ -76,9 +76,9 @@ export default function EventWorkflowActions({
   }
 
   const buttonClass =
-    "rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60";
+    "min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60";
   const primaryClass =
-    "rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60";
+    "min-h-11 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand disabled:opacity-60";
 
   return (
     <div className="space-y-3">

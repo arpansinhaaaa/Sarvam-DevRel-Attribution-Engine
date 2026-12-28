@@ -2,12 +2,15 @@ import Link from "next/link";
 import CreateCampaignForm from "@/components/create-campaign-form";
 import Pagination from "@/components/pagination";
 import {
+  buttonPrimary,
   EmptyState,
+  fieldClass,
   NoOrganisationState,
   PageHeader,
   SectionCard,
   StatCard,
   StatusBadge,
+  selectClass,
 } from "@/components/ui";
 import {
   getCampaignSummary,
@@ -82,7 +85,7 @@ export default async function CampaignsPage({
         actions={
           <Link
             href="/app/campaigns/quality"
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
+            className="inline-flex min-h-11 items-center rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
           >
             Campaign Quality Lab
           </Link>
@@ -122,9 +125,9 @@ export default async function CampaignsPage({
         <form
           action="/app/campaigns"
           method="get"
-          className="flex flex-wrap items-end gap-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
         >
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="campaign-search"
               className="block text-xs font-medium text-ink"
@@ -137,10 +140,10 @@ export default async function CampaignsPage({
               type="text"
               maxLength={100}
               defaultValue={q}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${fieldClass}`}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="campaign-status-filter"
               className="block text-xs font-medium text-ink"
@@ -151,7 +154,7 @@ export default async function CampaignsPage({
               id="campaign-status-filter"
               name="status"
               defaultValue={status ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {CAMPAIGN_STATUSES.map((value) => (
@@ -161,7 +164,7 @@ export default async function CampaignsPage({
               ))}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="campaign-type-filter"
               className="block text-xs font-medium text-ink"
@@ -172,7 +175,7 @@ export default async function CampaignsPage({
               id="campaign-type-filter"
               name="campaignType"
               defaultValue={campaignType ?? ""}
-              className="mt-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All</option>
               {CAMPAIGN_TYPES.map((type) => (
@@ -182,10 +185,7 @@ export default async function CampaignsPage({
               ))}
             </select>
           </div>
-          <button
-            type="submit"
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
-          >
+          <button type="submit" className={buttonPrimary}>
             Apply filters
           </button>
         </form>

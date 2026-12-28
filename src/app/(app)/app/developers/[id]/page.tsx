@@ -19,7 +19,7 @@ import {
   getParticipantReferrals,
   listReferralOptions,
 } from "@/db/services/referrals";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDateTime, formatEventName, formatNumber } from "@/lib/format";
 import { projectStatusLabel } from "@/lib/projects";
 import { canDeleteData, canManageProgramme } from "@/lib/rbac";
 import {
@@ -87,19 +87,19 @@ export default async function DeveloperProfilePage({
           <span className="flex flex-wrap items-center gap-2">
             <Link
               href={`/app/journeys?participantId=${participant.id}`}
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Journey replay
             </Link>
             <Link
               href={`/app/evidence-graph?participantId=${participant.id}`}
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Evidence graph
             </Link>
             <Link
               href={`/app/projects?participantId=${participant.id}`}
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Projects
             </Link>
@@ -188,7 +188,7 @@ export default async function DeveloperProfilePage({
         actions={
           <Link
             href="/app/referrals"
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Referral graph
           </Link>
@@ -271,7 +271,9 @@ export default async function DeveloperProfilePage({
                 {profile.registrations.map((row) => (
                   <tr key={row.id} className="border-b border-line">
                     <td className="py-2 pr-4 text-ink">
-                      {row.eventName ?? "Event removed"}
+                      {row.eventName
+                        ? formatEventName(row.eventName)
+                        : "Event removed"}
                     </td>
                     <td className="py-2 pr-4 text-ink">
                       {row.campaignName ?? "None"}
@@ -308,7 +310,7 @@ export default async function DeveloperProfilePage({
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-ink">
-                    {event.eventName.replaceAll("_", " ")}
+                    {formatEventName(event.eventName)}
                   </p>
                   <p className="text-xs text-muted">
                     {formatDateTime(event.occurredAt)}
@@ -358,7 +360,7 @@ export default async function DeveloperProfilePage({
                 {profile.eventSummary.map((row) => (
                   <tr key={row.eventName} className="border-b border-line">
                     <td className="py-2 pr-4 text-ink">
-                      {row.eventName.replaceAll("_", " ")}
+                      {formatEventName(row.eventName)}
                     </td>
                     <td className="py-2 pr-4 text-right tabular-nums text-ink">
                       {row.count}

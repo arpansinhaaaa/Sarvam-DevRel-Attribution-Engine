@@ -6,6 +6,7 @@ import {
   buttonPrimary,
   fieldClass,
   ProvenanceBadge,
+  selectClass,
 } from "@/components/ui";
 import { SARVAM_LANGUAGES } from "@/lib/sarvam/languages";
 
@@ -90,7 +91,7 @@ export default function DocumentImportPanel({
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className={fieldClass}
+            className={selectClass}
           >
             {SARVAM_LANGUAGES.map((item) => (
               <option key={item.code} value={item.code}>

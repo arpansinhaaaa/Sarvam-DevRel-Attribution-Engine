@@ -14,6 +14,7 @@ import {
   fieldClass,
   labelClass,
   type BadgeState,
+  selectClass,
 } from "@/components/ui";
 import type {
   ConnectorEventMapping,
@@ -247,7 +248,7 @@ export default function CustomConnectorForm({
             id="custom-template"
             value={templateId}
             onChange={(event) => applyTemplate(event.target.value)}
-            className={`${fieldClass} mt-1`}
+            className={`mt-1 ${selectClass}`}
           >
             <option value="">Start from scratch</option>
             {CONNECTOR_TEMPLATES.map((template) => (
@@ -274,7 +275,7 @@ export default function CustomConnectorForm({
               onChange={(event) =>
                 setAuthType(event.target.value as "signature" | "bearer")
               }
-              className={`${fieldClass} mt-1`}
+              className={`mt-1 ${selectClass}`}
             >
               <option value="signature">Signature (HMAC-SHA256)</option>
               <option value="bearer">Bearer token</option>
@@ -380,7 +381,7 @@ export default function CustomConnectorForm({
                           .value as ConnectorEventMapping["canonicalEventName"],
                       })
                     }
-                    className={`${fieldClass} mt-1`}
+                    className={`mt-1 ${selectClass}`}
                   >
                     {canonicalEventNames.map((name) => (
                       <option key={name} value={name}>

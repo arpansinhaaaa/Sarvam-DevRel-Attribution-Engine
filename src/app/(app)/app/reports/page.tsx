@@ -76,13 +76,13 @@ export default async function ReportsPage() {
           <span className="flex flex-wrap items-center gap-2">
             <Link
               href="/app/reports/print"
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Download PDF
             </Link>
             <Link
               href="/app/integrations/cowork"
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               CoWork setup
             </Link>

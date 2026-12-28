@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { buttonPrimary } from "@/components/ui";
+import { buttonPrimary, selectClass } from "@/components/ui";
 
 type Option = { id: string; name: string };
 type CityOption = Option & { stateId: string };
@@ -119,7 +119,7 @@ export default function AmbassadorProfileForm({
               setCityId("");
               setCollegeId("");
             }}
-            className={inputClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="">Not provided</option>
             {states.map((state) => (
@@ -140,7 +140,7 @@ export default function AmbassadorProfileForm({
               setCityId(event.target.value);
               setCollegeId("");
             }}
-            className={inputClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="">Not provided</option>
             {cityOptions.map((city) => (
@@ -160,7 +160,7 @@ export default function AmbassadorProfileForm({
             id="profile-college"
             value={collegeId}
             onChange={(event) => setCollegeId(event.target.value)}
-            className={inputClass}
+            className={`mt-1 w-full ${selectClass}`}
           >
             <option value="">Not provided</option>
             {collegeOptions.map((college) => (

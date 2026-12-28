@@ -195,13 +195,18 @@ export default function BrandingFields({
                 aria-label={`Use ${preset.name} accent colour`}
                 title={preset.name}
                 onClick={() => handleAccent(preset.value)}
-                className={`size-7 rounded-full border-2 ${
-                  accentColor.toLowerCase() === preset.value
-                    ? "border-ink"
-                    : "border-border"
-                }`}
-                style={{ backgroundColor: preset.value }}
-              />
+                className="inline-flex size-11 items-center justify-center rounded-full"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`size-7 rounded-full border-2 ${
+                    accentColor.toLowerCase() === preset.value
+                      ? "border-ink"
+                      : "border-border"
+                  }`}
+                  style={{ backgroundColor: preset.value }}
+                />
+              </button>
             ))}
           </div>
           {accentError ? (

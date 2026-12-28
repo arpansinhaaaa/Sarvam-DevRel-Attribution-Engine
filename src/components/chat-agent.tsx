@@ -7,6 +7,7 @@ import {
   buttonSecondary,
   fieldClass,
   ProvenanceBadge,
+  selectClass,
 } from "@/components/ui";
 import Markdown from "@/components/markdown";
 import VoiceNoteButton from "@/components/voice-note-button";
@@ -165,7 +166,7 @@ export default function ChatAgent({
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className="min-h-11 rounded-control border border-line bg-surface px-2 py-1.5 text-sm text-ink"
+            className={selectClass}
           >
             {SARVAM_LANGUAGES.map((item) => (
               <option key={item.code} value={item.code}>

@@ -80,7 +80,7 @@ export default async function SettingsPage() {
             {canViewObservabilityDashboard ? (
               <Link
                 href="/app/settings/observability"
-                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 {uiStrings.observability}
               </Link>
@@ -88,7 +88,7 @@ export default async function SettingsPage() {
             {canManageExports ? (
               <Link
                 href="/app/settings/exports"
-                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 {uiStrings.exports}
               </Link>
@@ -96,21 +96,21 @@ export default async function SettingsPage() {
             {canViewTeamMembers ? (
               <Link
                 href="/app/settings/team"
-                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 {uiStrings.team}
               </Link>
             ) : null}
             <Link
               href="/app/settings/activation"
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               {uiStrings.activationDefinitions} ({definitions.length})
             </Link>
             {canViewAudit ? (
               <Link
                 href="/app/settings/audit"
-                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 {uiStrings.auditLog}
               </Link>

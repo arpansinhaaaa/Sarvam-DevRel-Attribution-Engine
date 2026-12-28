@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { buttonPrimary, fieldClass } from "@/components/ui";
+import { buttonPrimary, selectClass } from "@/components/ui";
 
 export type AiModelOption = {
   id: string;
@@ -78,8 +78,6 @@ export default function AiModelPicker({
     }
   }
 
-  const selectClass = `mt-1 ${fieldClass}`;
-
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -94,7 +92,7 @@ export default function AiModelPicker({
             id="ai-primary-model"
             value={primary}
             onChange={(event) => setPrimary(event.target.value)}
-            className={selectClass}
+            className={`mt-1 ${selectClass}`}
           >
             {models.map((model) => (
               <option key={model.id} value={model.id}>
@@ -118,7 +116,7 @@ export default function AiModelPicker({
             id="ai-fallback-model"
             value={fallback}
             onChange={(event) => setFallback(event.target.value)}
-            className={selectClass}
+            className={`mt-1 ${selectClass}`}
           >
             {models.map((model) => (
               <option key={model.id} value={model.id}>

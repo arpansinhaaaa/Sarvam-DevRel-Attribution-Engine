@@ -6,6 +6,7 @@ import {
   NoOrganisationState,
   PageHeader,
   SectionCard,
+  selectClass,
 } from "@/components/ui";
 import { listAuditFilterOptions, listAuditLogs } from "@/db/services/audit";
 import {
@@ -116,7 +117,7 @@ export default async function AuditLogPage({
               id="action"
               name="action"
               defaultValue={filters.action ?? ""}
-              className={fieldClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All actions</option>
               {options.actions.map((action) => (
@@ -134,7 +135,7 @@ export default async function AuditLogPage({
               id="resourceType"
               name="resourceType"
               defaultValue={filters.resourceType ?? ""}
-              className={fieldClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All resources</option>
               {options.resourceTypes.map((type) => (
@@ -152,7 +153,7 @@ export default async function AuditLogPage({
               id="actor"
               name="actor"
               defaultValue={filters.actor ?? ""}
-              className={fieldClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">All actors</option>
               {options.actors.map((actor) => (

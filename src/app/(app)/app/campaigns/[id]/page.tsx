@@ -256,7 +256,7 @@ export default async function CampaignDetailPage({
                       <a
                         href={`/api/tracking/${source.sourceSlug}/qr`}
                         download={`${source.sourceSlug}-qr.png`}
-                        className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
+                        className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
                       >
                         Download QR
                       </a>

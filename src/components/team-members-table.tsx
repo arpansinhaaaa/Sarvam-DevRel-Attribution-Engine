@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TEAM_ROLES, TEAM_ROLE_LABELS, teamRoleLabel } from "@/lib/team";
+import { selectClass } from "@/components/ui";
 
 type Member = {
   id: string;
@@ -169,7 +170,7 @@ export default function TeamMembersTable({
                         onChange={(event) =>
                           void changeRole(member.id, event.target.value)
                         }
-                        className="rounded-lg border border-border px-2 py-1 text-sm"
+                        className={selectClass}
                       >
                         {TEAM_ROLES.map((value) => (
                           <option key={value} value={value}>
@@ -194,7 +195,7 @@ export default function TeamMembersTable({
                             type="button"
                             disabled={pendingId === member.id}
                             onClick={() => void transferOwnership(member)}
-                            className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
+                            className="min-h-11 rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
                           >
                             Make owner
                           </button>
@@ -202,7 +203,7 @@ export default function TeamMembersTable({
                             type="button"
                             disabled={pendingId === member.id}
                             onClick={() => void removeMember(member)}
-                            className="rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
+                            className="min-h-11 rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
                           >
                             Remove
                           </button>

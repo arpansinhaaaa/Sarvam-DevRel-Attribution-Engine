@@ -17,7 +17,7 @@ import {
   blueprintFromRow,
   blueprintSummary,
 } from "@/lib/activation-blueprint";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatEventName } from "@/lib/format";
 import { canConfigureScoring } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import { CANONICAL_EVENT_NAMES } from "@/lib/telemetry";
@@ -47,7 +47,7 @@ export default async function ActivationSettingsPage() {
         actions={
           <Link
             href="/app/settings"
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Back to settings
           </Link>
@@ -173,7 +173,7 @@ export default async function ActivationSettingsPage() {
                   <tbody>
                     {evidence.eventCounts.map((row) => (
                       <tr key={row.eventName} className="border-b border-line">
-                        <td className="py-2 pr-4 text-ink">{row.eventName}</td>
+                        <td className="py-2 pr-4 text-ink">{formatEventName(row.eventName)}</td>
                         <td className="py-2 pr-4 text-right tabular-nums text-ink">
                           {row.count}
                         </td>
@@ -300,7 +300,7 @@ export default async function ActivationSettingsPage() {
                       <td className="py-2">
                         <Link
                           href={`/app/settings/activation/${definition.id}`}
-                          className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
+                          className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-subtle"
                         >
                           Edit
                         </Link>

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import VoiceNoteButton from "@/components/voice-note-button";
 import { CAMPAIGN_TYPES } from "@/lib/campaigns";
 import { istLocalInputToIso } from "@/lib/format";
+import { selectClass } from "@/components/ui";
 
 export default function CreateCampaignForm({
   organisationId,
@@ -115,7 +116,7 @@ export default function CreateCampaignForm({
               id="campaign-type"
               value={campaignType}
               onChange={(event) => setCampaignType(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               {CAMPAIGN_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
@@ -134,7 +135,7 @@ export default function CreateCampaignForm({
               onChange={(event) =>
                 setActivationDefinitionId(event.target.value)
               }
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">Organisation default</option>
               {activationDefinitions.map((definition) => (
@@ -254,7 +255,7 @@ export default function CreateCampaignForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Creating campaign..." : "Create campaign"}
         </button>

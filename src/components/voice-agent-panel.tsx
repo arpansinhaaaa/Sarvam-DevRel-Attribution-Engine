@@ -6,6 +6,7 @@ import {
   buttonPrimary,
   fieldClass,
   ProvenanceBadge,
+  selectClass,
 } from "@/components/ui";
 import Markdown from "@/components/markdown";
 import VoiceNoteButton from "@/components/voice-note-button";
@@ -99,7 +100,7 @@ export default function VoiceAgentPanel({
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className={fieldClass}
+            className={selectClass}
           >
             {SARVAM_LANGUAGES.map((item) => (
               <option key={item.code} value={item.code}>

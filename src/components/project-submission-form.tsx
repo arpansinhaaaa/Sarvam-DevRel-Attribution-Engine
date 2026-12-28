@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { selectClass } from "@/components/ui";
 
 export default function ProjectSubmissionForm({
   organisationId,
@@ -98,7 +99,7 @@ export default function ProjectSubmissionForm({
               required
               value={participantId}
               onChange={(event) => setParticipantId(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">Select a developer</option>
               {participants.map((participant) => (
@@ -116,7 +117,7 @@ export default function ProjectSubmissionForm({
               id="project-campaign"
               value={campaignId}
               onChange={(event) => setCampaignId(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">No campaign</option>
               {campaigns.map((campaign) => (
@@ -134,7 +135,7 @@ export default function ProjectSubmissionForm({
               id="project-event"
               value={eventId}
               onChange={(event) => setEventId(event.target.value)}
-              className={inputClass}
+              className={`mt-1 w-full ${selectClass}`}
             >
               <option value="">No event</option>
               {events.map((event) => (
@@ -203,7 +204,7 @@ export default function ProjectSubmissionForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
         >
           {pending ? "Submitting..." : "Submit project"}
         </button>

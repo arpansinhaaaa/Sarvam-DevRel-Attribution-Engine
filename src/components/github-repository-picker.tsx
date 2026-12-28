@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GitHubRepository } from "@/lib/github";
+import { selectClass } from "@/components/ui";
 
 type LinkedRepository = {
   id: string;
@@ -179,7 +180,7 @@ export default function GitHubRepositoryPicker({
             id="github-participant"
             value={participantId}
             onChange={(event) => setParticipantId(event.target.value)}
-            className="mt-1 w-full max-w-sm rounded-lg border border-border px-3 py-1.5 text-sm outline-none transition-colors focus:border-brand"
+            className={`mt-1 w-full max-w-sm ${selectClass}`}
           >
             <option value="">No developer link</option>
             {participants.map((participant) => (
@@ -201,7 +202,7 @@ export default function GitHubRepositoryPicker({
             <button
               type="button"
               onClick={() => void loadRepositories()}
-              className="rounded-md border border-error/30 bg-surface px-2 py-0.5 text-xs font-medium text-error hover:bg-error-bg"
+              className="min-h-11 rounded-md border border-error/30 bg-surface px-2 py-0.5 text-xs font-medium text-error hover:bg-error-bg"
             >
               Retry
             </button>
@@ -246,7 +247,7 @@ export default function GitHubRepositoryPicker({
                         type="button"
                         disabled={pending !== null}
                         onClick={() => syncRepository(linked)}
-                        className="rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-page disabled:opacity-60"
+                        className="min-h-11 rounded-lg border border-border-strong px-2.5 py-1 text-xs font-medium text-ink hover:bg-page disabled:opacity-60"
                       >
                         {pending === `sync:${linked.id}`
                           ? "Syncing..."
@@ -256,7 +257,7 @@ export default function GitHubRepositoryPicker({
                         type="button"
                         disabled={pending !== null}
                         onClick={() => unlinkRepository(linked)}
-                        className="rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
+                        className="min-h-11 rounded-md border border-error/30 px-2.5 py-1 text-xs font-medium text-error hover:bg-error-bg disabled:opacity-60"
                       >
                         {pending === `unlink:${linked.id}`
                           ? "Unlinking..."
@@ -268,7 +269,7 @@ export default function GitHubRepositoryPicker({
                       type="button"
                       disabled={pending !== null}
                       onClick={() => linkRepository(repo)}
-                      className="rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-on-brand disabled:opacity-60"
+                      className="min-h-11 rounded-lg bg-brand px-2.5 py-1 text-xs font-medium text-on-brand disabled:opacity-60"
                     >
                       {pending === `link:${repo.id}`
                         ? "Linking..."

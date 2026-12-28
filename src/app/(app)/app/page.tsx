@@ -39,7 +39,12 @@ import {
   countProductEvents,
   listRecentEvents,
 } from "@/db/services/telemetry";
-import { formatDateTime, formatNumber, formatPercent } from "@/lib/format";
+import {
+  formatDateTime,
+  formatEventName,
+  formatNumber,
+  formatPercent,
+} from "@/lib/format";
 import {
   blueprintSummary,
   type ActivationBlueprint,
@@ -121,7 +126,7 @@ export default async function AppOverviewPage({
         title="Overview"
         description={`${membership.organisationName} · ${dateRange.label}. Every metric is calculated from stored records; missing telemetry is shown as not connected, never zero.`}
         actions={
-          <>
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <Link href="/app/campaigns" className={buttonPrimary}>
               Create campaign
             </Link>
@@ -134,7 +139,7 @@ export default async function AppOverviewPage({
             <Link href="/app/campaigns/quality" className={buttonSecondary}>
               Compare campaigns
             </Link>
-          </>
+          </div>
         }
       />
 
@@ -544,36 +549,38 @@ async function OverviewMetrics({
               description="Add ambassador locations or event locations to see the India distribution."
             />
           ) : (
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                  <th scope="col" className="py-2 pr-4 font-medium">State / UT</th>
-                  <th scope="col" className="py-2 pr-4 text-right font-medium">
-                    Ambassadors
-                  </th>
-                  <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
-                  <th scope="col" className="py-2 text-right font-medium">Registrations</th>
-                </tr>
-              </thead>
-              <tbody>
-                {topStates.map((state) => (
-                  <tr key={state.stateId} className="border-b border-line">
-                    <td className="py-2 pr-4 text-ink">
-                      {state.stateName}
-                    </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
-                      {state.ambassadors}
-                    </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-ink">
-                      {state.events}
-                    </td>
-                    <td className="py-2 text-right tabular-nums text-ink">
-                      {state.registrations}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
+                    <th scope="col" className="py-2 pr-4 font-medium">State / UT</th>
+                    <th scope="col" className="py-2 pr-4 text-right font-medium">
+                      Ambassadors
+                    </th>
+                    <th scope="col" className="py-2 pr-4 text-right font-medium">Events</th>
+                    <th scope="col" className="py-2 text-right font-medium">Registrations</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {topStates.map((state) => (
+                    <tr key={state.stateId} className="border-b border-line">
+                      <td className="py-2 pr-4 text-ink">
+                        {state.stateName}
+                      </td>
+                      <td className="py-2 pr-4 text-right tabular-nums text-ink">
+                        {state.ambassadors}
+                      </td>
+                      <td className="py-2 pr-4 text-right tabular-nums text-ink">
+                        {state.events}
+                      </td>
+                      <td className="py-2 text-right tabular-nums text-ink">
+                        {state.registrations}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           <p className="mt-3 text-xs text-muted">
             Location not provided: {overview.metrics.geography.unknown.ambassadors}{" "}
@@ -650,7 +657,7 @@ async function OverviewMetrics({
                 <li key={event.id} className="py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium text-ink">
-                      {event.eventName}
+                      {formatEventName(event.eventName)}
                     </span>
                     <span className="text-xs text-muted">
                       {formatDateTime(event.occurredAt)}

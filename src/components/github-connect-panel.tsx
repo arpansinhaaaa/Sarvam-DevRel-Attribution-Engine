@@ -102,7 +102,7 @@ export default function GitHubConnectPanel({
               type="button"
               disabled={pending !== null}
               onClick={disconnect}
-              className="rounded-md border border-error/30 px-3 py-1.5 text-sm font-medium text-error hover:bg-error-bg disabled:opacity-60"
+              className="min-h-11 rounded-md border border-error/30 px-3 py-1.5 text-sm font-medium text-error hover:bg-error-bg disabled:opacity-60"
             >
               {pending === "disconnect" ? "Disconnecting..." : "Disconnect"}
             </button>
@@ -113,7 +113,7 @@ export default function GitHubConnectPanel({
           {configured ? (
             <a
               href={`/api/integrations/github/connect?organisationId=${organisationId}`}
-              className="inline-block rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand"
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand"
             >
               Connect GitHub
             </a>
@@ -141,7 +141,7 @@ GITHUB_CLIENT_SECRET=your_client_secret`}
               type="button"
               disabled={pending !== null}
               onClick={enableDemo}
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
+              className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
             >
               {pending === "demo"
                 ? "Enabling demo mode..."

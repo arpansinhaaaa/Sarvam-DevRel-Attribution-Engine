@@ -10,7 +10,7 @@ import { listCampaigns, listSourceOptions } from "@/db/services/campaigns";
 import { listEvents } from "@/db/services/events";
 import { listAmbassadorOptions } from "@/db/services/geography";
 import { listRecentEvents } from "@/db/services/telemetry";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatEventName } from "@/lib/format";
 import { canManageProgramme } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 
@@ -111,7 +111,7 @@ export default async function SimulatorPage() {
                     className="border-b border-line align-top"
                   >
                     <td className="py-2 pr-4 font-medium text-ink">
-                      {event.eventName}
+                      {formatEventName(event.eventName)}
                     </td>
                     <td className="py-2 pr-4 text-ink-muted">
                       {event.participantName ?? "-"}
