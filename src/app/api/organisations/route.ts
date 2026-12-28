@@ -1,9 +1,13 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
+import { sql as drizzleSql } from "drizzle-orm";
 import { z } from "zod";
+import { getDb } from "@/db";
+import { seedDemoWorkspace } from "@/db/demo-seed";
 import { createOrganisationForUser } from "@/db/services/organisations";
 import { getAuth } from "@/lib/auth";
 import { validateAccentColor, validateLogoDataUrl } from "@/lib/branding";
+import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { TOUR_PENDING_COOKIE } from "@/lib/tour";
 
@@ -14,6 +18,7 @@ const createOrganisationSchema = z.object({
   website: z.string().trim().url().optional().or(z.literal("")),
   logoDataUrl: z.string().optional(),
   accentColor: z.string().optional(),
+  seedDemoData: z.boolean().optional().default(false),
 });
 
 export async function POST(request: Request) {
@@ -78,8 +83,35 @@ export async function POST(request: Request) {
     accentColor,
   });
 
+  let demoDataSeeded = false;
+  if (parsed.data.seedDemoData) {
+    try {
+      const db = getDb();
+      const sql = async (
+        strings: TemplateStringsArray,
+        ...values: unknown[]
+      ) => {
+        const result = await db.execute<Record<string, unknown>>(
+          drizzleSql(strings, ...values),
+        );
+        return result.rows;
+      };
+      await seedDemoWorkspace(sql, {
+        id: organisation.id,
+        slug: organisation.slug,
+        name: parsed.data.name,
+      });
+      demoDataSeeded = true;
+    } catch (error) {
+      logger.error("Demo data seeding failed for new organisation", {
+        organisationId: organisation.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
   const response = NextResponse.json(
-    { id: organisation.id, slug: organisation.slug },
+    { id: organisation.id, slug: organisation.slug, demoDataSeeded },
     { status: 201 },
   );
   // New workspaces show the guided tour once. Existing users never get this

@@ -8,6 +8,7 @@ import { DEFAULT_ACCENT_COLOR } from "@/lib/branding";
 export default function CreateOrganisationForm() {
   const router = useRouter();
   const [name, setName] = useState("");
+  const [seedDemoData, setSeedDemoData] = useState(false);
   const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
   const [accentColor, setAccentColor] = useState(DEFAULT_ACCENT_COLOR);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export default function CreateOrganisationForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
+          seedDemoData,
           ...(logoDataUrl ? { logoDataUrl } : {}),
           ...(accentColor && accentColor !== DEFAULT_ACCENT_COLOR
             ? { accentColor }
@@ -82,6 +84,22 @@ export default function CreateOrganisationForm() {
           className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none transition-colors focus:border-brand"
         />
       </div>
+      <label className="flex min-h-11 items-start gap-2 text-sm text-ink-muted">
+        <input
+          type="checkbox"
+          checked={seedDemoData}
+          onChange={(event) => setSeedDemoData(event.target.checked)}
+          disabled={pending}
+          className="mt-0.5 size-4 accent-brand"
+        />
+        <span>
+          Include demo data
+          <span className="mt-0.5 block text-xs text-ink-muted">
+            Adds sample campaigns, events, ambassadors and developers so you
+            can explore the workspace immediately.
+          </span>
+        </span>
+      </label>
       <BrandingFields
         logoDataUrl={logoDataUrl}
         accentColor={accentColor}
@@ -97,9 +115,13 @@ export default function CreateOrganisationForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
+        className="min-h-11 w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
       >
-        {pending ? "Creating..." : "Create organisation"}
+        {pending
+          ? seedDemoData
+            ? "Creating organisation and demo data..."
+            : "Creating..."
+          : "Create organisation"}
       </button>
     </form>
   );

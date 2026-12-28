@@ -30,6 +30,7 @@ export default function SignupForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [organisationName, setOrganisationName] = useState("");
+  const [seedDemoData, setSeedDemoData] = useState(false);
   const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
   const [accentColor, setAccentColor] = useState(DEFAULT_ACCENT_COLOR);
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -94,6 +95,7 @@ export default function SignupForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: organisationName,
+          seedDemoData,
           ...(logoDataUrl ? { logoDataUrl } : {}),
           ...(accentColor && accentColor !== DEFAULT_ACCENT_COLOR
             ? { accentColor }
@@ -267,6 +269,22 @@ export default function SignupForm({
               onChange={(event) => setOrganisationName(event.target.value)}
               className={inputClass}
             />
+            <label className="mt-4 flex min-h-11 items-start gap-2 text-sm text-ink-muted">
+              <input
+                type="checkbox"
+                checked={seedDemoData}
+                onChange={(event) => setSeedDemoData(event.target.checked)}
+                disabled={pending}
+                className="mt-0.5 size-4 accent-brand"
+              />
+              <span>
+                Include demo data
+                <span className="mt-0.5 block text-xs text-ink-muted">
+                  Adds sample campaigns, events, ambassadors and developers so
+                  you can explore the workspace immediately.
+                </span>
+              </span>
+            </label>
             <div className="mt-4">
               <BrandingFields
                 logoDataUrl={logoDataUrl}
@@ -285,7 +303,9 @@ export default function SignupForm({
           className={`${buttonPrimary} w-full`}
         >
           {pending
-            ? "Creating account..."
+            ? seedDemoData
+              ? "Creating workspace and demo data..."
+              : "Creating account..."
             : invited
               ? "Create account and join"
               : joiningTeam
