@@ -490,7 +490,7 @@ This adds 36 states and union territories, 76 cities and 89 colleges. It is safe
 npm run db:seed-demo -- "Mobrio Studio"
 ```
 
-This creates the demo organisation **Mobrio Studio** with 20 labelled demo ambassadors: 16 active, 2 pending, 1 inactive and 1 suspended.
+This adds 20 labelled demo ambassadors to an existing organisation: 16 active, 2 pending, 1 inactive and 1 suspended. Run it for any organisation by name, or use `--all` to seed every organisation. It is idempotent and safe to run again.
 
 ### 6. Seed the demo programme (optional)
 
@@ -612,7 +612,9 @@ Add the same variables in Vercel under Project Settings, then Environment Variab
 | Database tables | 45 |
 | Migrations | `0000` to `0013` |
 
-Run `npm run db:seed-demo -- "Your organisation name"` for ambassadors and `npm run db:seed-programme -- "Your organisation name"` for the full demo programme. Both are idempotent.
+Run `npm run db:seed-demo -- "Your organisation name"` for ambassadors and `npm run db:seed-programme -- "Your organisation name"` for the full demo programme. Both accept `--all` to seed every organisation and are idempotent.
+
+New workspaces can opt in to the same demo data from the workspace creation form. When the user ticks **Include demo data**, `POST /api/organisations` seeds the ambassadors and the demo programme automatically.
 
 ---
 
