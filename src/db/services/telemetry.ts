@@ -9,6 +9,7 @@ import {
   integrations,
   participants,
 } from "@/db/schema";
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
 import {
   SIMULATED_DATA_CACHE_TTL_MS,
   simulatedDataKey,
@@ -292,9 +293,13 @@ export async function ingestCanonicalEvent(
   input: IngestEventInput,
 ): Promise<{ id: string; created: boolean }> {
   const db = getDb();
-  return db.transaction(async (tx) =>
+  const result = await db.transaction(async (tx) =>
     ingestCanonicalEventInTransaction(tx, input),
   );
+  if (result.created) {
+    await bumpAnalyticsVersion(input.organisationId);
+  }
+  return result;
 }
 
 export type BatchIngestResult = {

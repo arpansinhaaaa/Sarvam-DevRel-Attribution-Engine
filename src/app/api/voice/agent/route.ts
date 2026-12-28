@@ -64,6 +64,9 @@ export async function POST(request: Request) {
   let language = "en-IN";
   let organisationId: string | undefined;
   let speak = true;
+  let pendingFile: Blob | null = null;
+  let pendingFilename = "recording.webm";
+  let pendingText: string | null = null;
 
   if (contentType.includes("multipart/form-data")) {
     const declaredLength = Number(request.headers.get("content-length") ?? "0");
@@ -94,18 +97,13 @@ export async function POST(request: Request) {
     speak = form.get("speak") !== "false";
     const file = form.get("file");
     if (file instanceof Blob) {
-      const stt = await sarvamSpeechToText({
-        file,
-        filename:
-          typeof form.get("filename") === "string" && form.get("filename")
-            ? String(form.get("filename"))
-            : "recording.webm",
-        languageCode: language,
-        model: process.env.SARVAM_STT_MODEL ?? DEFAULT_STT_MODEL_ID,
-      });
-      transcript = stt.transcript;
+      pendingFile = file;
+      pendingFilename =
+        typeof form.get("filename") === "string" && form.get("filename")
+          ? String(form.get("filename"))
+          : "recording.webm";
     } else if (typeof form.get("text") === "string") {
-      transcript = String(form.get("text"));
+      pendingText = String(form.get("text"));
     }
   } else {
     let payload: unknown;
@@ -130,13 +128,6 @@ export async function POST(request: Request) {
     speak = parsed.data.speak !== false;
   }
 
-  if (!transcript.trim()) {
-    return NextResponse.json(
-      { error: "No speech was recognised. Try again or type the message." },
-      { status: 400 },
-    );
-  }
-
   if (organisationId) {
     const access = await getOrganisationAccess(user.id, organisationId);
     if (!access) {
@@ -145,6 +136,25 @@ export async function POST(request: Request) {
         { status: 403 },
       );
     }
+  }
+
+  if (pendingFile) {
+    const stt = await sarvamSpeechToText({
+      file: pendingFile,
+      filename: pendingFilename,
+      languageCode: language,
+      model: process.env.SARVAM_STT_MODEL ?? DEFAULT_STT_MODEL_ID,
+    });
+    transcript = stt.transcript;
+  } else if (pendingText !== null) {
+    transcript = pendingText;
+  }
+
+  if (!transcript.trim()) {
+    return NextResponse.json(
+      { error: "No speech was recognised. Try again or type the message." },
+      { status: 400 },
+    );
   }
 
   try {

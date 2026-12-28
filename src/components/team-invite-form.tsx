@@ -86,6 +86,8 @@ export default function TeamInviteForm({
             required
             maxLength={200}
             placeholder="teammate@company.com"
+            aria-describedby={error ? "team-invite-error" : undefined}
+            aria-invalid={error ? true : undefined}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             className={inputClass}
@@ -118,6 +120,7 @@ export default function TeamInviteForm({
       </div>
       {error ? (
         <p
+          id="team-invite-error"
           role="alert"
           className="rounded-md bg-error-bg px-3 py-2 text-sm text-error"
         >

@@ -7,6 +7,7 @@ import {
   PageHeader,
   SectionCard,
   StatCard,
+  buttonSecondary,
 } from "@/components/ui";
 import { listCampaigns } from "@/db/services/campaigns";
 import { listParticipants } from "@/db/services/events";
@@ -165,6 +166,11 @@ export default async function EvidenceGraphPage({
             <EmptyState
               title="No campaigns yet"
               description="Create a campaign to see its attribution evidence graph."
+              action={
+                <Link href="/app/campaigns" className={buttonSecondary}>
+                  Open campaigns
+                </Link>
+              }
             />
           ) : (
             <ul className="divide-y divide-line">

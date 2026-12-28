@@ -14,6 +14,12 @@ const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
   minute: "2-digit",
 });
 
+const timeFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
 export function formatDate(date: Date | string | null | undefined): string {
@@ -30,6 +36,14 @@ export function formatDateTime(
   const value = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(value.getTime())) return "-";
   return dateTimeFormatter.format(value);
+}
+
+/** Formats a time of day in Asia/Kolkata, e.g. "2:32 pm". */
+export function formatTime(date: Date | string | null | undefined): string {
+  if (!date) return "-";
+  const value = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(value.getTime())) return "-";
+  return timeFormatter.format(value);
 }
 
 export function formatNumber(value: number | null | undefined): string {

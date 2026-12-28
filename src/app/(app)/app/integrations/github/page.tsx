@@ -196,6 +196,7 @@ export default async function GitHubIntegrationPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Linked repositories</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Repository</th>
@@ -264,6 +265,7 @@ export default async function GitHubIntegrationPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Recent GitHub activity</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Event</th>

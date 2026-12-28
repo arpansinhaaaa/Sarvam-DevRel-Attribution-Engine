@@ -92,6 +92,8 @@ export default function PublicRegistrationForm({
           minLength={2}
           maxLength={100}
           autoComplete="name"
+          aria-describedby={error ? "register-error" : undefined}
+          aria-invalid={error ? true : undefined}
           value={name}
           onChange={(event) => setName(event.target.value)}
           className={inputClass}
@@ -110,6 +112,8 @@ export default function PublicRegistrationForm({
           required
           maxLength={200}
           autoComplete="email"
+          aria-describedby={error ? "register-error" : undefined}
+          aria-invalid={error ? true : undefined}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           className={inputClass}
@@ -133,7 +137,11 @@ export default function PublicRegistrationForm({
           </span>
         </label>
       </div>
-      {error ? <Alert tone="danger">{error}</Alert> : null}
+      {error ? (
+        <Alert tone="danger" id="register-error">
+          {error}
+        </Alert>
+      ) : null}
       <button
         type="submit"
         disabled={pending || !consentAccepted}

@@ -110,7 +110,8 @@ export async function listScheduledExports(
     .select(rowSelection)
     .from(scheduledExports)
     .where(eq(scheduledExports.organisationId, organisationId))
-    .orderBy(desc(scheduledExports.createdAt));
+    .orderBy(desc(scheduledExports.createdAt))
+    .limit(100);
 }
 
 export async function createScheduledExport(input: {

@@ -22,6 +22,14 @@ export async function enforceRateLimit(
   );
   return NextResponse.json(
     { error: message },
-    { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retryAfter),
+        "X-RateLimit-Limit": String(limit),
+        "X-RateLimit-Remaining": String(result.remaining),
+        "X-RateLimit-Reset": String(Math.ceil(result.resetAt / 1000)),
+      },
+    },
   );
 }

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   cleanupWorkspace,
   closeDb,
+  db,
   signUpAndCreateWorkspace,
   uniqueEmail,
   uniqueSuffix,
@@ -30,6 +31,9 @@ test.describe("critical UI flows and platform endpoints", () => {
   });
 
   test("health endpoint reports database connectivity", async ({ request }) => {
+    // The health check flags stale cron runs. Clear any leftover test rows so
+    // this test asserts the healthy state on a fresh database.
+    await db()`DELETE FROM cron_runs`;
     const response = await request.get("/api/health");
     expect(response.status()).toBe(200);
     const body = await response.json();

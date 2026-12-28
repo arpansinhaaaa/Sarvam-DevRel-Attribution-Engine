@@ -25,6 +25,7 @@ import {
   getHubOverview,
   getLeaderboards,
   getRetentionCohorts,
+  type HubFilters,
 } from "@/db/services/hub";
 import { buildWeeklyReport } from "@/lib/cowork";
 import { toCsv } from "@/lib/csv";
@@ -269,6 +270,7 @@ type CsvDatasetResult = {
 async function buildCsvDataset(
   organisationId: string,
   dataset: ExportCsvDataset,
+  filters?: HubFilters,
 ): Promise<CsvDatasetResult> {
   const db = getDb();
   switch (dataset) {
@@ -501,7 +503,9 @@ async function buildCsvDataset(
       };
     }
     case "leaderboards": {
-      const { leaderboards } = await getLeaderboards({ organisationId });
+      const { leaderboards } = await getLeaderboards(
+        filters ?? { organisationId },
+      );
       const rows: Array<Array<unknown>> = [];
       for (const board of leaderboards) {
         for (const row of board.rows) {
@@ -544,10 +548,11 @@ async function buildCsvDataset(
       };
     }
     case "weekly-report": {
-      const to = new Date();
-      const from = new Date(to.getTime() - 7 * 86_400_000);
+      const to = filters?.to ?? new Date();
+      const from =
+        filters?.from ?? new Date(to.getTime() - 7 * 86_400_000);
       const [overview, retention, organisationRow] = await Promise.all([
-        getHubOverview({ organisationId, from, to }),
+        getHubOverview(filters ?? { organisationId, from, to }),
         getRetentionCohorts({ organisationId, from, to }),
         db
           .select({ name: organisations.name })
@@ -602,6 +607,7 @@ async function buildCsvDataset(
 export async function exportOrganisationCsv(
   organisationId: string,
   dataset: ExportCsvDataset,
+  filters?: HubFilters,
 ): Promise<{ filename: string; csv: string; rowCount: number }> {
   const db = getDb();
   const [organisation] = await db
@@ -612,7 +618,11 @@ export async function exportOrganisationCsv(
   if (!organisation) {
     throw new OrganisationExportNotFoundError("Organisation not found.");
   }
-  const { headers, rows } = await buildCsvDataset(organisationId, dataset);
+  const { headers, rows } = await buildCsvDataset(
+    organisationId,
+    dataset,
+    filters,
+  );
   return {
     filename: buildCsvFilename(organisation.slug, dataset),
     csv: toCsv(headers, rows),

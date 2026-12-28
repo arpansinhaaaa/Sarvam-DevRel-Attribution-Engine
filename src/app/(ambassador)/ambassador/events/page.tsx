@@ -76,6 +76,7 @@ export default async function AmbassadorEventsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Events you organise</caption>
               <thead>
                 <tr className="border-b border-border text-xs tracking-wide text-ink-muted uppercase">
                   <th scope="col" className="py-2 pr-4 font-medium">Event</th>

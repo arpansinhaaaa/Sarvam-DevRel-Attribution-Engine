@@ -359,6 +359,7 @@ export function IntegrationSetupGuide({
         >
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
+              <caption className="sr-only">Events to send</caption>
               <thead>
                 <tr className="border-y border-line bg-page text-muted">
                   <th scope="col" className="px-4 py-3 font-medium">Event</th>

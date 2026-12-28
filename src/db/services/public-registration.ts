@@ -11,6 +11,7 @@ import {
 import { getCampaignSourceBySlug } from "@/db/services/campaigns";
 import { resolveReferralCode } from "@/db/services/referrals";
 import { ingestCanonicalEvent } from "@/db/services/telemetry";
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
 import {
   DEVELOPER_REGISTRATION_CONSENT_TYPE,
   DEVELOPER_REGISTRATION_POLICY_VERSION,
@@ -203,6 +204,8 @@ export async function registerDeveloper(
 
     return { participantId, created };
   });
+
+  await bumpAnalyticsVersion(source.organisationId);
 
   try {
     await ingestCanonicalEvent({

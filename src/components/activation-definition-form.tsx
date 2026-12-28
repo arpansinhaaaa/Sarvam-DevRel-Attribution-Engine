@@ -210,6 +210,8 @@ export default function ActivationDefinitionForm({
             minLength={2}
             maxLength={100}
             placeholder="e.g. First API call within 30 days"
+            aria-describedby={error ? "activation-error" : undefined}
+            aria-invalid={error ? true : undefined}
             value={name}
             onChange={(event) => setName(event.target.value)}
             className={inputClass}
@@ -374,6 +376,7 @@ export default function ActivationDefinitionForm({
 
       {error ? (
         <p
+          id="activation-error"
           role="alert"
           className="rounded-md bg-error-bg px-3 py-2 text-sm text-error"
         >

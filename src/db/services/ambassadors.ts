@@ -11,6 +11,7 @@ import {
   organisations,
   states,
 } from "@/db/schema";
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
 import {
   AMBASSADOR_ONBOARDING_CONSENT_TYPE,
   AMBASSADOR_ONBOARDING_POLICY_VERSION,
@@ -136,6 +137,7 @@ export async function createAmbassadorInvite(input: {
     return ambassador.id;
   });
 
+  await bumpAnalyticsVersion(input.organisationId);
   return {
     inviteUrl: `${input.appUrl.replace(/\/$/, "")}/invite/${token}`,
     ambassadorId,
@@ -323,6 +325,7 @@ export async function acceptInvite(input: {
       },
     });
 
+    await bumpAnalyticsVersion(invite.organisationId);
     return { ambassadorId: invite.ambassadorId };
   });
 }
@@ -532,6 +535,7 @@ export async function changeAmbassadorStatus(input: {
       },
     });
   });
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 export type AmbassadorProfileDetails = {
@@ -659,6 +663,7 @@ export async function updateAmbassadorProfile(input: {
     resourceType: "ambassador",
     resourceId: input.ambassadorId,
   });
+  await bumpAnalyticsVersion(input.organisationId);
   return getAmbassadorProfile({
     ambassadorId: input.ambassadorId,
     organisationId: input.organisationId,

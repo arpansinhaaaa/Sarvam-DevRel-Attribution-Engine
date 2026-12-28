@@ -358,7 +358,7 @@ export async function runLiveProjectReview(
   } catch (error) {
     logger.warn(
       "Sarvam project review assistance failed; keeping the deterministic draft.",
-      { error },
+      { prismModel, error },
     );
     return null;
   }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DashboardFreshness from "@/components/dashboard-freshness";
 import HubFilterForm from "@/components/hub-filter-form";
 import { QualityBarChart } from "@/components/quality-lab-bars";
 import {
@@ -8,6 +9,7 @@ import {
   PageHeader,
   SectionCard,
   StatCard,
+  buttonSecondary,
 } from "@/components/ui";
 import { getCampaignQualityLab } from "@/db/services/quality-lab";
 import {
@@ -21,6 +23,7 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import {
   resolveHubFilters,
+  searchParamsToQuery,
   searchParamsToRecord,
 } from "@/lib/server/hub-filters";
 
@@ -109,6 +112,11 @@ export default async function CampaignQualityLabPage({
         · {blueprintSummary(lab.blueprint)}
       </p>
 
+      <DashboardFreshness
+        updatedAt={new Date()}
+        refreshHref={`/app/campaigns/quality${searchParamsToQuery(params)}`}
+      />
+
       <Alert tone={lab.comparable ? "info" : "warning"}>
         {lab.comparabilityNote}
       </Alert>
@@ -143,10 +151,16 @@ export default async function CampaignQualityLabPage({
           <EmptyState
             title="No campaigns yet"
             description="Create a campaign and connect a source to compare developer outcomes."
+            action={
+              <Link href="/app/campaigns" className={buttonSecondary}>
+                Open campaigns
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Campaign comparison</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">
@@ -292,6 +306,7 @@ export default async function CampaignQualityLabPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Campaign type comparison</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">
@@ -361,6 +376,7 @@ export default async function CampaignQualityLabPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Source comparison</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">

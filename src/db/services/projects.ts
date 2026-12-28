@@ -15,6 +15,7 @@ import {
   ingestCanonicalEventInTransaction,
   TelemetryValidationError,
 } from "@/db/services/telemetry";
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
 import {
   buildPaginationMeta,
   parsePagination,
@@ -194,6 +195,7 @@ export async function submitProject(input: {
       },
     });
 
+    await bumpAnalyticsVersion(input.organisationId);
     return { id: submission.id };
   });
 }
@@ -294,6 +296,7 @@ export async function reviewProject(input: {
         );
     }
 
+    await bumpAnalyticsVersion(input.organisationId);
     return { id: submission.id, status };
   });
 }

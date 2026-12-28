@@ -154,6 +154,8 @@ export default function CreateEventForm({
               required
               minLength={2}
               maxLength={150}
+              aria-describedby={error ? "event-error" : undefined}
+              aria-invalid={error ? true : undefined}
               value={name}
               onChange={(event) => setName(event.target.value)}
               className={inputClass}
@@ -398,7 +400,11 @@ export default function CreateEventForm({
           </label>
         ) : null}
         {error ? (
-          <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
+          <p
+            id="event-error"
+            role="alert"
+            className="rounded-md bg-error-bg px-3 py-2 text-sm text-error"
+          >
             {error}
           </p>
         ) : null}

@@ -114,6 +114,7 @@ export default function MonthlyTrendChart({
         </summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left text-sm">
+            <caption className="sr-only">Monthly trend data</caption>
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                 <th scope="col" className="py-2 pr-4 font-medium">Month</th>

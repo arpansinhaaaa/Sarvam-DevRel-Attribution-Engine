@@ -179,6 +179,7 @@ export default async function AmbassadorsPage({
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Ambassador directory</caption>
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Name</th>

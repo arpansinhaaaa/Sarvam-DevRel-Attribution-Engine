@@ -74,6 +74,7 @@ export async function POST(request: Request) {
       } catch (error) {
         logger.warn("Team invite acceptance email failed.", {
           organisationId: result.organisationId,
+          requestId: getRequestId(request.headers),
           error: error instanceof Error ? error.message : "Unknown error",
         });
       }

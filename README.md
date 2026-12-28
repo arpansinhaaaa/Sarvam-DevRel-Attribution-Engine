@@ -955,7 +955,7 @@ New workspaces can opt in to the same demo data from the workspace creation form
 
 ## Health and scheduled jobs
 
-- **Health endpoint.** `GET /api/health` returns `200` when the database responds and `503` when it does not. The body includes `status`, `version`, `commit`, `uptimeSeconds`, `timestamp` and `checks.database`. Connection errors are not exposed.
+- **Health endpoint.** `GET /api/health` returns `200` when the database responds and `503` when it does not. The body includes `status`, `version`, `commit`, `uptimeSeconds`, `timestamp` and `checks`. `checks.database` reports connectivity and latency. `checks.cron` reports stale or failed scheduled jobs (`daily` stale after 26 hours, `weekly-reports` stale after 8 days). `checks.integrations` reports aggregate counts of active, failing and waiting integrations without exposing organisation names. `status` is `degraded` when the database is down, a cron job is stale or failed, or an integration has delivery errors. Connection errors are not exposed.
 - **Cron authentication.** Every `/api/cron/*` route requires `Authorization: Bearer <CRON_SECRET>`. Vercel sends this header automatically when `CRON_SECRET` is set. Without the variable the routes return `503`; with a wrong token they return `401`.
 - **Daily job.** `/api/cron/daily` runs at `02:00 UTC` (`07:30 IST`). It stores score snapshots for every organisation, applies the retention policy, then runs any due scheduled exports. Snapshots run first so they include data that cleanup is about to remove.
 - **Weekly reports.** `/api/cron/weekly-reports` runs on Monday at `04:00 UTC` (`09:30 IST`) and builds the grounded weekly report for every organisation, creates in-app notifications and emails the summary when notification emails are enabled.
@@ -966,8 +966,8 @@ New workspaces can opt in to the same demo data from the workspace creation form
 
 ## Logging and error tracking
 
-- **Structured logs.** `src/lib/logger.ts` writes one JSON line per event with `timestamp`, `level`, `message`, `service` and any context fields. Sensitive keys such as `authorization`, `cookie`, `password`, `token`, `apiKey` and `dsn` are redacted, and long strings are truncated.
-- **Request IDs.** `src/middleware.ts` reads or creates an `x-request-id` for every request, forwards it to route handlers and returns it on the response. Route error logs include the same ID so a browser error can be matched to server logs.
+- **Structured logs.** `src/lib/logger.ts` writes one JSON line per event with `timestamp`, `level`, `message`, `service` and any context fields. Sensitive keys such as `authorization`, `cookie`, `password`, `token`, `apiKey` and `dsn` are redacted. Email addresses and phone numbers in messages, context strings and error messages are replaced with `[redacted-email]` and `[redacted-phone]`; dates, UUIDs and timestamps are left intact. Long strings are truncated.
+- **Request IDs.** `src/middleware.ts` reads or creates an `x-request-id` for every request, forwards it to route handlers and returns it on the response. `requestLogger(request)` binds the same ID to route logs, and `onRequestError` in `src/instrumentation.ts` logs unhandled server errors with the request ID, route and method so a browser error can be matched to server logs.
 - **Error tracking.** `src/lib/error-tracking.ts` logs every captured error and forwards it to Sentry through the Sentry envelope HTTP API when `SENTRY_DSN` is set. No Sentry SDK is bundled, so the offline build stays small and works without extra dependencies.
 - **Client errors.** The app error boundary calls `reportClientError`, which posts to the same-origin `POST /api/errors` route. The route is rate-limited, logs the report and forwards it to Sentry. The browser never needs the Sentry DSN or a cross-origin connection.
 - **Error boundaries.** `src/app/error.tsx` covers the root routes, `src/app/global-error.tsx` covers root layout failures with inline styles, and `(app)/error.tsx` and `(ambassador)/error.tsx` keep the workspace shells visible. Every boundary reports the error and offers a retry action.
@@ -1028,6 +1028,19 @@ This is the heart of the project.
 - **Test on a branch.** Create a Supabase branch or a separate test database, apply the migration there, and run the app against it before touching production.
 - **Restore.** Create a new Supabase branch or database from the backup, point `DATABASE_URL` at it, run `npm run db:migrate` to confirm the schema is current, then check `/api/health` and `/status`.
 
+### Backup restore drill
+
+Run this drill once a quarter and after any change to the backup setup. The goal is to prove a backup restores cleanly, not just that it exists.
+
+1. **Take a fresh backup.** Use the session pooler connection string (port `5432`) and run `pg_dump "$DATABASE_URL" --format=custom --file=drill-$(date +%Y%m%d).dump`.
+2. **Restore into a scratch database.** Create an empty database (a Supabase branch or a local Postgres database) and run `pg_restore --no-owner --no-privileges --dbname "$RESTORE_DATABASE_URL" drill-$(date +%Y%m%d).dump`.
+3. **Check the schema.** Point `DATABASE_URL` at the scratch database and run `npm run db:migrate` and `npm run db:check`. Both must succeed with no pending migrations.
+4. **Check the data.** Compare row counts for `organisations`, `users`, `ambassadors`, `events`, `registrations`, `canonical_events` and `audit_logs` against production. Counts should match the backup time.
+5. **Check the app.** Start the app against the scratch database, sign in, open `/app`, `/app/analytics`, `/app/settings/observability` and `/api/health`. Confirm the pages render and the health check reports `status: "ok"`.
+6. **Record the result.** Note the date, backup size, restore duration, row-count comparison and any errors in the operations log. Delete the scratch database when finished.
+
+If any step fails, treat it as a production incident: fix the backup or restore procedure before relying on it.
+
 ### Safe migration checklist
 
 1. Back up production or create a Supabase branch.
@@ -1076,6 +1089,7 @@ This is the heart of the project.
 - **Cron history.** Every cron route records a row in `cron_runs` with job name, status, start and finish time, duration, summary and error. Recording failures never break the cron response.
 - **Alerts.** The evaluator raises a critical alert when the database is unavailable or the latest run of a cron job failed, and a warning when database latency exceeds 1000 ms, an integration has delivery errors, or this instance records more than 10 errors or 5 slow queries in the last hour.
 - **Instance scope.** Recent errors and slow queries are kept in memory per server instance and reset on a cold start. Durable signals come from the database and Sentry.
+- **Runbooks.** Incident response, rollback, cron failures, integration delivery failures, database outages and secret rotation are documented in [`docs/runbooks.md`](docs/runbooks.md).
 
 ---
 
@@ -1361,6 +1375,8 @@ Run these checks after every production deploy:
 5. `npm run db:check` (fails if the schema has changes that are not in a committed migration)
 6. `npm run db:migrate` (applies every migration to the fresh database)
 7. `npm run build`
+
+A separate `security` job runs in report-only mode (`continue-on-error: true`) so findings are visible without blocking deploys: `npm audit --audit-level=high` for dependency advisories and `gitleaks` for committed secrets. `.github/workflows/codeql.yml` runs CodeQL static analysis for JavaScript and TypeScript on pushes, pull requests and a weekly schedule, also in report-only mode.
 
 ### Branch protection
 

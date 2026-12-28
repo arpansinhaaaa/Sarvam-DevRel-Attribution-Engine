@@ -237,6 +237,8 @@ export default function ScheduledExportsManager({
               type="text"
               required
               placeholder="owner@company.com, ops@company.com"
+              aria-describedby={error ? "scheduled-export-error" : undefined}
+              aria-invalid={error ? true : undefined}
               value={recipients}
               onChange={(event) => setRecipients(event.target.value)}
               className={inputClass}
@@ -258,6 +260,7 @@ export default function ScheduledExportsManager({
 
       {error ? (
         <p
+          id="scheduled-export-error"
           role="alert"
           className="rounded-md bg-error-bg px-3 py-2 text-sm text-error"
         >
@@ -278,6 +281,7 @@ export default function ScheduledExportsManager({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
+            <caption className="sr-only">Scheduled exports</caption>
             <thead>
               <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                 <th scope="col" className="py-2 pr-4 font-medium">Dataset</th>

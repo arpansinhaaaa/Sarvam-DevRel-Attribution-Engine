@@ -188,6 +188,8 @@ export default function SignupForm({
             required
             minLength={2}
             autoComplete="name"
+            aria-describedby={error ? "signup-error" : undefined}
+            aria-invalid={error ? true : undefined}
             value={name}
             onChange={(event) => setName(event.target.value)}
             className={inputClass}
@@ -205,6 +207,8 @@ export default function SignupForm({
             type="email"
             required
             autoComplete="email"
+            aria-describedby={error ? "signup-error" : undefined}
+            aria-invalid={error ? true : undefined}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             className={inputClass}
@@ -223,6 +227,8 @@ export default function SignupForm({
             required
             minLength={8}
             autoComplete="new-password"
+            aria-describedby={error ? "signup-error" : undefined}
+            aria-invalid={error ? true : undefined}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             className={inputClass}
@@ -265,6 +271,8 @@ export default function SignupForm({
               type="text"
               required
               minLength={2}
+              aria-describedby={error ? "signup-error" : undefined}
+              aria-invalid={error ? true : undefined}
               value={organisationName}
               onChange={(event) => setOrganisationName(event.target.value)}
               className={inputClass}
@@ -296,7 +304,11 @@ export default function SignupForm({
             </div>
           </div>
         )}
-        {error ? <Alert tone="danger">{error}</Alert> : null}
+        {error ? (
+          <Alert tone="danger" id="signup-error">
+            {error}
+          </Alert>
+        ) : null}
         <button
           type="submit"
           disabled={pending || (invited && !consentAccepted)}

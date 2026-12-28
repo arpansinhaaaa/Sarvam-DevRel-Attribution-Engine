@@ -83,6 +83,8 @@ const GITHUB_API_HEADERS = {
   "User-Agent": "devrel-attribution-engine",
 };
 
+const GITHUB_TIMEOUT_MS = 10_000;
+
 export async function exchangeGitHubCode(input: {
   clientId: string;
   clientSecret: string;
@@ -101,6 +103,7 @@ export async function exchangeGitHubCode(input: {
       code: input.code,
       redirect_uri: input.redirectUri,
     }),
+    signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new Error(`GitHub token exchange failed (${response.status}).`);
@@ -121,6 +124,7 @@ export async function exchangeGitHubCode(input: {
 export async function fetchGitHubUser(token: string): Promise<GitHubUser> {
   const response = await fetch("https://api.github.com/user", {
     headers: { ...GITHUB_API_HEADERS, Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new Error(`GitHub user lookup failed (${response.status}).`);
@@ -146,6 +150,7 @@ export async function fetchGitHubRepositories(
     "https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member",
     {
       headers: { ...GITHUB_API_HEADERS, Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     },
   );
   if (!response.ok) {
@@ -178,6 +183,7 @@ export async function fetchGitHubRepository(
 ): Promise<GitHubRepository> {
   const response = await fetch(`https://api.github.com/repos/${fullName}`, {
     headers: { ...GITHUB_API_HEADERS, Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new Error(`GitHub repository lookup failed (${response.status}).`);
@@ -212,16 +218,19 @@ export async function fetchGitHubActivity(
   fullName: string,
 ): Promise<GitHubActivityItem[]> {
   const headers = { ...GITHUB_API_HEADERS, Authorization: `Bearer ${token}` };
+  const signal = AbortSignal.timeout(GITHUB_TIMEOUT_MS);
   const [commitsRes, pullsRes, releasesRes] = await Promise.all([
     fetch(`https://api.github.com/repos/${fullName}/commits?per_page=10`, {
       headers,
+      signal,
     }),
     fetch(
       `https://api.github.com/repos/${fullName}/pulls?state=all&per_page=10&sort=updated&direction=desc`,
-      { headers },
+      { headers, signal },
     ),
     fetch(`https://api.github.com/repos/${fullName}/releases?per_page=5`, {
       headers,
+      signal,
     }),
   ]);
 

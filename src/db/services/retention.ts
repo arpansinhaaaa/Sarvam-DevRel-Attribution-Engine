@@ -8,6 +8,8 @@ import {
   visitors,
 } from "@/db/schema";
 
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
+
 export type RetentionPolicy = {
   eventDays: number;
   visitorDays: number;
@@ -186,5 +188,6 @@ export async function applyRetentionPolicy(input: {
     return counts;
   });
 
+  await bumpAnalyticsVersion(input.organisationId);
   return { policy, cutoffs, deleted };
 }

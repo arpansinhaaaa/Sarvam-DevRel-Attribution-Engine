@@ -24,6 +24,11 @@ if (!process.env.E2E_BASE_URL) {
   serverEnv.APP_URL = baseURL;
   // Isolate the E2E dev server from a developer's running dev server.
   serverEnv.NEXT_DIST_DIR = ".next-e2e";
+  // The dev server restarts when its heap passes 80% of the limit. A full
+  // E2E run compiles many routes, so give it more headroom in dev mode.
+  if (!isProduction && !serverEnv.NODE_OPTIONS) {
+    serverEnv.NODE_OPTIONS = "--max-old-space-size=6144";
+  }
 }
 
 export default defineConfig({

@@ -84,6 +84,8 @@ export default function ScoreConfigForm({
         <input
           id="score-config-name"
           type="text"
+          aria-describedby={error ? "score-config-error" : undefined}
+          aria-invalid={error ? true : undefined}
           value={name}
           onChange={(event) => setName(event.target.value)}
           maxLength={100}
@@ -92,6 +94,7 @@ export default function ScoreConfigForm({
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">Score factors</caption>
           <thead>
             <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
               <th scope="col" className="py-2 pr-4 font-medium">Factor</th>
@@ -134,7 +137,11 @@ export default function ScoreConfigForm({
         Current total: {total}. Weights are normalised to 100 when saved.
       </p>
       {error ? (
-        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
+        <p
+          id="score-config-error"
+          role="alert"
+          className="rounded-md bg-error-bg px-3 py-2 text-sm text-error"
+        >
           {error}
         </p>
       ) : null}

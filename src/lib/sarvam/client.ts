@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { SARVAM_API_BASE_URL } from "./models";
 
 export class SarvamError extends Error {
@@ -35,20 +36,33 @@ function getApiKey(): string {
 
 const RETRYABLE_STATUS = new Set([429, 503]);
 const MAX_ATTEMPTS = 3;
+const DEFAULT_DEADLINE_MS = 45_000;
 
 async function sarvamRequest<T>(
   path: string,
-  init: RequestInit & { timeoutMs?: number } = {},
+  init: RequestInit & { timeoutMs?: number; deadlineMs?: number } = {},
 ): Promise<T> {
   const apiKey = getApiKey();
   const url = `${SARVAM_API_BASE_URL}${path}`;
   const timeoutMs = init.timeoutMs ?? 30_000;
+  const deadline =
+    Date.now() + (init.deadlineMs ?? Math.max(timeoutMs, DEFAULT_DEADLINE_MS));
   let attempt = 0;
 
   while (true) {
     attempt += 1;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      throw new SarvamError("Sarvam request timed out.", {
+        status: 504,
+        code: "timeout",
+      });
+    }
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(
+      () => controller.abort(),
+      Math.min(timeoutMs, remaining),
+    );
     try {
       const response = await fetch(url, {
         ...init,
@@ -88,9 +102,27 @@ async function sarvamRequest<T>(
             5000,
             Math.max(250, retryAfter * 1000 || 250 * attempt),
           );
+          if (Date.now() + delay >= deadline) {
+            throw new SarvamError("Sarvam request timed out.", {
+              status: 504,
+              code: "timeout",
+            });
+          }
+          logger.debug("Retrying Sarvam request.", {
+            path,
+            status: response.status,
+            attempt,
+          });
           await new Promise((resolve) => setTimeout(resolve, delay));
           continue;
         }
+        logger.warn("Sarvam request failed.", {
+          path,
+          status: response.status,
+          code,
+          requestId,
+          attempt,
+        });
         throw new SarvamError(message, {
           status: response.status,
           code,
@@ -102,9 +134,21 @@ async function sarvamRequest<T>(
     } catch (error) {
       if (error instanceof SarvamError) throw error;
       if (attempt < MAX_ATTEMPTS) {
-        await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
+        const delay = 250 * attempt;
+        if (Date.now() + delay >= deadline) {
+          throw new SarvamError("Sarvam request timed out.", {
+            status: 504,
+            code: "timeout",
+          });
+        }
+        await new Promise((resolve) => setTimeout(resolve, delay));
         continue;
       }
+      logger.warn("Sarvam request error.", {
+        path,
+        attempt,
+        error: error instanceof Error ? error.message : String(error),
+      });
       throw new SarvamError(
         error instanceof Error ? error.message : "Sarvam request failed.",
         { status: 0 },
@@ -126,6 +170,7 @@ export async function sarvamChatCompletion(input: {
   maxTokens?: number;
   temperature?: number;
   timeoutMs?: number;
+  deadlineMs?: number;
 }): Promise<{
   content: string;
   model: string;
@@ -152,6 +197,7 @@ export async function sarvamChatCompletion(input: {
         : {}),
     }),
     timeoutMs: input.timeoutMs,
+    deadlineMs: input.deadlineMs,
   });
 
   const content = body.choices?.[0]?.message?.content?.trim() ?? "";

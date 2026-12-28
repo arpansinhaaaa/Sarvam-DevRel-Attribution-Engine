@@ -152,6 +152,7 @@ export default async function GeographyPage({
       >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
+            <caption className="sr-only">States and union territories</caption>
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                 <th scope="col" className="py-2 pr-4 font-medium">State / UT</th>
@@ -207,6 +208,7 @@ export default async function GeographyPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
+                <caption className="sr-only">Cities</caption>
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                     <th scope="col" className="py-2 pr-4 font-medium">City</th>
@@ -250,6 +252,7 @@ export default async function GeographyPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
+                <caption className="sr-only">Colleges</caption>
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                     <th scope="col" className="py-2 pr-4 font-medium">College</th>

@@ -8,6 +8,7 @@ import {
   ProvenanceBadge,
   SectionCard,
   StatCard,
+  buttonSecondary,
 } from "@/components/ui";
 import { getHubOverview, getRetentionCohorts } from "@/db/services/hub";
 import { buildCoworkPrompt, buildWeeklyReport } from "@/lib/cowork";
@@ -156,10 +157,16 @@ export default async function ReportsPage() {
           <EmptyState
             title="No ambassador activity in the last 7 days"
             description="The report will say so instead of showing zeros for missing telemetry."
+            action={
+              <Link href="/app/analytics" className={buttonSecondary}>
+                Open analytics
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Top ambassadors in this window</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Ambassador</th>
@@ -214,10 +221,16 @@ export default async function ReportsPage() {
           <EmptyState
             title="API telemetry is not connected"
             description="Retention is shown as not connected, not zero."
+            action={
+              <Link href="/app/integrations" className={buttonSecondary}>
+                Connect an integration
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Retention in this window</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Window</th>

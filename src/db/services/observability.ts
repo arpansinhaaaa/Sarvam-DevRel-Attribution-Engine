@@ -10,6 +10,12 @@ import {
   deriveIntegrationHealth,
   type IntegrationHealthStatus,
 } from "@/lib/integration-health";
+import {
+  evaluateCronHealth,
+  evaluateIntegrationHealth,
+  type CronHealth,
+  type IntegrationHealthSummary,
+} from "@/lib/health-checks";
 import { logger } from "@/lib/logger";
 import {
   getRecentErrors,
@@ -164,5 +170,31 @@ export async function getObservabilitySnapshot(
     recentErrors,
     recentSlowQueries,
     alerts,
+  };
+}
+
+/**
+ * System-level checks for the public health endpoint: cron staleness and
+ * aggregate integration delivery health. Never returns organisation names.
+ */
+export async function getSystemHealthChecks(): Promise<{
+  cron: CronHealth;
+  integrations: IntegrationHealthSummary;
+}> {
+  const db = getDb();
+  const [cronRuns, integrationRows] = await Promise.all([
+    listRecentCronRuns(50),
+    db
+      .select({
+        status: integrations.status,
+        lastEventAt: integrations.lastEventAt,
+        failureCount: integrations.failureCount,
+        lastErrorAt: integrations.lastErrorAt,
+      })
+      .from(integrations),
+  ]);
+  return {
+    cron: evaluateCronHealth(cronRuns),
+    integrations: evaluateIntegrationHealth(integrationRows),
   };
 }

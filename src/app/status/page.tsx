@@ -68,6 +68,7 @@ export default async function StatusPage() {
       <MarketingSection eyebrow="Components" title="Current health">
         <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           <table className="w-full text-left text-sm">
+            <caption className="sr-only">Current health</caption>
             <thead>
               <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                 <th scope="col" className="px-4 py-3 font-medium">Component</th>

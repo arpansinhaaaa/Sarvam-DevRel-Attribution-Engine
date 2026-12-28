@@ -1,3 +1,5 @@
+import { logger, type Logger } from "@/lib/logger";
+
 export const REQUEST_ID_HEADER = "x-request-id";
 
 const VALID_REQUEST_ID = /^[A-Za-z0-9._-]{1,128}$/;
@@ -23,4 +25,12 @@ export function getRequestId(headers: Headers): string {
     return existing;
   }
   return createRequestId();
+}
+
+/**
+ * Returns a logger bound to the request id so every log line from a route
+ * handler can be correlated with the response header.
+ */
+export function requestLogger(request: Request): Logger {
+  return logger.child({ requestId: getRequestId(request.headers) });
 }

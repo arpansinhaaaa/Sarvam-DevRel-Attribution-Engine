@@ -115,6 +115,8 @@ export default function LoginForm({
             type="email"
             required
             autoComplete="email"
+            aria-describedby={error ? "login-error" : undefined}
+            aria-invalid={error ? true : undefined}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             className={inputClass}
@@ -140,12 +142,18 @@ export default function LoginForm({
             type="password"
             required
             autoComplete="current-password"
+            aria-describedby={error ? "login-error" : undefined}
+            aria-invalid={error ? true : undefined}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             className={inputClass}
           />
         </div>
-        {error ? <Alert tone="danger">{error}</Alert> : null}
+        {error ? (
+          <Alert tone="danger" id="login-error">
+            {error}
+          </Alert>
+        ) : null}
         <button
           type="submit"
           disabled={pending}

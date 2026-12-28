@@ -6,6 +6,7 @@ import {
   integrations,
   participants,
 } from "@/db/schema";
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import {
   buildDemoGitHubActivity,
@@ -339,6 +340,7 @@ export async function linkGitHubRepository(input: {
         demo: input.repository.isDemo,
       },
     });
+    await bumpAnalyticsVersion(input.organisationId);
     return { id: repo.id };
   });
 }
@@ -373,6 +375,7 @@ export async function unlinkGitHubRepository(input: {
       metadata: {},
     });
   });
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 function activityToCanonical(input: {

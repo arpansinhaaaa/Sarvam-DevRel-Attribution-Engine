@@ -1,3 +1,5 @@
+import { logger } from "@/lib/logger";
+
 type Bucket = { count: number; resetAt: number };
 
 const buckets = new Map<string, Bucket>();
@@ -31,6 +33,17 @@ function checkInMemory(
   };
 }
 
+const UPSTASH_TIMEOUT_MS = 1_500;
+const UPSTASH_WARNING_INTERVAL_MS = 60_000;
+let lastUpstashWarningAt = 0;
+
+function warnUpstashFallback(): void {
+  const now = Date.now();
+  if (now - lastUpstashWarningAt < UPSTASH_WARNING_INTERVAL_MS) return;
+  lastUpstashWarningAt = now;
+  logger.warn("Upstash rate limit unavailable; using in-memory fallback.");
+}
+
 const UPSTASH_SCRIPT = `
 local current = redis.call("INCR", KEYS[1])
 if current == 1 then
@@ -62,6 +75,7 @@ async function checkUpstash(
         String(windowMs),
       ]),
       cache: "no-store",
+      signal: AbortSignal.timeout(UPSTASH_TIMEOUT_MS),
     });
     if (!response.ok) return null;
     const body = (await response.json()) as { result?: unknown };
@@ -96,6 +110,7 @@ export async function checkRateLimit(
   if (url && token) {
     const result = await checkUpstash(url, token, key, limit, windowMs, now);
     if (result) return result;
+    warnUpstashFallback();
   }
   return checkInMemory(key, limit, windowMs, now);
 }
@@ -113,6 +128,11 @@ export function resetRateLimitStore(): void {
   buckets.clear();
 }
 
+/**
+ * Prefers x-real-ip, which Vercel sets to the client IP. When it is absent,
+ * uses the last non-empty x-forwarded-for entry, which is the value added by
+ * the closest trusted proxy. The first entry can be spoofed by the client.
+ */
 export function clientIpFromHeaders(headers: Headers): string {
   const realIp = headers.get("x-real-ip")?.trim();
   if (realIp) {

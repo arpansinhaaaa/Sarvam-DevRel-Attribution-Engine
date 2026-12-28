@@ -5,15 +5,25 @@ export type ParsedCsv = {
   truncated: boolean;
 };
 
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const PLAIN_NUMBER = /^-?\d+(\.\d+)?$/;
+
 /** Escapes one value for CSV output. Quotes fields with commas or newlines. */
 export function escapeCsvField(value: unknown): string {
   if (value === null || value === undefined) return "";
-  const text =
+  let text =
     value instanceof Date
       ? value.toISOString()
       : typeof value === "object"
         ? JSON.stringify(value)
         : String(value);
+  if (
+    typeof value === "string" &&
+    FORMULA_PREFIX.test(text) &&
+    !PLAIN_NUMBER.test(text)
+  ) {
+    text = `'${text}`;
+  }
   if (/[",\r\n]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }

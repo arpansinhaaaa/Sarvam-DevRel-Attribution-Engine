@@ -11,6 +11,8 @@ import {
   referralRelationships,
 } from "@/db/schema";
 
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
+
 export type ParticipantRemovalMode = "delete" | "anonymise";
 
 export class ParticipantRemovalError extends Error {
@@ -165,5 +167,6 @@ export async function removeParticipant(input: {
     });
   });
 
+  await bumpAnalyticsVersion(input.organisationId);
   return { mode: input.mode, participantId: input.participantId };
 }

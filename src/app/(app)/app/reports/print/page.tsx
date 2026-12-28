@@ -193,6 +193,7 @@ export default async function PrintReportPage() {
           ) : (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full border-collapse text-xs">
+                <caption className="sr-only">Campaign comparison</caption>
                 <thead>
                   <tr className="border-b border-border text-[10px] tracking-wide text-ink-muted uppercase">
                     <th scope="col" className="py-2 pr-3 text-left font-semibold">

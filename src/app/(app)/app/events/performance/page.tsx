@@ -8,6 +8,7 @@ import {
 } from "@/db/services/geography";
 import {
   buttonPrimary,
+  buttonSecondary,
   EmptyState,
   fieldClass,
   NoOrganisationState,
@@ -298,10 +299,16 @@ export default async function EventPerformancePage({
           <EmptyState
             title="No official events in this range"
             description="Approve or complete an event, then record registrations and attendance to see the matrix."
+            action={
+              <Link href="/app/events" className={buttonSecondary}>
+                Open events
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Performance matrix</caption>
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Event type</th>
@@ -419,6 +426,7 @@ export default async function EventPerformancePage({
         >
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Monthly trend by event type</caption>
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Event type</th>

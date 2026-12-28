@@ -145,11 +145,13 @@ export function MetricCard({
   icon,
   value,
   detail,
+  hint,
 }: {
   label: string;
   icon: string;
   value: ReactNode | null;
   detail?: ReactNode;
+  hint?: string;
 }) {
   const missing = value === null || value === undefined;
   return (
@@ -159,9 +161,21 @@ export function MetricCard({
       <div className="grid size-9 shrink-0 place-items-center">
         <Icon name={icon} size={20} tone={missing ? "gray" : undefined} />
       </div>
-      <h2 className="mt-2.5 font-sans text-sm font-semibold leading-tight text-ink">
-        {label}
-      </h2>
+      <div className="mt-2.5 flex items-start justify-between gap-2">
+        <h2 className="font-sans text-sm font-semibold leading-tight text-ink">
+          {label}
+        </h2>
+        {hint ? (
+          <span
+            role="img"
+            aria-label={hint}
+            title={hint}
+            className="mt-0.5 inline-flex shrink-0 cursor-help text-ink-muted"
+          >
+            <Icon name="info" size={14} tone="gray" />
+          </span>
+        ) : null}
+      </div>
       <div className="mt-1.5 flex min-h-8 flex-1 items-center">
         {missing ? (
           <Badge state="neutral" />
@@ -253,13 +267,16 @@ const ALERT_TONES: Record<string, string> = {
 
 export function Alert({
   tone = "info",
+  id,
   children,
 }: {
   tone?: "info" | "warning" | "success" | "danger";
+  id?: string;
   children: ReactNode;
 }) {
   return (
     <div
+      id={id}
       role={tone === "danger" ? "alert" : undefined}
       className={`rounded-control border px-3 py-2 text-sm ${ALERT_TONES[tone]}`}
     >

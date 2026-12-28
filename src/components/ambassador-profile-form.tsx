@@ -101,6 +101,8 @@ export default function AmbassadorProfileForm({
           required
           minLength={2}
           maxLength={120}
+          aria-describedby={error ? "profile-error" : undefined}
+          aria-invalid={error ? true : undefined}
           value={displayName}
           onChange={(event) => setDisplayName(event.target.value)}
           className={inputClass}
@@ -201,6 +203,7 @@ export default function AmbassadorProfileForm({
       </div>
       {error ? (
         <p
+          id="profile-error"
           role="alert"
           className="rounded-md bg-error-bg px-3 py-2 text-sm text-error"
         >

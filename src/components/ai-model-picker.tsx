@@ -80,8 +80,8 @@ export default function AiModelPicker({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="min-w-0">
           <label
             htmlFor="ai-primary-model"
             className="block text-xs font-medium text-ink"
@@ -105,7 +105,7 @@ export default function AiModelPicker({
             {models.find((model) => model.id === primary)?.notes}
           </p>
         </div>
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="ai-fallback-model"
             className="block text-xs font-medium text-ink"

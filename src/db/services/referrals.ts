@@ -9,6 +9,7 @@ import {
   referralRelationships,
 } from "@/db/schema";
 import { getActiveActivationDefinition } from "@/db/services/activation";
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
 import {
   activationTimeForParticipant,
   isBuilder,
@@ -169,6 +170,7 @@ export async function recordReferral(input: {
       referralCode: input.referralCode ?? null,
     })
     .returning({ id: referralRelationships.id });
+  await bumpAnalyticsVersion(input.organisationId);
   return { id: row.id, created: true };
 }
 

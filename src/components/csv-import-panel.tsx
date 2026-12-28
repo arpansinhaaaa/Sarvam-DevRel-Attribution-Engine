@@ -250,6 +250,8 @@ export default function CsvImportPanel({
               id="csv-file"
               type="file"
               accept=".csv,text/csv"
+              aria-describedby={error ? "csv-import-error" : undefined}
+              aria-invalid={error ? true : undefined}
               onChange={(event) => void handleFile(event.target.files?.[0])}
               className={`${fieldClass} mt-1 py-2 file:mr-3 file:cursor-pointer file:rounded-control file:border-0 file:bg-brand-soft file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-indigo`}
             />
@@ -340,7 +342,11 @@ export default function CsvImportPanel({
         </SectionCard>
       ) : null}
 
-      {error ? <Alert tone="danger">{error}</Alert> : null}
+      {error ? (
+        <Alert tone="danger" id="csv-import-error">
+          {error}
+        </Alert>
+      ) : null}
       {message ? <Alert tone="success">{message}</Alert> : null}
 
       {preview ? (
@@ -351,6 +357,7 @@ export default function CsvImportPanel({
           {preview.preview.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
+                <caption className="sr-only">CSV import preview</caption>
                 <thead>
                   <tr className="border-y border-line bg-page text-muted">
                     <th scope="col" className="px-4 py-3 font-medium">Row</th>

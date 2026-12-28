@@ -126,6 +126,7 @@ export default async function IntegrationsPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Integrations</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Name</th>
@@ -212,10 +213,16 @@ export default async function IntegrationsPage({
           <EmptyState
             title="No events yet"
             description="Send a test event from an integration or run the simulator to see activity here."
+            action={
+              <Link href="/app/simulator" className={buttonSecondary}>
+                Open simulator
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Recent events</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Event</th>

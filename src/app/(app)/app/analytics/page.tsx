@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DashboardFreshness from "@/components/dashboard-freshness";
 import HubFilterForm from "@/components/hub-filter-form";
 import MonthlyTrendChart from "@/components/monthly-trend-chart-lazy";
 import {
@@ -8,6 +9,7 @@ import {
   ProvenanceBadge,
   SectionCard,
   StatCard,
+  buttonSecondary,
 } from "@/components/ui";
 import { getHubOverview, getRetentionCohorts } from "@/db/services/hub";
 import { countProductEvents } from "@/db/services/telemetry";
@@ -19,9 +21,11 @@ import {
 } from "@/db/services/geography";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { blueprintSummary } from "@/lib/activation-blueprint";
+import { canExportData } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import {
   resolveHubFilters,
+  searchParamsToQuery,
   searchParamsToRecord,
 } from "@/lib/server/hub-filters";
 
@@ -70,6 +74,8 @@ export default async function AnalyticsPage({
 
   const totals = overview.metrics.totals;
   const telemetryConnected = overview.metrics.telemetryConnected;
+  const exportQuery = searchParamsToQuery(params);
+  const exportHref = `/api/organisations/${membership.organisationId}/export/csv?dataset=weekly-report${exportQuery.replace(/^\?/, "&")}`;
 
   return (
     <div className="max-w-6xl space-y-8">
@@ -77,12 +83,19 @@ export default async function AnalyticsPage({
         title="Analytics"
         description={`${membership.organisationName} · ${dateRange.label}. Every number comes from stored records. Missing telemetry is shown as not connected, never zero.`}
         actions={
-          <Link
-            href="/app/reports"
-            className="inline-flex min-h-11 items-center rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
-          >
-            Weekly report
-          </Link>
+          <span className="flex flex-wrap items-center gap-2">
+            {canExportData(membership.role) ? (
+              <a href={exportHref} className={buttonSecondary}>
+                Export CSV
+              </a>
+            ) : null}
+            <Link
+              href="/app/reports"
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand"
+            >
+              Weekly report
+            </Link>
+          </span>
         }
       />
 
@@ -96,6 +109,11 @@ export default async function AnalyticsPage({
         </Link>{" "}
         · {blueprintSummary(overview.activationBlueprint)}
       </p>
+
+      <DashboardFreshness
+        updatedAt={new Date()}
+        refreshHref={`/app/analytics${searchParamsToQuery(params)}`}
+      />
 
       <HubFilterForm
         action="/app/analytics"
@@ -196,10 +214,16 @@ export default async function AnalyticsPage({
           <EmptyState
             title="No quarterly data"
             description="Add events and registrations to see quarterly totals."
+            action={
+              <Link href="/app/events" className={buttonSecondary}>
+                Open events
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Quarterly performance</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Quarter</th>
@@ -255,10 +279,16 @@ export default async function AnalyticsPage({
           <EmptyState
             title="API telemetry is not connected"
             description="Connect a verified integration to observe retention. Retention is not shown as zero."
+            action={
+              <Link href="/app/integrations" className={buttonSecondary}>
+                Connect an integration
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Retention cohorts</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Window</th>
@@ -307,10 +337,16 @@ export default async function AnalyticsPage({
           <EmptyState
             title="No status changes"
             description="Status changes appear here by month."
+            action={
+              <Link href="/app/ambassadors" className={buttonSecondary}>
+                Open ambassadors
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Ambassador status changes</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Month</th>

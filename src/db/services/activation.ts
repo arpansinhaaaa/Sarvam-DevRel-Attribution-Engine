@@ -9,7 +9,10 @@ import {
   registrations,
 } from "@/db/schema";
 import { listIntegrations } from "@/db/services/integrations";
-import { DEFAULT_ANALYTICS_CACHE_TTL_MS } from "@/lib/analytics-cache";
+import {
+  bumpAnalyticsVersion,
+  DEFAULT_ANALYTICS_CACHE_TTL_MS,
+} from "@/lib/analytics-cache";
 import { activationDefinitionsKey } from "@/lib/cache-keys";
 import { cachedValue, invalidateCacheKey } from "@/lib/shared-cache";
 import {
@@ -148,6 +151,7 @@ export async function createActivationDefinition(input: {
     return { id: definition.id };
   });
   await invalidateCacheKey(activationDefinitionsKey(input.organisationId));
+  await bumpAnalyticsVersion(input.organisationId);
   return result;
 }
 
@@ -244,6 +248,7 @@ export async function updateActivationDefinition(input: {
     });
   });
   await invalidateCacheKey(activationDefinitionsKey(input.organisationId));
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 /**

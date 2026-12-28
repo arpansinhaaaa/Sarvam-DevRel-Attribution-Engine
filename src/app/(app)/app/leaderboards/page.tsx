@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DashboardFreshness from "@/components/dashboard-freshness";
 import HubFilterForm from "@/components/hub-filter-form";
 import {
   EmptyState,
@@ -6,6 +7,7 @@ import {
   PageHeader,
   ProvenanceBadge,
   SectionCard,
+  buttonSecondary,
 } from "@/components/ui";
 import { getLeaderboards } from "@/db/services/hub";
 import {
@@ -15,9 +17,11 @@ import {
   listStates,
 } from "@/db/services/geography";
 import { formatNumber } from "@/lib/format";
+import { canExportData } from "@/lib/rbac";
 import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/session";
 import {
   resolveHubFilters,
+  searchParamsToQuery,
   searchParamsToRecord,
 } from "@/lib/server/hub-filters";
 
@@ -65,6 +69,8 @@ export default async function LeaderboardsPage({
     listColleges(),
     listCampaignOptions(membership.organisationId),
   ]);
+  const exportQuery = searchParamsToQuery(params);
+  const exportHref = `/api/organisations/${membership.organisationId}/export/csv?dataset=leaderboards${exportQuery.replace(/^\?/, "&")}`;
 
   return (
     <div className="max-w-6xl space-y-8">
@@ -72,12 +78,19 @@ export default async function LeaderboardsPage({
         title="Leaderboards"
         description={`${membership.organisationName} · ${dateRange.label}. Each board shows its own provenance and sample size. Missing telemetry is shown as not connected, never as zero.`}
         actions={
-          <Link
-            href="/app/settings"
-            className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
-          >
-            Score settings
-          </Link>
+          <span className="flex flex-wrap items-center gap-2">
+            {canExportData(membership.role) ? (
+              <a href={exportHref} className={buttonSecondary}>
+                Export CSV
+              </a>
+            ) : null}
+            <Link
+              href="/app/settings"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+            >
+              Score settings
+            </Link>
+          </span>
         }
       />
 
@@ -109,6 +122,11 @@ export default async function LeaderboardsPage({
         .
       </p>
 
+      <DashboardFreshness
+        updatedAt={new Date()}
+        refreshHref={`/app/leaderboards${searchParamsToQuery(params)}`}
+      />
+
       <div className="space-y-6">
         {result.leaderboards.map((board) => (
           <SectionCard
@@ -134,10 +152,16 @@ export default async function LeaderboardsPage({
               <EmptyState
                 title="No ambassadors in this filter"
                 description="Invite ambassadors or adjust the filters."
+                action={
+                  <Link href="/app/ambassadors" className={buttonSecondary}>
+                    Invite ambassadors
+                  </Link>
+                }
               />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
+                  <caption className="sr-only">{board.title}</caption>
                   <thead>
                     <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                       <th scope="col" className="py-2 pr-4 font-medium">Rank</th>

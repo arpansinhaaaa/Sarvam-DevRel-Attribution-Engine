@@ -5,6 +5,7 @@ import {
   ingestCanonicalEvents,
   type BatchIngestResult,
 } from "@/db/services/telemetry";
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
 import {
   buildPaginationMeta,
   parsePagination,
@@ -145,6 +146,7 @@ export async function importCanonicalEvents(input: {
     });
   });
 
+  await bumpAnalyticsVersion(input.organisationId);
   return { batchId: batch.id, status, ...result };
 }
 

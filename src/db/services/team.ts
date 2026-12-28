@@ -81,7 +81,8 @@ export async function listTeamMembers(
     .from(organisationMembers)
     .innerJoin(users, eq(organisationMembers.userId, users.id))
     .where(eq(organisationMembers.organisationId, organisationId))
-    .orderBy(organisationMembers.createdAt);
+    .orderBy(organisationMembers.createdAt)
+    .limit(200);
 }
 
 export type TeamInviteRow = {
@@ -123,7 +124,8 @@ export async function listTeamInvites(
         eq(organisationInvites.status, "pending"),
       ),
     )
-    .orderBy(desc(organisationInvites.createdAt));
+    .orderBy(desc(organisationInvites.createdAt))
+    .limit(200);
 }
 
 export async function createTeamInvite(input: {

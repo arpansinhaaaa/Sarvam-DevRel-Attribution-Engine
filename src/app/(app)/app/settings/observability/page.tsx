@@ -6,6 +6,7 @@ import {
   ProvenanceBadge,
   SectionCard,
   StatCard,
+  buttonSecondary,
 } from "@/components/ui";
 import { getObservabilitySnapshot } from "@/db/services/observability";
 import { formatDateTime } from "@/lib/format";
@@ -121,6 +122,7 @@ export default async function ObservabilityPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Cron runs</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Job</th>
@@ -165,10 +167,16 @@ export default async function ObservabilityPage() {
           <EmptyState
             title="No integrations"
             description="Create an integration to see its delivery health here."
+            action={
+              <Link href="/app/integrations" className={buttonSecondary}>
+                Connect an integration
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Integration health</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Integration</th>

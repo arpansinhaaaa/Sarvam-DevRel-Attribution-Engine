@@ -200,6 +200,7 @@ export default async function CampaignsPage({
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Campaign directory</caption>
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Campaign</th>

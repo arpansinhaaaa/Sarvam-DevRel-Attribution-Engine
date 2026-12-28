@@ -194,6 +194,33 @@ export async function cachedValue<T>(
   return promise;
 }
 
+/** Reads a value without populating the cache. */
+export async function getCacheValue<T>(key: string): Promise<T | undefined> {
+  const fullKey = cacheKey(key);
+  const redis = getRedisConfig();
+  if (redis) {
+    const result = await readRedis<T>(redis, fullKey);
+    if (result.status === "hit") return result.value;
+    if (result.status === "error") return readLocal<T>(fullKey);
+    return undefined;
+  }
+  return readLocal<T>(fullKey);
+}
+
+/** Writes a value to the shared cache and the local fallback. */
+export async function setCacheValue(
+  key: string,
+  value: unknown,
+  ttlMs: number = DEFAULT_SHARED_CACHE_TTL_MS,
+): Promise<void> {
+  const fullKey = cacheKey(key);
+  writeLocal(fullKey, value, ttlMs);
+  const redis = getRedisConfig();
+  if (redis) {
+    await writeRedis(redis, fullKey, value, ttlMs);
+  }
+}
+
 /** Deletes one key from the shared cache and the local fallback. */
 export async function invalidateCacheKey(key: string): Promise<void> {
   const fullKey = cacheKey(key);

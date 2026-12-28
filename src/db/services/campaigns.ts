@@ -16,7 +16,10 @@ import {
   isSafeRedirectPath,
   type CampaignStatus,
 } from "@/lib/campaigns";
-import { DEFAULT_ANALYTICS_CACHE_TTL_MS } from "@/lib/analytics-cache";
+import {
+  bumpAnalyticsVersion,
+  DEFAULT_ANALYTICS_CACHE_TTL_MS,
+} from "@/lib/analytics-cache";
 import { campaignSummaryKey } from "@/lib/cache-keys";
 import { cachedValue } from "@/lib/shared-cache";
 import { isVerifiedApiActivation } from "@/lib/events";
@@ -109,6 +112,7 @@ export async function createCampaign(input: {
       metadata: { name: input.name.trim(), campaignType },
     });
 
+    await bumpAnalyticsVersion(input.organisationId);
     return { id: campaign.id };
   });
 }
@@ -779,6 +783,7 @@ export async function updateCampaign(input: {
       metadata: { changed },
     });
   });
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 export async function createCampaignSource(input: {
@@ -853,6 +858,7 @@ export async function createCampaignSource(input: {
       metadata: { campaignId: input.campaignId, label: input.label.trim() },
     });
 
+    await bumpAnalyticsVersion(input.organisationId);
     return { id: source.id, sourceSlug };
   });
 }

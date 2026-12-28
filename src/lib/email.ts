@@ -10,7 +10,9 @@ type SendEmailInput = {
 
 export type SendEmailResult =
   | { sent: true; id: string | null }
-  | { sent: false; reason: "not_configured" | "disabled" };
+  | { sent: false; reason: "not_configured" | "disabled" | "error" };
+
+const EMAIL_TIMEOUT_MS = 10_000;
 
 /**
  * Email is optional locally so demo mode and tests keep working without
@@ -48,33 +50,39 @@ export async function sendEmail(
     return { sent: false, reason: "not_configured" };
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to: [input.to],
-      subject: input.subject,
-      html: input.html,
-      ...(input.text ? { text: input.text } : {}),
-      ...(input.attachments && input.attachments.length > 0
-        ? { attachments: input.attachments }
-        : {}),
-    }),
-  });
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [input.to],
+        subject: input.subject,
+        html: input.html,
+        ...(input.text ? { text: input.text } : {}),
+        ...(input.attachments && input.attachments.length > 0
+          ? { attachments: input.attachments }
+          : {}),
+      }),
+      signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
+    });
 
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new Error(
-      `Resend email failed with status ${response.status}: ${body.slice(0, 200)}`,
-    );
+    if (!response.ok) {
+      logger.warn("Resend email failed.", { status: response.status });
+      return { sent: false, reason: "error" };
+    }
+
+    const data = (await response.json().catch(() => ({}))) as { id?: string };
+    return { sent: true, id: data.id ?? null };
+  } catch (error) {
+    logger.warn("Resend email request failed.", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return { sent: false, reason: "error" };
   }
-
-  const data = (await response.json().catch(() => ({}))) as { id?: string };
-  return { sent: true, id: data.id ?? null };
 }
 
 function escapeHtml(value: string): string {

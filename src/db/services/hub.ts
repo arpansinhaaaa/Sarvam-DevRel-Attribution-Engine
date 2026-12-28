@@ -314,12 +314,16 @@ function metricsCacheKey(filters: HubFilters): string {
 export async function computeMetricsForRange(
   filters: HubFilters,
 ): Promise<HubMetricsResult> {
-  return cachedAnalytics(metricsCacheKey(filters), () =>
-    withSlowQueryLog(
-      "hub.computeMetricsForRange",
-      { organisationId: filters.organisationId },
-      () => computeMetricsForRangeUncached(filters),
-    ),
+  return cachedAnalytics(
+    metricsCacheKey(filters),
+    () =>
+      withSlowQueryLog(
+        "hub.computeMetricsForRange",
+        { organisationId: filters.organisationId },
+        () => computeMetricsForRangeUncached(filters),
+      ),
+    undefined,
+    filters.organisationId,
   );
 }
 
@@ -2237,7 +2241,12 @@ export async function getRetentionCohorts(input: {
         ]
       : null,
   ]);
-  return cachedAnalytics(key, () => getRetentionCohortsUncached(input));
+  return cachedAnalytics(
+    key,
+    () => getRetentionCohortsUncached(input),
+    undefined,
+    input.organisationId,
+  );
 }
 
 async function getRetentionCohortsUncached(input: {

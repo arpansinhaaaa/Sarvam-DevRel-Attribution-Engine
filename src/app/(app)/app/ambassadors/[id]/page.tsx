@@ -8,6 +8,7 @@ import {
   SectionCard,
   StatCard,
   StatusBadge,
+  buttonSecondary,
 } from "@/components/ui";
 import { getAmbassadorPerformance } from "@/db/services/hub";
 import { eventTypeLabel } from "@/lib/events";
@@ -108,6 +109,7 @@ export default async function AmbassadorDetailPage({
       >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
+            <caption className="sr-only">Potential score breakdown</caption>
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                 <th scope="col" className="py-2 pr-4 font-medium">Factor</th>
@@ -161,10 +163,16 @@ export default async function AmbassadorDetailPage({
             <EmptyState
               title="No events yet"
               description="Events organised by this ambassador will appear here."
+              action={
+                <Link href="/app/events" className={buttonSecondary}>
+                  Open events
+                </Link>
+              }
             />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
+                <caption className="sr-only">Events</caption>
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                     <th scope="col" className="py-2 pr-4 font-medium">Event</th>

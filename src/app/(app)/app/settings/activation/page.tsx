@@ -157,6 +157,7 @@ export default async function ActivationSettingsPage() {
             ) : (
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full text-left text-sm">
+                  <caption className="sr-only">Available evidence</caption>
                   <thead>
                     <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                       <th scope="col" className="py-2 pr-4 font-medium">
@@ -250,6 +251,7 @@ export default async function ActivationSettingsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Saved blueprints</caption>
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">

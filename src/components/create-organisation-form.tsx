@@ -79,6 +79,8 @@ export default function CreateOrganisationForm() {
           type="text"
           required
           minLength={2}
+          aria-describedby={error ? "organisation-error" : undefined}
+          aria-invalid={error ? true : undefined}
           value={name}
           onChange={(event) => setName(event.target.value)}
           className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none transition-colors focus:border-brand"
@@ -108,7 +110,11 @@ export default function CreateOrganisationForm() {
         disabled={pending}
       />
       {error ? (
-        <p className="rounded-md bg-error-bg px-3 py-2 text-sm text-error">
+        <p
+          id="organisation-error"
+          role="alert"
+          className="rounded-md bg-error-bg px-3 py-2 text-sm text-error"
+        >
           {error}
         </p>
       ) : null}

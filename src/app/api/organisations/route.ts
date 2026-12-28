@@ -9,6 +9,7 @@ import { getAuth } from "@/lib/auth";
 import { validateAccentColor, validateLogoDataUrl } from "@/lib/branding";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getRequestId } from "@/lib/request-id";
 import { TOUR_PENDING_COOKIE } from "@/lib/tour";
 
 export const dynamic = "force-dynamic";
@@ -105,6 +106,7 @@ export async function POST(request: Request) {
     } catch (error) {
       logger.error("Demo data seeding failed for new organisation", {
         organisationId: organisation.id,
+        requestId: getRequestId(request.headers),
         error: error instanceof Error ? error.message : String(error),
       });
     }

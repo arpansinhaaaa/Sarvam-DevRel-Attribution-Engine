@@ -49,6 +49,7 @@ import {
   type PaginatedResult,
 } from "@/lib/pagination";
 import type { DevRelRole } from "@/lib/rbac";
+import { bumpAnalyticsVersion } from "@/lib/analytics-cache";
 import { runLiveEventReview } from "@/lib/sarvam/review";
 
 export class EventNotFoundError extends Error {}
@@ -313,6 +314,7 @@ export async function createEvent(
       },
     });
 
+    await bumpAnalyticsVersion(input.organisationId);
     return { id: event.id, status: initialStatus };
   });
 }
@@ -811,8 +813,12 @@ export async function getEventDetail(input: {
   };
 }
 
+type DbExecutor =
+  | ReturnType<typeof getDb>
+  | Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
 async function loadEventForUpdate(
-  tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],
+  tx: DbExecutor,
   organisationId: string,
   eventId: string,
 ) {
@@ -838,7 +844,7 @@ async function loadEventForUpdate(
 }
 
 async function primaryAmbassadorForEvent(
-  tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],
+  tx: DbExecutor,
   eventId: string,
 ): Promise<string | null> {
   const [organiser] = await tx
@@ -900,6 +906,7 @@ export async function submitEvent(input: {
       body: `${event.name} is waiting for DevRel review.`,
     });
   });
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 export type EventReviewDecision = "approve" | "reject" | "request_changes";
@@ -965,6 +972,7 @@ export async function reviewEvent(input: {
       body: `${event.name}: ${input.reason ?? input.decision}`,
     });
   });
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 /** Marks an approved event as completed after it has taken place. */
@@ -998,6 +1006,7 @@ export async function completeEvent(input: {
       metadata: { from: event.status, to: "completed" },
     });
   });
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 export async function cancelEvent(input: {
@@ -1041,6 +1050,7 @@ export async function cancelEvent(input: {
       metadata: { from: event.status, reason: input.reason ?? null },
     });
   });
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 export type SubmitEventReportInput = {
@@ -1068,8 +1078,123 @@ export async function submitEventReport(
 ): Promise<{ reportId: string; agentReview: EventReviewAgentResult }> {
   const db = getDb();
   const aiSettings = await getOrganisationAiSettings(input.organisationId);
+
+  // Read and validate outside the transaction so the Sarvam review does not
+  // hold a database connection open while waiting on the network.
+  const event = await loadEventForUpdate(
+    db,
+    input.organisationId,
+    input.eventId,
+  );
+  if (input.actorAmbassadorId) {
+    const primaryAmbassadorId = await primaryAmbassadorForEvent(db, event.id);
+    if (primaryAmbassadorId !== input.actorAmbassadorId) {
+      throw new EventNotFoundError("Event not found for this ambassador.");
+    }
+  }
+  if (event.status !== "approved" && event.status !== "completed") {
+    throw new EventWorkflowError(
+      "Reports can only be submitted for approved or completed events.",
+    );
+  }
+
+  const [existing] = await db
+    .select({ id: eventReports.id, status: eventReports.status })
+    .from(eventReports)
+    .where(eq(eventReports.eventId, event.id))
+    .limit(1);
+  if (existing?.status === "approved") {
+    throw new EventWorkflowError(
+      "This report is already approved. Ask a manager to reopen the event before changing it.",
+    );
+  }
+
+  const [registrationCount, attendanceCount, projectCount, verifiedProjectCount] =
+    await Promise.all([
+      db
+        .select({
+          total: sql<number>`count(distinct ${registrations.participantId})::int`,
+        })
+        .from(registrations)
+        .where(eq(registrations.eventId, event.id)),
+      db
+        .select({ total: sql<number>`count(*)::int` })
+        .from(eventAttendance)
+        .where(eq(eventAttendance.eventId, event.id)),
+      db
+        .select({ total: sql<number>`count(*)::int` })
+        .from(projectSubmissions)
+        .where(eq(projectSubmissions.eventId, event.id)),
+      db
+        .select({ total: sql<number>`count(*)::int` })
+        .from(projectSubmissions)
+        .where(
+          and(
+            eq(projectSubmissions.eventId, event.id),
+            eq(projectSubmissions.status, "approved"),
+          ),
+        ),
+    ]);
+
+  const activationRows = await db
+    .select({
+      participantId: canonicalEvents.participantId,
+      eventName: canonicalEvents.eventName,
+      sourceType: canonicalEvents.sourceType,
+      verificationStatus: canonicalEvents.verificationStatus,
+    })
+    .from(canonicalEvents)
+    .where(
+      and(
+        eq(canonicalEvents.organisationId, input.organisationId),
+        eq(canonicalEvents.eventRecordId, event.id),
+        eq(canonicalEvents.eventName, "first_api_call_succeeded"),
+      ),
+    );
+  const verifiedActivationParticipants = new Set<string>();
+  for (const row of activationRows) {
+    if (
+      row.participantId &&
+      isVerifiedApiActivation({
+        eventName: row.eventName,
+        sourceType: row.sourceType,
+        verificationStatus: row.verificationStatus,
+      })
+    ) {
+      verifiedActivationParticipants.add(row.participantId);
+    }
+  }
+
+  const reviewInput = {
+    organisationId: input.organisationId,
+    evidence: input.evidence ?? null,
+    reportText: input.reportText ?? null,
+    lessonsLearned: input.lessonsLearned ?? null,
+    claimed: {
+      attendanceCount: input.attendanceCount,
+      newDevelopersCount: input.newDevelopersCount,
+      activatedDevelopersCount: input.activatedDevelopersCount,
+      projectSubmissionsCount: input.projectSubmissionsCount,
+      verifiedProjectsCount: input.verifiedProjectsCount,
+    },
+    tracked: {
+      registrations: registrationCount[0]?.total ?? 0,
+      attendance: attendanceCount[0]?.total ?? 0,
+      verifiedApiActivations: verifiedActivationParticipants.size,
+      projectSubmissions: projectCount[0]?.total ?? 0,
+      verifiedProjects: verifiedProjectCount[0]?.total ?? 0,
+    },
+  };
+  const deterministicReview = buildEventReviewDraft(reviewInput);
+  const liveReview = await runLiveEventReview({
+    ...reviewInput,
+    primaryChatModel: aiSettings.primaryChatModel,
+    fallbackChatModel: aiSettings.fallbackChatModel,
+  });
+  const agentReview = liveReview ?? deterministicReview;
+
   return db.transaction(async (tx) => {
-    const event = await loadEventForUpdate(
+    const lockedEvent = await loadEventForUpdate(
       tx,
       input.organisationId,
       input.eventId,
@@ -1077,116 +1202,35 @@ export async function submitEventReport(
     if (input.actorAmbassadorId) {
       const primaryAmbassadorId = await primaryAmbassadorForEvent(
         tx,
-        event.id,
+        lockedEvent.id,
       );
       if (primaryAmbassadorId !== input.actorAmbassadorId) {
         throw new EventNotFoundError("Event not found for this ambassador.");
       }
     }
-    if (event.status !== "approved" && event.status !== "completed") {
+    if (
+      lockedEvent.status !== "approved" &&
+      lockedEvent.status !== "completed"
+    ) {
       throw new EventWorkflowError(
         "Reports can only be submitted for approved or completed events.",
       );
     }
 
-    const [existing] = await tx
+    const [currentReport] = await tx
       .select({ id: eventReports.id, status: eventReports.status })
       .from(eventReports)
-      .where(eq(eventReports.eventId, event.id))
+      .where(eq(eventReports.eventId, lockedEvent.id))
       .limit(1);
-    if (existing?.status === "approved") {
+    if (currentReport?.status === "approved") {
       throw new EventWorkflowError(
         "This report is already approved. Ask a manager to reopen the event before changing it.",
       );
     }
 
-    const [registrationCount, attendanceCount, projectCount, verifiedProjectCount] =
-      await Promise.all([
-        tx
-          .select({
-            total: sql<number>`count(distinct ${registrations.participantId})::int`,
-          })
-          .from(registrations)
-          .where(eq(registrations.eventId, event.id)),
-        tx
-          .select({ total: sql<number>`count(*)::int` })
-          .from(eventAttendance)
-          .where(eq(eventAttendance.eventId, event.id)),
-        tx
-          .select({ total: sql<number>`count(*)::int` })
-          .from(projectSubmissions)
-          .where(eq(projectSubmissions.eventId, event.id)),
-        tx
-          .select({ total: sql<number>`count(*)::int` })
-          .from(projectSubmissions)
-          .where(
-            and(
-              eq(projectSubmissions.eventId, event.id),
-              eq(projectSubmissions.status, "approved"),
-            ),
-          ),
-      ]);
-
-    const activationRows = await tx
-      .select({
-        participantId: canonicalEvents.participantId,
-        eventName: canonicalEvents.eventName,
-        sourceType: canonicalEvents.sourceType,
-        verificationStatus: canonicalEvents.verificationStatus,
-      })
-      .from(canonicalEvents)
-      .where(
-        and(
-          eq(canonicalEvents.organisationId, input.organisationId),
-          eq(canonicalEvents.eventRecordId, event.id),
-          eq(canonicalEvents.eventName, "first_api_call_succeeded"),
-        ),
-      );
-    const verifiedActivationParticipants = new Set<string>();
-    for (const row of activationRows) {
-      if (
-        row.participantId &&
-        isVerifiedApiActivation({
-          eventName: row.eventName,
-          sourceType: row.sourceType,
-          verificationStatus: row.verificationStatus,
-        })
-      ) {
-        verifiedActivationParticipants.add(row.participantId);
-      }
-    }
-
-    const reviewInput = {
-      organisationId: input.organisationId,
-      evidence: input.evidence ?? null,
-      reportText: input.reportText ?? null,
-      lessonsLearned: input.lessonsLearned ?? null,
-      claimed: {
-        attendanceCount: input.attendanceCount,
-        newDevelopersCount: input.newDevelopersCount,
-        activatedDevelopersCount: input.activatedDevelopersCount,
-        projectSubmissionsCount: input.projectSubmissionsCount,
-        verifiedProjectsCount: input.verifiedProjectsCount,
-      },
-      tracked: {
-        registrations: registrationCount[0]?.total ?? 0,
-        attendance: attendanceCount[0]?.total ?? 0,
-        verifiedApiActivations: verifiedActivationParticipants.size,
-        projectSubmissions: projectCount[0]?.total ?? 0,
-        verifiedProjects: verifiedProjectCount[0]?.total ?? 0,
-      },
-    };
-    const deterministicReview = buildEventReviewDraft(reviewInput);
-    const liveReview = await runLiveEventReview({
-      ...reviewInput,
-      primaryChatModel: aiSettings.primaryChatModel,
-      fallbackChatModel: aiSettings.fallbackChatModel,
-    });
-    const agentReview = liveReview ?? deterministicReview;
-
     const values = {
       organisationId: input.organisationId,
-      eventId: event.id,
+      eventId: lockedEvent.id,
       attendanceCount: input.attendanceCount,
       newDevelopersCount: input.newDevelopersCount,
       activatedDevelopersCount: input.activatedDevelopersCount,
@@ -1203,12 +1247,12 @@ export async function submitEventReport(
     };
 
     let reportId: string;
-    if (existing) {
+    if (currentReport) {
       await tx
         .update(eventReports)
         .set(values)
-        .where(eq(eventReports.id, existing.id));
-      reportId = existing.id;
+        .where(eq(eventReports.id, currentReport.id));
+      reportId = currentReport.id;
     } else {
       const [inserted] = await tx
         .insert(eventReports)
@@ -1217,11 +1261,11 @@ export async function submitEventReport(
       reportId = inserted.id;
     }
 
-    if (event.status === "approved") {
+    if (lockedEvent.status === "approved") {
       await tx
         .update(events)
         .set({ status: "completed", updatedAt: new Date() })
-        .where(eq(events.id, event.id));
+        .where(eq(events.id, lockedEvent.id));
     }
 
     await tx.insert(auditLogs).values({
@@ -1232,7 +1276,7 @@ export async function submitEventReport(
       resourceType: "event_report",
       resourceId: reportId,
       metadata: {
-        eventId: event.id,
+        eventId: lockedEvent.id,
         agentRecommendation: agentReview.recommendation,
         agentConfidence: agentReview.confidence,
         agentModelId: agentReview.modelId,
@@ -1245,9 +1289,10 @@ export async function submitEventReport(
       organisationId: input.organisationId,
       type: "event_report_submitted",
       title: "Event report submitted",
-      body: `${event.name} has a report waiting for review.`,
+      body: `${lockedEvent.name} has a report waiting for review.`,
     });
 
+    await bumpAnalyticsVersion(input.organisationId);
     return { reportId, agentReview };
   });
 }
@@ -1332,6 +1377,7 @@ export async function reviewEventReport(input: {
       body: `${event.name}: ${input.reason ?? input.decision}`,
     });
   });
+  await bumpAnalyticsVersion(input.organisationId);
 }
 
 /** Organisation-scoped participant options for registration/attendance forms. */
@@ -1376,6 +1422,7 @@ export async function createParticipant(input: {
       externalSubjectId: input.externalSubjectId?.trim() || null,
     })
     .returning({ id: participants.id });
+  await bumpAnalyticsVersion(input.organisationId);
   return participant;
 }
 
@@ -1462,6 +1509,7 @@ export async function addRegistration(input: {
       })
       .returning({ id: registrations.id });
     if (inserted) {
+      await bumpAnalyticsVersion(input.organisationId);
       return { id: inserted.id, created: true };
     }
     const [existing] = await tx
@@ -1513,6 +1561,7 @@ export async function addAttendance(input: {
       })
       .returning({ id: eventAttendance.id });
     if (inserted) {
+      await bumpAnalyticsVersion(input.organisationId);
       return { id: inserted.id, created: true };
     }
     const [existing] = await tx

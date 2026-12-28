@@ -10,6 +10,7 @@ import {
   SectionCard,
   StatCard,
   StatusBadge,
+  buttonSecondary,
 } from "@/components/ui";
 import {
   DeveloperNotFoundError,
@@ -259,6 +260,7 @@ export default async function DeveloperProfilePage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Registrations</caption>
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Event</th>
@@ -300,6 +302,11 @@ export default async function DeveloperProfilePage({
           <EmptyState
             title="No events yet"
             description="Connect an integration or run the simulator to record events."
+            action={
+              <Link href="/app/simulator" className={buttonSecondary}>
+                Open simulator
+              </Link>
+            }
           />
         ) : (
           <ol className="divide-y divide-line">
@@ -344,10 +351,16 @@ export default async function DeveloperProfilePage({
           <EmptyState
             title="No product events"
             description="Connect an integration or run the simulator to record product events."
+            action={
+              <Link href="/app/integrations" className={buttonSecondary}>
+                Connect an integration
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Product events</caption>
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Event</th>
@@ -402,6 +415,11 @@ export default async function DeveloperProfilePage({
           <EmptyState
             title="No GitHub repositories"
             description="Connect GitHub or use demo mode to link repository activity."
+            action={
+              <Link href="/app/integrations/github" className={buttonSecondary}>
+                Connect GitHub
+              </Link>
+            }
           />
         ) : (
           <ul className="divide-y divide-line">
@@ -458,6 +476,11 @@ export default async function DeveloperProfilePage({
           <EmptyState
             title="No project submissions"
             description="Submit a project from the Projects page to record evidence."
+            action={
+              <Link href="/app/projects" className={buttonSecondary}>
+                Open projects
+              </Link>
+            }
           />
         ) : (
           <ul className="divide-y divide-line">

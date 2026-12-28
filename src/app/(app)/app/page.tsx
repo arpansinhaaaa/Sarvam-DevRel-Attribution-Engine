@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import CreateOrganisationForm from "@/components/create-organisation-form";
+import DashboardFreshness from "@/components/dashboard-freshness";
 import HubFilterForm from "@/components/hub-filter-form";
 import { OverviewMetricsSkeleton } from "@/components/loading-skeletons";
 import MonthlyTrendChart from "@/components/monthly-trend-chart-lazy";
@@ -53,6 +54,7 @@ import { getActiveMembership, getWorkspaceContextCached } from "@/lib/server/ses
 import { ONBOARDING_DISMISSED_COOKIE } from "@/lib/onboarding";
 import {
   resolveHubFilters,
+  searchParamsToQuery,
   searchParamsToRecord,
 } from "@/lib/server/hub-filters";
 
@@ -153,6 +155,11 @@ export default async function AppOverviewPage({
         </Link>{" "}
         · {blueprintSummary(activationBlueprint)}
       </p>
+
+      <DashboardFreshness
+        updatedAt={new Date()}
+        refreshHref={`/app${searchParamsToQuery(params)}`}
+      />
 
       {!onboarding.allComplete && !onboardingDismissed ? (
         <OnboardingChecklist
@@ -295,6 +302,7 @@ async function OverviewMetrics({
             icon="developers"
             value={totals.developersAcquired}
             detail="Unique registered participants"
+            hint="Unique registered participants across events in the selected range."
           />
           <MetricCard
             label="First successful API calls"
@@ -305,18 +313,21 @@ async function OverviewMetrics({
                 ? "Verified integration events only"
                 : "Connect an integration to observe activations"
             }
+            hint="Verified integration events only. Missing telemetry is shown as not connected, never zero."
           />
           <MetricCard
             label="Repeated API users"
             icon="repeat"
             value={productEvents.connected ? productEvents.repeatedApiUsers : null}
             detail="2+ successful calls or repeated usage"
+            hint="Participants with 2 or more successful API calls or repeated verified usage."
           />
           <MetricCard
             label="Verified builders"
             icon="shield"
             value={totals.verifiedBuilders ?? totals.verifiedProjects}
             detail="Human-reviewed projects"
+            hint="Projects a human reviewer has approved."
           />
           <MetricCard
             label="Retained developers"
@@ -327,6 +338,7 @@ async function OverviewMetrics({
                 ? "Day 30 cohort with verified activity"
                 : "Connect an integration to observe retention"
             }
+            hint="Day 30 cohort with verified activity. Incomplete observation windows are counted separately."
           />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -459,10 +471,16 @@ async function OverviewMetrics({
           <EmptyState
             title="No ambassadors in this filter"
             description="Invite ambassadors or adjust the filters."
+            action={
+              <Link href="/app/ambassadors" className={buttonSecondary}>
+                Invite ambassadors
+              </Link>
+            }
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Top ambassadors by potential score</caption>
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <th scope="col" className="py-2 pr-4 font-medium">Ambassador</th>
@@ -547,10 +565,16 @@ async function OverviewMetrics({
             <EmptyState
               title="No state data yet"
               description="Add ambassador locations or event locations to see the India distribution."
+              action={
+                <Link href="/app/geography" className={buttonSecondary}>
+                  Open geography
+                </Link>
+              }
             />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
+                <caption className="sr-only">Geographic distribution</caption>
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                     <th scope="col" className="py-2 pr-4 font-medium">State / UT</th>
@@ -604,6 +628,11 @@ async function OverviewMetrics({
             <EmptyState
               title="No integrations connected"
               description="Connect a signed webhook, SDK or API usage connector to observe verified API adoption."
+              action={
+                <Link href="/app/integrations" className={buttonSecondary}>
+                  Connect an integration
+                </Link>
+              }
             />
           ) : (
             <ul className="divide-y divide-line text-sm">
@@ -650,6 +679,11 @@ async function OverviewMetrics({
             <EmptyState
               title="No events yet"
               description="Send a test event or run the simulator to see activity."
+              action={
+                <Link href="/app/simulator" className={buttonSecondary}>
+                  Open simulator
+                </Link>
+              }
             />
           ) : (
             <ul className="divide-y divide-line text-sm">
@@ -695,6 +729,11 @@ async function OverviewMetrics({
             <EmptyState
               title="No status changes yet"
               description="Status changes appear here with their reason."
+              action={
+                <Link href="/app/ambassadors" className={buttonSecondary}>
+                  Open ambassadors
+                </Link>
+              }
             />
           ) : (
             <ul className="divide-y divide-line text-sm">

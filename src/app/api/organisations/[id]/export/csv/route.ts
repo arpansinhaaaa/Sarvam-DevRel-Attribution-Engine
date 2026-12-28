@@ -6,6 +6,7 @@ import {
 } from "@/db/services/export";
 import { enforceRateLimit } from "@/lib/rate-limit-http";
 import { canExportData } from "@/lib/rbac";
+import { resolveHubFilters } from "@/lib/server/hub-filters";
 import { getCurrentUser, getOrganisationAccess } from "@/lib/server/session";
 import { isUuid } from "@/lib/validation";
 
@@ -54,8 +55,23 @@ export async function GET(
     );
   }
 
+  const { filters } = resolveHubFilters({
+    organisationId: id,
+    params: {
+      preset: url.searchParams.get("preset") ?? undefined,
+      from: url.searchParams.get("from") ?? undefined,
+      to: url.searchParams.get("to") ?? undefined,
+      stateId: url.searchParams.get("stateId") ?? undefined,
+      cityId: url.searchParams.get("cityId") ?? undefined,
+      collegeId: url.searchParams.get("collegeId") ?? undefined,
+      eventType: url.searchParams.get("eventType") ?? undefined,
+      campaignId: url.searchParams.get("campaignId") ?? undefined,
+    },
+    defaultPreset: "last_90",
+  });
+
   try {
-    const result = await exportOrganisationCsv(id, dataset);
+    const result = await exportOrganisationCsv(id, dataset, filters);
     return new NextResponse(result.csv, {
       status: 200,
       headers: {

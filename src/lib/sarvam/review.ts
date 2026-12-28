@@ -219,8 +219,12 @@ export async function runLiveEventReview(
         messages,
         maxTokens: 400,
       });
-    } catch {
+    } catch (error) {
       usedFallback = true;
+      logger.warn(
+        "Sarvam event review primary model failed; using the fallback model.",
+        { primaryModel, fallbackModel, error },
+      );
       chat = await sarvamChatCompletion({
         model: fallbackModel,
         messages,
@@ -240,7 +244,13 @@ export async function runLiveEventReview(
   } catch (error) {
     logger.warn(
       "Sarvam event review failed; keeping the deterministic fallback.",
-      { error },
+      {
+        organisationId: input.organisationId,
+        prismModel,
+        primaryModel,
+        fallbackModel,
+        error,
+      },
     );
     return null;
   }
