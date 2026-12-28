@@ -12,7 +12,7 @@
 [![Drizzle ORM](https://img.shields.io/badge/Drizzle-ORM-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black)](https://orm.drizzle.team)
 [![Better Auth](https://img.shields.io/badge/Better-Auth-7C3AED?style=for-the-badge)](https://www.better-auth.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Vitest](https://img.shields.io/badge/Vitest-87%20tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev)
+[![Vitest](https://img.shields.io/badge/Vitest-764%20tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev)
 [![Sarvam AI](https://img.shields.io/badge/Sarvam-AI-FF6B00?style=for-the-badge)](https://www.sarvam.ai)
 
 [![Status](https://img.shields.io/badge/status-active%20build-16A34A?style=for-the-badge)](#roadmap)
@@ -80,37 +80,172 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 
 ---
 
-## What you can do today
+## Why BuildTrail
 
-- **Overview dashboard** (`/app`) with date filters, ambassador stats, developer outcome funnel, product usage cards (API keys created, API calls succeeded and failed), monthly trend chart, top ambassadors, geography summary, integration health and recent activity.
-- **Ambassador directory and profile** (`/app/ambassadors`, `/app/ambassadors/[id]`) with status history, events, potential score breakdown and evidence coverage.
-- **Events** (`/app/events`, `/app/events/[id]`, `/app/events/performance`) with a review workflow, report evidence rubric, attendance and project records.
-- **Campaigns** (`/app/campaigns`, `/app/campaigns/[id]`, `/app/campaigns/quality`) with sources, tracking links, QR codes, activation definition selection, first-touch / last-touch attribution and the Campaign Quality Lab.
-- **Projects** (`/app/projects`, `/app/projects/[id]`) for developer project submissions with evidence URLs and human review. Prism review assistance drafts a classification, evidence completeness check and recommendation, and the payload is stored with the human review. Approving a project emits an admin-verified `project_verified` event.
-- **Developer profile** (`/app/developers/[id]`) with identity, acquisition campaign and source, registrations, ordered event timeline, product events, GitHub repositories and project submissions.
-- **Public registration** (`/register`) reached from a campaign tracking link. Records the participant, explicit consent, a consent-based visitor link and a `registration_completed` event.
-- **Leaderboards** (`/app/leaderboards`) for registrations, attendance, conversion, developers acquired, verified API activations, projects, repeat participants, consistency, referrals, potential score and rising ambassadors.
-- **India geography explorer** (`/app/geography`) with a schematic state and UT tile map, plus city and college tables.
-- **Analytics** (`/app/analytics`) with monthly and quarterly performance, product usage cards, retention cohorts and status changes.
-- **Weekly report** (`/app/reports`) that exports grounded JSON and a ready-to-paste prompt for a Sarvam CoWork weekly report agent.
-- **Integrations** (`/app/integrations`) with a universal signed webhook, API usage connector, SDK, custom platform connector (auth configuration, event mapping, test connection, health status, activate/deactivate), GitHub OAuth and a Sarvam CoWork agent type.
-- **CSV import** (`/app/import`) with upload, column mapping, preview, validation, import history, error reporting and imported provenance.
-- **TypeScript SDK** (`packages/sdk`, `@devrel-attribution/sdk`) for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app, unit tests, a changelog and publish configuration. Run `npm --prefix packages/sdk run check` to typecheck, test and build it.
-- **Simulator** (`/app/simulator`) that generates a full developer journey. Every simulated event is labelled and excluded from production reports.
-- **Settings** (`/app/settings`, `/app/settings/activation`, `/app/settings/team`) for potential score weights, score snapshots, the Activation Blueprint and team management.
-- **Team management** (`/app/settings/team`) — invite teammates by email with a role, change roles, remove members, revoke pending invitations and transfer ownership. Invitations expire after seven days and only the organisation owner can manage the team.
-- **Notifications** (`/app/notifications`) — an in-app notification centre with an unread badge in the header. Event reviews, report reviews, team invitations and weekly reports appear there, and each notification can be marked read individually or all at once.
-- **Exports** (`/app/settings/exports`) — download CSV datasets for ambassadors, events, registrations, attendance, canonical events, projects, leaderboards and the weekly report summary, plus the full JSON export. Schedule recurring exports by email on a daily, weekly or monthly cadence.
-- **Observability** (`/app/settings/observability`) — system health, active alerts, cron run history, integration delivery health, and recent errors and slow queries for the current server instance.
-- **Public website** (`/product`, `/integrations`, `/docs`, `/contact`, `/support`, `/status`) — indexable product, integration, documentation, contact, support and live status pages with unique metadata, canonical URLs, Open Graph, structured data and FAQ answers for search and answer engines.
-- **Onboarding** (`/app/onboarding`) — a six-step workspace checklist (workspace, integration, campaign, event, ambassador, teammate) shown on the overview until complete, plus an ambassador profile completion flow after accepting an invite.
-- **Multilingual UI** — a language switcher in the sidebar translates the workspace navigation and common chrome (search, notifications, language, sign out, footer, settings links and ambassador navigation) into 11 Mayura languages. Page content and AI answers are translated on demand.
-- **DevRel Assistant** (`/app/assistant`) — a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language. Images and PDFs use Document AI (Sarvam Vision).
-- **Translate** (`/app/translate`) — translate text between English and 23 Indian languages with Mayura and Sarvam Translate, and play the result with Bulbul.
-- **Documents** (`/app/documents`) — read attendance sheets, event PDFs, images and CSV exports with Document AI (Sarvam Vision).
-- **Voice Agent** (`/app/voice-agent`) — a full voice loop: Saaras transcribes, Sarvam 105B answers, Mayura or Sarvam Translate localises, and Bulbul reads the reply aloud.
-- **Content Studio** (`/app/content-studio`) — draft blog posts, social posts, newsletters, event recaps, release notes and video scripts with Sarvam 105B, then translate them.
-- **Multilingual UI** — a language switcher in the sidebar translates the workspace navigation into 11 Mayura languages. Page content and AI answers are translated on demand.
+- **Honest numbers.** Every number carries a provenance label: observed, verified, reported, imported or simulated. Missing telemetry shows as a gap, not zero.
+- **Verified outcomes.** Follow a developer from campaign link to event, registration, API key, successful API call and reviewed project.
+- **Built for India.** 11-language UI, 23-language translation, Indian-language voice and an India geography explorer.
+- **Production ready.** Tests, observability, security headers, audit log, team roles, exports, backups and CI/CD.
+
+---
+
+## Try it in 2 minutes
+
+- Open the live app at [devrel-attribution-engine.vercel.app](https://devrel-attribution-engine.vercel.app).
+- Create a workspace and tick **Include demo data**.
+- Or open the simulator and generate a labelled developer journey.
+- Or run `npm run db:seed-demo -- "Your organisation name"` and `npm run db:seed-programme -- "Your organisation name"`.
+- Then open the DevRel Assistant, Translate, Voice Agent, Documents and Content Studio.
+
+---
+
+## Feature pillars
+
+Five pillars cover the whole product. The Pages table below lists every route.
+
+### 1. Measure honestly
+
+Numbers you can defend.
+
+- **Canonical event pipeline:** every registration, attendance, API call, project and review becomes one typed event with a source and a timestamp.
+- **Provenance on every number:** observed, verified by an integration, reported by a participant, imported or simulated. The dashboard always says which one it is.
+- **Honest gaps:** if API telemetry is not connected, the app shows a gap instead of a fake zero.
+- **Activation Blueprint:** define what counts as activation for a campaign, preview the metrics and keep the definition with the campaign.
+- **Verified API activation:** an API key plus a successful API call, not a signup. Approving a project emits an admin-verified `project_verified` event.
+- **Campaign Quality Lab:** compare campaigns, types and sources by activated developers, builders, repeat API users, retention and cost.
+- **Evidence graph:** see the attribution evidence for a developer or a campaign.
+- **Simulator:** generate a full developer journey. Every simulated event is labelled and excluded from production reports.
+
+Who it helps: DevRel managers, founders and reviewers who need numbers they can defend.
+
+### 2. Run the programme
+
+One place for the whole programme.
+
+- **Ambassadors:** directory, profile, status history, events, potential score breakdown and evidence coverage. Potential score weights and score snapshots are configurable in Settings.
+- **Events:** review workflow, report evidence rubric, attendance and project records, plus a performance matrix by event type.
+- **Campaigns:** sources, tracking links, QR codes, activation definition selection and first-touch or last-touch attribution.
+- **Projects:** developer submissions with evidence URLs and human review. Prism drafts a classification, evidence completeness check and recommendation, and the payload is stored with the human review.
+- **Public registration:** reached from a campaign tracking link. Records the participant, explicit consent, a consent-based visitor link and a `registration_completed` event.
+- **Leaderboards:** twelve ambassador leaderboards with provenance, including verified API activations, projects, repeat participants, referrals and rising ambassadors.
+- **India geography explorer:** a schematic state and UT tile map with city and college tables.
+- **Referrals:** who referred whom, with activated, verified builder and retained outcome badges.
+- **Team management:** invite teammates by email with a role, change roles, remove members, revoke pending invitations and transfer ownership. Invitations expire after seven days.
+- **Notifications:** an in-app notification centre with an unread badge for event reviews, report reviews, team invitations and weekly reports.
+- **Onboarding:** a six-step workspace checklist and an ambassador profile completion flow after accepting an invite.
+
+Who it helps: DevRel managers, programme owners and ambassadors.
+
+### 3. Understand and act
+
+Answers, not just charts.
+
+- **Overview dashboard:** date filters, ambassador stats, developer outcome funnel, product usage cards, monthly trend, top ambassadors, geography, integration health and recent activity.
+- **Analytics:** monthly and quarterly performance, product usage, retention cohorts and status changes.
+- **Developer profile:** identity, acquisition campaign and source, registrations, ordered event timeline, product events, GitHub repositories and project submissions.
+- **Developer journey:** a chronological replay of stored events, registrations, attendance, GitHub activity and projects.
+- **AI Insights:** DevRel Copilot plain-language questions with evidence, caveats and grounded recommendations.
+- **DevRel Assistant:** a ChatGPT-style assistant for the product. Upload CSV, images, PDFs or Google Forms links, talk by voice, and get answers in your language.
+- **Weekly report:** grounded JSON and a ready-to-paste prompt for a Sarvam CoWork weekly report agent, plus a print-friendly report with CSS charts, provenance labels and a Download PDF button.
+- **CoWork and Managed Agents:** a weekly report agent with three connection paths: no-code, signed webhook and Managed Agents REST API.
+- **Token Factory model routing:** choose the model per task and keep a fallback model.
+
+Who it helps: DevRel managers, founders and executives.
+
+### 4. Reach developers in their language
+
+Built for Indian developers.
+
+- **Multilingual UI:** a language switcher in the sidebar translates the workspace navigation and common chrome into 11 Mayura languages. Page content and AI answers are translated on demand.
+- **Translate:** translate text between English and 23 Indian languages with Mayura and Sarvam Translate, and play the result with Bulbul.
+- **Voice Agent:** a full voice loop: Saaras transcribes, Sarvam 105B answers, Mayura or Sarvam Translate localises, and Bulbul reads the reply aloud.
+- **Documents:** read attendance sheets, event PDFs, images and CSV exports with Document AI (Sarvam Vision).
+- **Content Studio:** draft blog posts, social posts, newsletters, event recaps, release notes and video scripts with Sarvam 105B, then translate them.
+- **Dictate:** a mic on campaign description and follow-up note fields. The user edits the text before saving.
+
+Who it helps: developers, ambassadors and community members across India.
+
+### 5. Operate in production
+
+Ready for a real team.
+
+- **Integrations:** a universal signed webhook, API usage connector, custom platform connector with auth configuration, event mapping, test connection, health status and activate or deactivate, GitHub OAuth and a Sarvam CoWork agent type.
+- **TypeScript SDK:** `@devrel-attribution/sdk` for server-side event submission with signing, timeout, retry, idempotency and typed events, plus an example app, unit tests, a changelog and publish configuration.
+- **CSV import:** upload, column mapping, preview, validation, import history, error reporting and imported provenance.
+- **Exports:** CSV datasets for ambassadors, events, registrations, attendance, canonical events, projects, leaderboards and the weekly report summary, plus the full JSON export and scheduled recurring exports by email.
+- **Observability:** system health, active alerts, cron run history, integration delivery health, and recent errors and slow queries for the current server instance.
+- **Security and audit:** security headers, row-level security on all 45 public tables, an audit log for sensitive changes, consent capture and data deletion and export controls.
+- **Public website:** indexable product, integration, documentation, contact, support and live status pages with unique metadata, canonical URLs, Open Graph, structured data and FAQ answers.
+- **Demo data:** opt in to demo ambassadors and a demo programme when creating a workspace, or run the CLI seed scripts. Seeding is idempotent and a failure does not lose the workspace.
+- **Backups and CI/CD:** database migrations, backups, a safe migration checklist, production and security verification, and a CI pipeline.
+
+Who it helps: the team that runs BuildTrail every day.
+
+---
+
+## Who it helps
+
+| Audience | What they get | Where |
+| --- | --- | --- |
+| Developer | Register from a campaign link, submit a project with evidence, see their journey, ask questions in their language | `/register`, developer profile, assistant |
+| Ambassador or community member | See events, submit reports, add attendance and project evidence, track score and leaderboard, use mobile and Indian languages | `/ambassador` |
+| DevRel manager | Attribution from campaign to verified activation, campaign quality comparison, ambassador scores, weekly report, assistant | `/app` |
+| Founder or executive | Verified outcomes instead of vanity metrics, cost per activated developer, exports, weekly report | analytics, reports |
+| Reviewer or evaluator | Live link, demo data, simulator, 13 Sarvam products, 11 languages, tests, observability, security | README, simulator |
+
+---
+
+## How BuildTrail compares
+
+The comparison uses adjacent categories, not one direct competitor. Tools compared: Common Room and Reo.Dev for DevRel intelligence, Tamari and tokens& for DevRel attribution, Advocu and Influitive for ambassador management, Luma and Bevy for events, Devpost and Devfolio for hackathons, Circle and Discourse for community, and PostHog and Amplitude for product analytics.
+
+### Where BuildTrail leads
+
+| Capability | BuildTrail | Typical tools in the category | Why it matters |
+| --- | --- | --- | --- |
+| Provenance on every number | Observed, verified, reported, imported or simulated | Rare; most show a single number | Trust in the dashboard |
+| Honest gaps | Missing telemetry shows as a gap, not zero | Rare | No fake zeros |
+| Verified API activation and verified projects | API key plus successful API call, admin-verified project | Tamari and tokens& yes; most others no | Real adoption, not signups |
+| Activation Blueprint per campaign | Yes | Partial | One definition of activation |
+| Campaign Quality Lab with cost per activated developer | Yes | Partial | Budget decisions |
+| Ambassador potential score with weights and snapshots | Yes | Advocu partial | Fair comparison |
+| India geography explorer | 36 states and UTs, 76 cities, 89 colleges | No | India-focused programmes |
+| 11-language UI and 23-language translation | Yes | No | Reach and access |
+| Indian-language voice loop | Saaras, 105B, Mayura or Translate, Bulbul | No | Voice access |
+| Document AI for attendance sheets and PDFs | Yes | Luma QR check-in only, not OCR | Less manual work |
+| DevRel Assistant grounded in workspace data | Yes, with evidence and caveats | Common Room and Reo.Dev AI is sales-focused | Faster answers |
+| CoWork weekly report agent and Managed Agents | Yes | No | Automation |
+| Signed webhook, custom connector and TypeScript SDK | Yes | Partial | Integration |
+| Simulator with labelled simulated events | Yes, excluded from production reports | No | Safe demos |
+| Demo data opt-in at workspace creation | Yes | No | Fast onboarding |
+| Observability page | Health, alerts, cron history, delivery health, errors, slow queries | Enterprise or partial | Operations |
+| Public website with SEO, structured data and status | Yes | Partial | Distribution |
+| Token Factory model routing | Yes | No | Cost and quality control |
+
+### Where BuildTrail is catching up
+
+| Capability | Typical tools in the category | BuildTrail today | Plan |
+| --- | --- | --- | --- |
+| Real-time intent signals from GitHub, docs, npm, Stack Overflow, Reddit, LinkedIn | Common Room, Reo.Dev | GitHub OAuth and API usage connector | Add more connectors |
+| CRM pipeline and account-level intent | Common Room, Reo.Dev, tokens& | No | Account intent view planned |
+| Automated outreach and calling | Common Room, Reo.Dev | Notifications only | Next-best-action planned |
+| Event ticketing, check-in, QR scanning, video, badge printing | Luma, Bevy | Tracking links and QR codes | Integrate, do not rebuild |
+| Hackathon judging, teams, prizes, sponsors | Devpost, Devfolio | Project submissions and review | Integrate, do not rebuild |
+| Community forum, chat and moderation | Circle, Discourse, Discord | No | Integrate, do not rebuild |
+| Ambassador application and approval workflows | Advocu | Invite and status | Add application flow |
+| Ambassador activity across YouTube, Stack Overflow, Discord, Slack | Advocu | GitHub and API usage | Add connectors |
+| Multi-touch attribution: linear, time-decay, lookback | Tamari | First-touch and last-touch | Add models |
+| Privacy controls: hashed IDs, email masking, DNT and GPC | Tamari | Consent capture | Add controls |
+| Referral payouts and commissions | PartnerStack, Impact | Referral tracking | Not planned |
+| Advocate rewards, swag and challenges | Influitive, Ambassify | Potential score and leaderboards | Not planned |
+| SSO and SAML | Enterprise tools | Email, password and roles | Add SSO |
+| Native mobile apps | Luma, Bevy | Responsive web | PWA or app later |
+
+Other gaps: SMS invitations, public event discovery, voice cloning and dubbing, embeddings search, language identification, transliteration, live dashboard updates, executive report templates and managed programme delivery.
+
+**What we are not.** BuildTrail is not a CRM, an event ticketing platform, a community forum or a hackathon judging platform. It connects to those tools and measures what they produce.
+
+Comparison based on public product pages checked on 28 December 2026: [Common Room](https://www.commonroom.io/platform/), [Reo.Dev](https://docs.reo.dev/getting-started/introduction-to-reo.dev), [Tamari](https://www.usetamari.com/), [tokens&](https://tokensand.com/platform), [Advocu](https://advocu.com/), [Bevy](https://bevy.com/b/events-and-groups), [Luma](https://help.luma.com/llms.txt), [Devpost](https://devpost.com/hackathons).
 
 ---
 
@@ -122,6 +257,8 @@ Status legend:
 ![Ready](https://img.shields.io/badge/status-ready-0D9488?style=flat-square)
 ![Fallback ready](https://img.shields.io/badge/status-fallback%20ready-D97706?style=flat-square)
 ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square)
+
+All 13 products in the table below are Live today. The other labels are kept for future additions.
 
 | # | Product | What it does | Where it fits in our app | Example | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -664,7 +801,7 @@ New workspaces can opt in to the same demo data from the workspace creation form
 | --- | --- | --- |
 | Overview | `/app` | Filters, ambassador stats, developer outcomes, product usage, funnel, monthly chart, top ambassadors, geography, integration health |
 | Ambassadors | `/app/ambassadors` | Directory, invite form, status changes |
-| Ambassador profile | `/app/ambassadors/[id]` | Score breakdown, events, status history |
+| Ambassador detail | `/app/ambassadors/[id]` | Score breakdown, events, status history |
 | Events | `/app/events` | Event directory and creation |
 | Event detail | `/app/events/[id]` | Workflow, report, evidence review, attendance and projects |
 | Event performance | `/app/events/performance` | Performance matrix by event type |
@@ -702,7 +839,7 @@ New workspaces can opt in to the same demo data from the workspace creation form
 | Team invite | `/team-invite/[token]` | Team invitation acceptance |
 | Notifications | `/app/notifications` | In-app notification centre with unread count |
 | Onboarding | `/app/onboarding` | Workspace onboarding checklist |
-| Ambassador profile | `/ambassador/profile` | Ambassador profile completion |
+| Ambassador profile setup | `/ambassador/profile` | Ambassador profile completion |
 | Exports | `/app/settings/exports` | CSV downloads and scheduled exports |
 | Observability | `/app/settings/observability` | Health, alerts, cron runs and integration health |
 | Product | `/product` | Product overview, how it works and FAQ |
@@ -1248,18 +1385,18 @@ flowchart LR
   P2 --> P3["Phase 3<br/>Sarvam AI features<br/>105B, Prism, Saaras, Bulbul, Dictate, Mayura, Translate, Document AI, Voice Agents, Content Studio"]
   P3 --> P4["Phase 4<br/>CoWork and Managed Agents<br/>weekly report, signed webhook, scheduled runs"]
   P4 --> P5["Phase 5<br/>Polish<br/>notifications, exports, public landing, /register"]
+  P5 --> P6["Phase 6<br/>Next<br/>employee exclusion, Data Quality Center, shareable reports, webhook replay, anomaly detection, consent center"]
   classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
-  classDef now fill:#ffedd5,stroke:#ea580c,color:#7c2d12
   classDef next fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-  class P1,P2 done
-  class P3,P4 now
-  class P5 next
+  class P1,P2,P3,P4,P5 done
+  class P6 next
 ```
 
 - **Phase 1 and 2 are built:** core platform, attribution, events, campaigns, hub analytics, leaderboards, geography, retention, settings and reports.
 - **Phase 3 is built:** the live Sarvam client covers 105B, Prism, Saaras, Bulbul, Dictate, Mayura, Sarvam Translate, Document AI, Voice Agents and Content Studio, with deterministic fallbacks when Sarvam is not configured.
 - **Phase 4 is built:** weekly report export, signed webhook, CoWork setup page, CoWork and Managed Agents client, and scheduled runs. The live loop needs your CoWork agent ID and Sarvam API key.
 - **Phase 5 is built:** the public landing page, `/register`, notifications, exports, observability, onboarding, multilingual UI, accessibility, performance and SEO are in place.
+- **Phase 6 is next:** employee exclusion and match rate, Data Quality Center, shareable read-only reports, webhook delivery log and replay, anomaly detection, and a consent center.
 
 ---
 
