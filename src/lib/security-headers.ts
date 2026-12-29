@@ -9,8 +9,9 @@ export type SecurityHeaderOptions = {
  * Next.js hydration uses inline scripts and Recharts/React use inline style
  * attributes. A nonce-based policy would force every page to be dynamic, so
  * this documented allow-list keeps static pages working. Everything else is
- * locked down: no plugins, no frames, no cross-origin connections, and only
- * the Google Fonts origins used by globals.css.
+ * locked down: no plugins, no cross-origin connections, and only the Google
+ * Fonts origins used by globals.css. Frames are limited to the Google Drive
+ * preview player used by the landing page demo modal.
  */
 export function buildContentSecurityPolicy(
   options: SecurityHeaderOptions = {},
@@ -28,7 +29,7 @@ export function buildContentSecurityPolicy(
     "media-src 'self' data: blob:",
     `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
-    "frame-src 'none'",
+    "frame-src https://drive.google.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

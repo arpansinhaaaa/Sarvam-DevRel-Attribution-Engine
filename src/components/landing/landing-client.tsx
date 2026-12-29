@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { DemoLink } from "./demo-link";
 import {
-  DEMO_URL,
   Icon,
   Pill,
   brandSoft,
@@ -236,17 +236,7 @@ export function MobileMenu({
             >
               Sign in
             </Link>
-            <a
-              href={DEMO_URL}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setOpen(false)}
-              className={`${textButton} ${controlType}`}
-            >
-              <Icon name="play" size={16} tone="brand" />
-              Watch demo
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            <DemoLink className={`${textButton} ${controlType}`} />
             <Link
               href="/signup"
               onClick={() => setOpen(false)}

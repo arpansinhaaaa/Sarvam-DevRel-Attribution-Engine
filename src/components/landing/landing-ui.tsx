@@ -1,9 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-
-export const DEMO_URL =
-  "https://drive.google.com/file/d/1LhDiVpeUNh7fU665Cg0vY-aCXtzSjlIV/view?usp=sharing";
+import { DemoLink } from "./demo-link";
 
 export const wrap = "mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12";
 export const heroWrap =
@@ -323,20 +321,7 @@ export function HomeActions({
       <Link href="/signup" className={primaryClass}>
         Create workspace <Icon name="arrow" size={20} tone="filled" />
       </Link>
-      <a
-        href={DEMO_URL}
-        target="_blank"
-        rel="noreferrer"
-        className={secondaryClass}
-      >
-        <Icon
-          name="play"
-          size={16}
-          tone={tone === "light" ? "inherit" : "brand"}
-        />
-        Watch demo
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
+      <DemoLink className={secondaryClass} tone={tone} />
     </div>
   );
 }

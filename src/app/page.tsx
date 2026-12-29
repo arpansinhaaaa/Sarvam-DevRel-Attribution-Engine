@@ -20,9 +20,9 @@ import {
   TrailArt,
   TrailIcon,
 } from "@/components/landing/lazy-graphics";
+import { DemoLink } from "@/components/landing/demo-link";
 import {
   Brand,
-  DEMO_URL,
   Heading,
   HomeActions,
   Icon,
@@ -361,16 +361,7 @@ export default function HomePage() {
             <Link href="/login" className={`${textButton} ${controlType}`}>
               Sign in
             </Link>
-            <a
-              href={DEMO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className={`${textButton} ${controlType}`}
-            >
-              <Icon name="play" size={16} tone="brand" />
-              Watch demo
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            <DemoLink className={`${textButton} ${controlType}`} />
             <Link href="/signup" className={`${primary} ${controlType}`}>
               Create workspace
             </Link>
@@ -969,16 +960,7 @@ export default function HomePage() {
               <Link href="/login" className={`${textButton} ${controlType}`}>
                 Sign in
               </Link>
-              <a
-                href={DEMO_URL}
-                target="_blank"
-                rel="noreferrer"
-                className={`${textButton} ${controlType}`}
-              >
-                <Icon name="play" size={16} tone="brand" />
-                Watch demo
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              <DemoLink className={`${textButton} ${controlType}`} />
               <Link href="/signup" className={`${primary} ${controlType}`}>
                 Create workspace
               </Link>
