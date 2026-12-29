@@ -18,7 +18,62 @@
 [![Status](https://img.shields.io/badge/status-active%20build-16A34A?style=for-the-badge)](#roadmap)
 [![License](https://img.shields.io/badge/license-not%20set-6B7280?style=for-the-badge)](#license)
 
+[Try it](#try-it-in-2-minutes) · [Features](#feature-pillars) · [Architecture](#how-it-works) · [Getting started](#getting-started) · [API](#api-routes) · [Testing](#testing-and-checks) · [Roadmap](#roadmap)
+
 </div>
+
+---
+
+<details>
+<summary><strong>Table of contents</strong></summary>
+
+- [Sarvam AI at a glance](#sarvam-ai-at-a-glance)
+- [What is this project?](#what-is-this-project)
+- [The problem we solve](#the-problem-we-solve)
+- [Why BuildTrail](#why-buildtrail)
+- [Try it in 2 minutes](#try-it-in-2-minutes)
+- [Feature pillars](#feature-pillars)
+- [Who it helps](#who-it-helps)
+- [How BuildTrail compares](#how-buildtrail-compares)
+- [Sarvam products in this project](#sarvam-products-in-this-project)
+- [More Sarvam products we can add](#more-sarvam-products-we-can-add)
+- [CoWork: weekly report agent](#cowork-weekly-report-agent)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Demo data](#demo-data)
+- [Project structure](#project-structure)
+- [Pages](#pages)
+- [API routes](#api-routes)
+- [Health and scheduled jobs](#health-and-scheduled-jobs)
+- [Logging and error tracking](#logging-and-error-tracking)
+- [How the numbers stay honest](#how-the-numbers-stay-honest)
+- [Data deletion, export and retention](#data-deletion-export-and-retention)
+- [Database migrations and backups](#database-migrations-and-backups)
+- [Team management](#team-management)
+- [Notifications and email](#notifications-and-email)
+- [Exports](#exports)
+- [Observability and alerts](#observability-and-alerts)
+- [Public pages and SEO](#public-pages-and-seo)
+- [Support and status](#support-and-status)
+- [Onboarding](#onboarding)
+- [Multilingual UI](#multilingual-ui)
+- [Security headers](#security-headers)
+- [Analytics performance](#analytics-performance)
+- [Activation Blueprint](#activation-blueprint)
+- [Campaign Quality Lab](#campaign-quality-lab)
+- [Token Factory model routing](#token-factory-model-routing)
+- [Design system and Figma alignment](#design-system-and-figma-alignment)
+- [Accessibility](#accessibility)
+- [Front-end performance](#front-end-performance)
+- [Testing and checks](#testing-and-checks)
+- [Production and security verification](#production-and-security-verification)
+- [CI/CD](#cicd)
+- [Roadmap](#roadmap)
+- [License](#license)
+
+</details>
 
 ---
 
@@ -28,18 +83,22 @@ We use **13 Sarvam products** across the product plan. The list is right here, a
 
 [![Sarvam 105B](https://img.shields.io/badge/Sarvam-105B-FF6B00?style=flat-square)](#sarvam-products-in-this-project)
 [![Sarvam Prism](https://img.shields.io/badge/Sarvam-Prism-EA580C?style=flat-square)](#sarvam-products-in-this-project)
+[![Token Factory](https://img.shields.io/badge/Token-Factory-D946EF?style=flat-square)](#sarvam-products-in-this-project)
+<br>
 [![Saaras](https://img.shields.io/badge/Saaras-Speech%20to%20Text-F59E0B?style=flat-square)](#sarvam-products-in-this-project)
 [![Bulbul](https://img.shields.io/badge/Bulbul-Text%20to%20Speech-FACC15?style=flat-square)](#sarvam-products-in-this-project)
 [![Dictate](https://img.shields.io/badge/Dictate-Dictation-84CC16?style=flat-square)](#sarvam-products-in-this-project)
+[![Voice Agents](https://img.shields.io/badge/Voice-Agents-6366F1?style=flat-square)](#sarvam-products-in-this-project)
+<br>
 [![Mayura](https://img.shields.io/badge/Mayura-Translate-10B981?style=flat-square)](#sarvam-products-in-this-project)
 [![Sarvam Translate](https://img.shields.io/badge/Sarvam-Translate-14B8A6?style=flat-square)](#sarvam-products-in-this-project)
 [![Document AI](https://img.shields.io/badge/Document-AI-0EA5E9?style=flat-square)](#sarvam-products-in-this-project)
-[![Voice Agents](https://img.shields.io/badge/Voice-Agents-6366F1?style=flat-square)](#sarvam-products-in-this-project)
 [![Content Studio](https://img.shields.io/badge/Content-Studio-8B5CF6?style=flat-square)](#sarvam-products-in-this-project)
-[![Token Factory](https://img.shields.io/badge/Token-Factory-D946EF?style=flat-square)](#sarvam-products-in-this-project)
+<br>
 [![CoWork](https://img.shields.io/badge/CoWork-Agent%20Workspace-EC4899?style=flat-square)](#cowork-weekly-report-agent)
 [![Managed Agents](https://img.shields.io/badge/Managed-Agents-REST%20API-F43F5E?style=flat-square)](#cowork-weekly-report-agent)
 
+> [!NOTE]
 > **In one line:** this app connects developer programmes to real developer outcomes, and Sarvam AI powers the assistant, review, voice, translation, document and agent features around that data.
 
 ---
@@ -103,6 +162,16 @@ Our answer is simple: **one canonical event pipeline, clear provenance on every 
 
 Five pillars cover the whole product. The Pages table below lists every route.
 
+| Pillar | Focus | Who it helps |
+| --- | --- | --- |
+| **1. Measure honestly** | Numbers you can defend. | DevRel managers, founders and reviewers who need numbers they can defend. |
+| **2. Run the programme** | One place for the whole programme. | DevRel managers, programme owners and ambassadors. |
+| **3. Understand and act** | Answers, not just charts. | DevRel managers, founders and executives. |
+| **4. Reach developers in their language** | Built for Indian developers. | developers, ambassadors and community members across India. |
+| **5. Operate in production** | Ready for a real team. | the team that runs BuildTrail every day. |
+
+---
+
 ### 1. Measure honestly
 
 Numbers you can defend.
@@ -116,7 +185,9 @@ Numbers you can defend.
 - **Evidence graph:** see the attribution evidence for a developer or a campaign.
 - **Simulator:** generate a full developer journey. Every simulated event is labelled and excluded from production reports.
 
-Who it helps: DevRel managers, founders and reviewers who need numbers they can defend.
+> **Who it helps:** DevRel managers, founders and reviewers who need numbers they can defend.
+
+---
 
 ### 2. Run the programme
 
@@ -134,7 +205,9 @@ One place for the whole programme.
 - **Notifications:** an in-app notification centre with an unread badge for event reviews, report reviews, team invitations and weekly reports.
 - **Onboarding:** a six-step workspace checklist and an ambassador profile completion flow after accepting an invite.
 
-Who it helps: DevRel managers, programme owners and ambassadors.
+> **Who it helps:** DevRel managers, programme owners and ambassadors.
+
+---
 
 ### 3. Understand and act
 
@@ -150,7 +223,9 @@ Answers, not just charts.
 - **CoWork and Managed Agents:** a weekly report agent with three connection paths: no-code, signed webhook and Managed Agents REST API.
 - **Token Factory model routing:** choose the model per task and keep a fallback model.
 
-Who it helps: DevRel managers, founders and executives.
+> **Who it helps:** DevRel managers, founders and executives.
+
+---
 
 ### 4. Reach developers in their language
 
@@ -163,7 +238,9 @@ Built for Indian developers.
 - **Content Studio:** draft blog posts, social posts, newsletters, event recaps, release notes and video scripts with Sarvam 105B, then translate them.
 - **Dictate:** a mic on campaign description and follow-up note fields. The user edits the text before saving.
 
-Who it helps: developers, ambassadors and community members across India.
+> **Who it helps:** developers, ambassadors and community members across India.
+
+---
 
 ### 5. Operate in production
 
@@ -179,7 +256,7 @@ Ready for a real team.
 - **Demo data:** opt in to demo ambassadors and a demo programme when creating a workspace, or run the CLI seed scripts. Seeding is idempotent and a failure does not lose the workspace.
 - **Backups and CI/CD:** database migrations, backups, a safe migration checklist, production and security verification, and a CI pipeline.
 
-Who it helps: the team that runs BuildTrail every day.
+> **Who it helps:** the team that runs BuildTrail every day.
 
 ---
 
@@ -243,7 +320,8 @@ The comparison uses adjacent categories, not one direct competitor. Tools compar
 
 Other gaps: SMS invitations, public event discovery, voice cloning and dubbing, embeddings search, language identification, transliteration, live dashboard updates, executive report templates and managed programme delivery.
 
-**What we are not.** BuildTrail is not a CRM, an event ticketing platform, a community forum or a hackathon judging platform. It connects to those tools and measures what they produce.
+> [!NOTE]
+> **What we are not.** BuildTrail is not a CRM, an event ticketing platform, a community forum or a hackathon judging platform. It connects to those tools and measures what they produce.
 
 Comparison based on public product pages checked on 28 December 2026: [Common Room](https://www.commonroom.io/platform/), [Reo.Dev](https://docs.reo.dev/getting-started/introduction-to-reo.dev), [Tamari](https://www.usetamari.com/), [tokens&](https://tokensand.com/platform), [Advocu](https://advocu.com/), [Bevy](https://bevy.com/b/events-and-groups), [Luma](https://help.luma.com/llms.txt), [Devpost](https://devpost.com/hackathons).
 
@@ -259,6 +337,22 @@ Status legend:
 ![Planned](https://img.shields.io/badge/status-planned-2563EB?style=flat-square)
 
 All 13 products in the table below are Live today. The other labels are kept for future additions.
+
+| # | Product | Status |
+| --- | --- | --- |
+| 1 | **Sarvam 105B** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 2 | **Sarvam Prism** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 3 | **Saaras** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 4 | **Bulbul** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 5 | **Dictate** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 6 | **Mayura** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 7 | **Sarvam Translate** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 8 | **Document AI** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 9 | **Voice Agents** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 10 | **Content Studio** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 11 | **Token Factory** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 12 | **CoWork** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
+| 13 | **Managed Agents** | ![Live](https://img.shields.io/badge/status-live-16A34A?style=flat-square) |
 
 | # | Product | What it does | Where it fits in our app | Example | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -283,6 +377,7 @@ All 13 products in the table below are Live today. The other labels are kept for
 - **Fallback ready**: the feature works today with a deterministic fallback. The live Sarvam call is the next step.
 - **Planned**: the product is mapped to a clear place in the app, and the UI or API hook is not built yet.
 
+> [!NOTE]
 > **Honest note:** the Sarvam API key is configured and the Managed Agents agent `forgemind` is deployed. The Sarvam 105B chat endpoint and the Managed Agents conversation endpoint were smoke-tested. The other endpoints are wired and call Sarvam when the key is present; if a call fails, the UI shows a labelled deterministic fallback. No number in this README is a made-up metric.
 
 ---
@@ -441,6 +536,7 @@ curl -N -X POST "$BASE/v1/responses" "${H[@]}" -d '{
 }'
 ```
 
+> [!IMPORTANT]
 > **Important:** a new agent is a draft. Save a version and deploy it before sending a message. If you created the agent in the CoWork dashboard, copy its agent ID and use that instead of creating a new one.
 
 ### What we need from you to finish the live loop
@@ -611,6 +707,7 @@ Fill in at least `DATABASE_URL`, `AUTH_SECRET` and `APP_URL`. Empty values count
 npm run db:migrate
 ```
 
+> [!TIP]
 > **Already ran migrations before?** Run `npm run db:migrate` again to apply any new migrations in `drizzle/`.
 
 ### 4. Seed India geography
@@ -665,32 +762,48 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 
 ## Environment variables
 
+### Core
+
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `APP_URL` | Yes in production | Public URL of the app, for example `https://your-domain.com`. Defaults to `http://localhost:3000` locally |
+| `CRON_SECRET` | Recommended | Shared secret for Vercel Cron. Cron routes require `Authorization: Bearer <CRON_SECRET>` and return 503 when it is missing |
+| `SUPPORT_EMAIL` | No | Optional public support email shown on `/support` and `/contact` |
+
+### Database
+
 | Variable | Required | What it is |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string. Required in production. Use the Supabase transaction pooler connection string (port `6543`, `sslmode=require`) |
 | `DATABASE_POOL_MAX` | No | Maximum `pg` pool connections per instance. Default `5`, capped at `20` |
 | `DATABASE_SSL_CA` | No | Optional PEM certificate for full TLS verification of the Supabase pooler. Without it, the Supabase pooler connection stays encrypted but skips chain verification |
+
+### Auth
+
+| Variable | Required | What it is |
+| --- | --- | --- |
 | `AUTH_SECRET` | Yes | Secret for session signing. Use at least 32 characters. Required in production |
-| `APP_URL` | Yes in production | Public URL of the app, for example `https://your-domain.com`. Defaults to `http://localhost:3000` locally |
 | `ENCRYPTION_KEY` | Yes in production | Key for encrypting integration secrets. Use at least 32 characters. Falls back to `AUTH_SECRET` locally |
+
+### Rate limiting
+
+| Variable | Required | What it is |
+| --- | --- | --- |
 | `UPSTASH_REDIS_REST_URL` | Recommended | Upstash Redis REST URL for shared rate limits. Falls back to in-memory locally |
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis REST token for shared rate limits |
-| `CRON_SECRET` | Recommended | Shared secret for Vercel Cron. Cron routes require `Authorization: Bearer <CRON_SECRET>` and return 503 when it is missing |
-| `SENTRY_DSN` | Optional | Sentry DSN for server and client error tracking. Without it, errors are logged as structured JSON only |
-| `LOG_LEVEL` | Optional | Minimum structured log level: `debug`, `info`, `warn` or `error`. Defaults to `info` in production |
-| `RETENTION_EVENT_DAYS` | No | Days to keep raw canonical events. Default `365` |
-| `RETENTION_VISITOR_DAYS` | No | Days to keep visitors not seen recently. Default `180` |
-| `RETENTION_AUDIT_DAYS` | No | Days to keep audit logs. Default `730` |
-| `RETENTION_IMPORT_DAYS` | No | Days to keep import batches. Default `365` |
-| `SLOW_QUERY_MS` | No | Analytics queries slower than this emit a structured warning. Default `1000` |
-| `GITHUB_CLIENT_ID` | No | GitHub OAuth client ID |
-| `GITHUB_CLIENT_SECRET` | No | GitHub OAuth client secret |
-| `GOOGLE_CLIENT_ID` | No | Google OAuth client ID for Better Auth sign-in |
-| `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret for Better Auth sign-in |
+
+### Email
+
+| Variable | Required | What it is |
+| --- | --- | --- |
 | `RESEND_API_KEY` | Recommended | Resend API key for verification, password reset, team invite and weekly report emails |
 | `RESEND_FROM_EMAIL` | Recommended | Verified sender, for example `BuildTrail <noreply@your-domain.com>` |
 | `EMAIL_NOTIFICATIONS_ENABLED` | No | Set to `true` to send notification and weekly report emails once Resend is configured. Default `false` |
-| `SUPPORT_EMAIL` | No | Optional public support email shown on `/support` and `/contact` |
+
+### Sarvam AI
+
+| Variable | Required | What it is |
+| --- | --- | --- |
 | `SARVAM_API_KEY` | No | Sarvam API key. Server-side only. Never use `NEXT_PUBLIC_` |
 | `SARVAM_MODEL_105B` | No | Model ID for Sarvam 105B. Default `sarvam-105b` |
 | `SARVAM_MODEL_105B_CONVERSATIONS` | No | Model ID for Sarvam 105B Conversations. Default `sarvam-105b-conversations` |
@@ -707,6 +820,33 @@ The app requests only `read:user` and `public_repo`. Without these keys, GitHub 
 | `SARVAM_COWORK_AGENT_ID` | No | CoWork agent ID for the weekly report agent |
 | `SARVAM_MANAGED_AGENTS_BASE_URL` | No | Managed Agents base URL. Default `https://chat.sarvamclaw.sarvam.ai` |
 
+### GitHub and Google
+
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `GITHUB_CLIENT_ID` | No | GitHub OAuth client ID |
+| `GITHUB_CLIENT_SECRET` | No | GitHub OAuth client secret |
+| `GOOGLE_CLIENT_ID` | No | Google OAuth client ID for Better Auth sign-in |
+| `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret for Better Auth sign-in |
+
+### Retention
+
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `RETENTION_EVENT_DAYS` | No | Days to keep raw canonical events. Default `365` |
+| `RETENTION_VISITOR_DAYS` | No | Days to keep visitors not seen recently. Default `180` |
+| `RETENTION_AUDIT_DAYS` | No | Days to keep audit logs. Default `730` |
+| `RETENTION_IMPORT_DAYS` | No | Days to keep import batches. Default `365` |
+
+### Observability
+
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `SENTRY_DSN` | Optional | Sentry DSN for server and client error tracking. Without it, errors are logged as structured JSON only |
+| `LOG_LEVEL` | Optional | Minimum structured log level: `debug`, `info`, `warn` or `error`. Defaults to `info` in production |
+| `SLOW_QUERY_MS` | No | Analytics queries slower than this emit a structured warning. Default `1000` |
+
+> [!WARNING]
 > **Security:** `SARVAM_API_KEY`, `ENCRYPTION_KEY` and OAuth secrets are server-side only. Never prefix them with `NEXT_PUBLIC_`.
 
 ### Production environment checklist
@@ -797,6 +937,9 @@ New workspaces can opt in to the same demo data from the workspace creation form
 
 ## Pages
 
+<details>
+<summary><strong>View all 55 pages</strong></summary>
+
 | Page | Path | What it shows |
 | --- | --- | --- |
 | Overview | `/app` | Filters, ambassador stats, developer outcomes, product usage, funnel, monthly chart, top ambassadors, geography, integration health |
@@ -855,9 +998,14 @@ New workspaces can opt in to the same demo data from the workspace creation form
 | Tracking redirect | `/r/[slug]` | Public campaign link and visit event |
 | Public registration | `/register` | Developer registration with consent from a campaign link |
 
+</details>
+
 ---
 
 ## API routes
+
+<details>
+<summary><strong>View all 89 API routes</strong></summary>
 
 | Route | Method | Purpose |
 | --- | --- | --- |
@@ -951,27 +1099,33 @@ New workspaces can opt in to the same demo data from the workspace creation form
 | `/api/cron/scheduled-exports` | `GET` | Manual or external trigger for due scheduled exports |
 | `/api/errors` | `POST` | Rate-limited browser error reports, logged and forwarded to Sentry when configured |
 
+</details>
+
 ---
 
 ## Health and scheduled jobs
 
-- **Health endpoint.** `GET /api/health` returns `200` when the database responds and `503` when it does not. The body includes `status`, `version`, `commit`, `uptimeSeconds`, `timestamp` and `checks`. `checks.database` reports connectivity and latency. `checks.cron` reports stale or failed scheduled jobs (`daily` stale after 26 hours, `weekly-reports` stale after 8 days). `checks.integrations` reports aggregate counts of active, failing and waiting integrations without exposing organisation names. `status` is `degraded` when the database is down, a cron job is stale or failed, or an integration has delivery errors. Connection errors are not exposed.
-- **Cron authentication.** Every `/api/cron/*` route requires `Authorization: Bearer <CRON_SECRET>`. Vercel sends this header automatically when `CRON_SECRET` is set. Without the variable the routes return `503`; with a wrong token they return `401`.
-- **Daily job.** `/api/cron/daily` runs at `02:00 UTC` (`07:30 IST`). It stores score snapshots for every organisation, applies the retention policy, then runs any due scheduled exports. Snapshots run first so they include data that cleanup is about to remove.
-- **Weekly reports.** `/api/cron/weekly-reports` runs on Monday at `04:00 UTC` (`09:30 IST`) and builds the grounded weekly report for every organisation, creates in-app notifications and emails the summary when notification emails are enabled.
-- **Scheduled exports.** Due scheduled exports run inside the daily job. `/api/cron/scheduled-exports` is also available for a manual or external trigger. Each export is isolated so one failure does not stop the rest.
-- **Vercel plan limit.** `vercel.json` defines two cron entries so the project stays within the Vercel Hobby limit of two cron jobs. The daily entry combines snapshots, cleanup and scheduled exports.
+| Area | What it does |
+| --- | --- |
+| **Health endpoint** | `GET /api/health` returns `200` when the database responds and `503` when it does not. The body includes `status`, `version`, `commit`, `uptimeSeconds`, `timestamp` and `checks`. `checks.database` reports connectivity and latency. `checks.cron` reports stale or failed scheduled jobs (`daily` stale after 26 hours, `weekly-reports` stale after 8 days). `checks.integrations` reports aggregate counts of active, failing and waiting integrations without exposing organisation names. `status` is `degraded` when the database is down, a cron job is stale or failed, or an integration has delivery errors. Connection errors are not exposed. |
+| **Cron authentication** | Every `/api/cron/*` route requires `Authorization: Bearer <CRON_SECRET>`. Vercel sends this header automatically when `CRON_SECRET` is set. Without the variable the routes return `503`; with a wrong token they return `401`. |
+| **Daily job** | `/api/cron/daily` runs at `02:00 UTC` (`07:30 IST`). It stores score snapshots for every organisation, applies the retention policy, then runs any due scheduled exports. Snapshots run first so they include data that cleanup is about to remove. |
+| **Weekly reports** | `/api/cron/weekly-reports` runs on Monday at `04:00 UTC` (`09:30 IST`) and builds the grounded weekly report for every organisation, creates in-app notifications and emails the summary when notification emails are enabled. |
+| **Scheduled exports** | Due scheduled exports run inside the daily job. `/api/cron/scheduled-exports` is also available for a manual or external trigger. Each export is isolated so one failure does not stop the rest. |
+| **Vercel plan limit** | `vercel.json` defines two cron entries so the project stays within the Vercel Hobby limit of two cron jobs. The daily entry combines snapshots, cleanup and scheduled exports. |
 
 ---
 
 ## Logging and error tracking
 
-- **Structured logs.** `src/lib/logger.ts` writes one JSON line per event with `timestamp`, `level`, `message`, `service` and any context fields. Sensitive keys such as `authorization`, `cookie`, `password`, `token`, `apiKey` and `dsn` are redacted. Email addresses and phone numbers in messages, context strings and error messages are replaced with `[redacted-email]` and `[redacted-phone]`; dates, UUIDs and timestamps are left intact. Long strings are truncated.
-- **Request IDs.** `src/middleware.ts` reads or creates an `x-request-id` for every request, forwards it to route handlers and returns it on the response. `requestLogger(request)` binds the same ID to route logs, and `onRequestError` in `src/instrumentation.ts` logs unhandled server errors with the request ID, route and method so a browser error can be matched to server logs.
-- **Error tracking.** `src/lib/error-tracking.ts` logs every captured error and forwards it to Sentry through the Sentry envelope HTTP API when `SENTRY_DSN` is set. No Sentry SDK is bundled, so the offline build stays small and works without extra dependencies.
-- **Client errors.** The app error boundary calls `reportClientError`, which posts to the same-origin `POST /api/errors` route. The route is rate-limited, logs the report and forwards it to Sentry. The browser never needs the Sentry DSN or a cross-origin connection.
-- **Error boundaries.** `src/app/error.tsx` covers the root routes, `src/app/global-error.tsx` covers root layout failures with inline styles, and `(app)/error.tsx` and `(ambassador)/error.tsx` keep the workspace shells visible. Every boundary reports the error and offers a retry action.
-- **Log level.** Set `LOG_LEVEL` to `debug`, `info`, `warn` or `error`. Debug logs are hidden in production unless `LOG_LEVEL=debug` is set.
+| Area | What it does |
+| --- | --- |
+| **Structured logs** | `src/lib/logger.ts` writes one JSON line per event with `timestamp`, `level`, `message`, `service` and any context fields. Sensitive keys such as `authorization`, `cookie`, `password`, `token`, `apiKey` and `dsn` are redacted. Email addresses and phone numbers in messages, context strings and error messages are replaced with `[redacted-email]` and `[redacted-phone]`; dates, UUIDs and timestamps are left intact. Long strings are truncated. |
+| **Request IDs** | `src/middleware.ts` reads or creates an `x-request-id` for every request, forwards it to route handlers and returns it on the response. `requestLogger(request)` binds the same ID to route logs, and `onRequestError` in `src/instrumentation.ts` logs unhandled server errors with the request ID, route and method so a browser error can be matched to server logs. |
+| **Error tracking** | `src/lib/error-tracking.ts` logs every captured error and forwards it to Sentry through the Sentry envelope HTTP API when `SENTRY_DSN` is set. No Sentry SDK is bundled, so the offline build stays small and works without extra dependencies. |
+| **Client errors** | The app error boundary calls `reportClientError`, which posts to the same-origin `POST /api/errors` route. The route is rate-limited, logs the report and forwards it to Sentry. The browser never needs the Sentry DSN or a cross-origin connection. |
+| **Error boundaries** | `src/app/error.tsx` covers the root routes, `src/app/global-error.tsx` covers root layout failures with inline styles, and `(app)/error.tsx` and `(ambassador)/error.tsx` keep the workspace shells visible. Every boundary reports the error and offers a retry action. |
+| **Log level** | Set `LOG_LEVEL` to `debug`, `info`, `warn` or `error`. Debug logs are hidden in production unless `LOG_LEVEL=debug` is set. |
 
 ---
 
@@ -979,28 +1133,32 @@ New workspaces can opt in to the same demo data from the workspace creation form
 
 This is the heart of the project.
 
-- **One pipeline.** Every source sends canonical events. There is no side door for a number.
-- **Provenance on every event.** Each event stores its source type and verification status.
-- **Verified means verified.** A verified API activation needs a trusted integration or an admin. A registration, API key or click never counts as a successful API call.
-- **Missing telemetry is not zero.** If API telemetry is not connected, the UI says "Not connected". It does not show `0`.
-- **Simulated data is labelled.** Simulator events use `source_type = simulated` and `verification_status = simulated`. They are excluded from production reports.
-- **Potential score is transparent.** Seven factors, configurable weights, evidence coverage, and insufficient-data handling. It is decision support, not a judgement of a person.
-- **Retention is honest.** Incomplete observation windows are counted separately and never treated as inactive.
-- **India only.** Location comes from ambassador profiles and event records, never IP addresses. The map is a schematic tile cartogram, not fake city coordinates.
-- **Access is enforced on the server.** Role checks run on every query and mutation. Hiding a button is never the only control.
-- **Secrets are protected.** Integration secrets are stored encrypted, shown once, and verified with HMAC-SHA256 and a replay window.
-- **Audit logs.** Status changes, integration changes, score changes and activation changes are recorded.
-- **Metadata is allow-listed.** Events never accept API keys, tokens, prompts, raw request bodies, source code or arbitrary personal data.
+| Area | What it does |
+| --- | --- |
+| **One pipeline** | Every source sends canonical events. There is no side door for a number. |
+| **Provenance on every event** | Each event stores its source type and verification status. |
+| **Verified means verified** | A verified API activation needs a trusted integration or an admin. A registration, API key or click never counts as a successful API call. |
+| **Missing telemetry is not zero** | If API telemetry is not connected, the UI says "Not connected". It does not show `0`. |
+| **Simulated data is labelled** | Simulator events use `source_type = simulated` and `verification_status = simulated`. They are excluded from production reports. |
+| **Potential score is transparent** | Seven factors, configurable weights, evidence coverage, and insufficient-data handling. It is decision support, not a judgement of a person. |
+| **Retention is honest** | Incomplete observation windows are counted separately and never treated as inactive. |
+| **India only** | Location comes from ambassador profiles and event records, never IP addresses. The map is a schematic tile cartogram, not fake city coordinates. |
+| **Access is enforced on the server** | Role checks run on every query and mutation. Hiding a button is never the only control. |
+| **Secrets are protected** | Integration secrets are stored encrypted, shown once, and verified with HMAC-SHA256 and a replay window. |
+| **Audit logs** | Status changes, integration changes, score changes and activation changes are recorded. |
+| **Metadata is allow-listed** | Events never accept API keys, tokens, prompts, raw request bodies, source code or arbitrary personal data. |
 
 ---
 
 ## Data deletion, export and retention
 
-- **Organisation deletion.** The owner can delete an organisation from Settings with typed confirmation. The database cascades every organisation-scoped row, and an immutable record is written to `deletion_audit_logs` so the deletion can still be traced.
-- **Developer removal.** Owners and admins can anonymise or delete a developer from the developer profile. Anonymise clears personal fields and unlinks events, repositories, consents and referrals. Delete removes the developer and their linked records. Both write an audit log and a deletion audit record.
-- **Download all data.** Owners, admins, managers and analysts can download a JSON export of the organisation from Settings. Integration secrets, encrypted configuration and encrypted email fields are excluded.
-- **Retention policy.** Configurable windows delete old raw events, visitors, audit logs and import batches. Retention is manual and owner/admin-only, and every run is recorded.
-- **Deletion audit.** `deletion_audit_logs` has no foreign keys, so deletion records survive organisation deletion.
+| Area | What it does |
+| --- | --- |
+| **Organisation deletion** | The owner can delete an organisation from Settings with typed confirmation. The database cascades every organisation-scoped row, and an immutable record is written to `deletion_audit_logs` so the deletion can still be traced. |
+| **Developer removal** | Owners and admins can anonymise or delete a developer from the developer profile. Anonymise clears personal fields and unlinks events, repositories, consents and referrals. Delete removes the developer and their linked records. Both write an audit log and a deletion audit record. |
+| **Download all data** | Owners, admins, managers and analysts can download a JSON export of the organisation from Settings. Integration secrets, encrypted configuration and encrypted email fields are excluded. |
+| **Retention policy** | Configurable windows delete old raw events, visitors, audit logs and import batches. Retention is manual and owner/admin-only, and every run is recorded. |
+| **Deletion audit** | `deletion_audit_logs` has no foreign keys, so deletion records survive organisation deletion. |
 
 ---
 
@@ -1055,78 +1213,94 @@ If any step fails, treat it as a production incident: fix the backup or restore 
 
 ## Team management
 
-- **Roles.** Organisation members have one of five roles: owner, admin, manager, analyst or read-only. Only the owner can invite, change roles, remove members or transfer ownership. Owners and admins can view the team directory.
-- **Invitations.** The owner invites a teammate by email and role from Settings → Team. The invite link is stored hashed and expires after seven days. The invitee must sign in with the invited email address to accept.
-- **Accepting an invite.** `/team-invite/[token]` shows the organisation and role, then asks the invitee to sign in or create an account with the invited email. Accepting adds the membership, marks the invitation accepted and switches the active organisation.
-- **Removing and transferring.** Non-owner members can be removed or have their role changed. Ownership moves only through an explicit transfer, which demotes the current owner to admin and promotes the chosen member to owner.
-- **Audit trail.** Invite creation, revocation, acceptance, role changes, removal and ownership transfer each write an audit log entry.
+| Area | What it does |
+| --- | --- |
+| **Roles** | Organisation members have one of five roles: owner, admin, manager, analyst or read-only. Only the owner can invite, change roles, remove members or transfer ownership. Owners and admins can view the team directory. |
+| **Invitations** | The owner invites a teammate by email and role from Settings → Team. The invite link is stored hashed and expires after seven days. The invitee must sign in with the invited email address to accept. |
+| **Accepting an invite** | `/team-invite/[token]` shows the organisation and role, then asks the invitee to sign in or create an account with the invited email. Accepting adds the membership, marks the invitation accepted and switches the active organisation. |
+| **Removing and transferring** | Non-owner members can be removed or have their role changed. Ownership moves only through an explicit transfer, which demotes the current owner to admin and promotes the chosen member to owner. |
+| **Audit trail** | Invite creation, revocation, acceptance, role changes, removal and ownership transfer each write an audit log entry. |
 
 ---
 
 ## Notifications and email
 
-- **In-app notifications.** The header bell shows an unread count and the latest notifications. `/app/notifications` lists every notification for the signed-in user with pagination, mark-read and mark-all-read actions.
-- **Who sees what.** Ambassadors see notifications addressed to their ambassador record. Owners, admins and managers also see organisation-wide review notifications. Analysts and read-only users see only notifications addressed to their own account.
-- **Notification sources.** Event submissions and reviews, event report submissions and reviews, accepted team invitations and weekly reports each create a notification.
-- **Email delivery.** Verification, password reset and team invite emails send whenever Resend is configured. Notification and weekly report emails are opt-in: set `EMAIL_NOTIFICATIONS_ENABLED=true` and configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
-- **Weekly reports.** The weekly cron builds the grounded report for every organisation, creates an in-app notification for owners, admins and managers, and emails the summary when notification emails are enabled. Delivery failures are recorded per organisation and never stop the report run.
+| Area | What it does |
+| --- | --- |
+| **In-app notifications** | The header bell shows an unread count and the latest notifications. `/app/notifications` lists every notification for the signed-in user with pagination, mark-read and mark-all-read actions. |
+| **Who sees what** | Ambassadors see notifications addressed to their ambassador record. Owners, admins and managers also see organisation-wide review notifications. Analysts and read-only users see only notifications addressed to their own account. |
+| **Notification sources** | Event submissions and reviews, event report submissions and reviews, accepted team invitations and weekly reports each create a notification. |
+| **Email delivery** | Verification, password reset and team invite emails send whenever Resend is configured. Notification and weekly report emails are opt-in: set `EMAIL_NOTIFICATIONS_ENABLED=true` and configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. |
+| **Weekly reports** | The weekly cron builds the grounded report for every organisation, creates an in-app notification for owners, admins and managers, and emails the summary when notification emails are enabled. Delivery failures are recorded per organisation and never stop the report run. |
 
 ---
 
 ## Exports
 
-- **CSV datasets.** Owners, admins, managers and analysts can download CSV files for ambassadors, events, registrations, attendance, canonical events, project submissions, leaderboards and the weekly report summary. Encrypted email fields and integration secrets are never included.
-- **Full JSON export.** The existing full organisation JSON export remains available from Settings and `/app/settings/exports`.
-- **Scheduled exports.** Owners and admins can create recurring exports (daily, weekly or monthly) for a CSV dataset or the full JSON export, with up to 20 recipient email addresses. The daily cron builds each due export and emails it as an attachment when notification emails are enabled.
-- **Isolation.** Each scheduled export is processed independently. A failure is recorded and logged without stopping the rest of the run.
+| Area | What it does |
+| --- | --- |
+| **CSV datasets** | Owners, admins, managers and analysts can download CSV files for ambassadors, events, registrations, attendance, canonical events, project submissions, leaderboards and the weekly report summary. Encrypted email fields and integration secrets are never included. |
+| **Full JSON export** | The existing full organisation JSON export remains available from Settings and `/app/settings/exports`. |
+| **Scheduled exports** | Owners and admins can create recurring exports (daily, weekly or monthly) for a CSV dataset or the full JSON export, with up to 20 recipient email addresses. The daily cron builds each due export and emails it as an attachment when notification emails are enabled. |
+| **Isolation** | Each scheduled export is processed independently. A failure is recorded and logged without stopping the rest of the run. |
 
 ---
 
 ## Observability and alerts
 
-- **Dashboard.** `/app/settings/observability` shows database health and latency, active alerts, recent cron runs, integration delivery health, and recent errors and slow queries for the current server instance.
-- **API.** `GET /api/observability?organisationId=...` returns the same snapshot as JSON for owners and admins.
-- **Cron history.** Every cron route records a row in `cron_runs` with job name, status, start and finish time, duration, summary and error. Recording failures never break the cron response.
-- **Alerts.** The evaluator raises a critical alert when the database is unavailable or the latest run of a cron job failed, and a warning when database latency exceeds 1000 ms, an integration has delivery errors, or this instance records more than 10 errors or 5 slow queries in the last hour.
-- **Instance scope.** Recent errors and slow queries are kept in memory per server instance and reset on a cold start. Durable signals come from the database and Sentry.
-- **Runbooks.** Incident response, rollback, cron failures, integration delivery failures, database outages and secret rotation are documented in [`docs/runbooks.md`](docs/runbooks.md).
+| Area | What it does |
+| --- | --- |
+| **Dashboard** | `/app/settings/observability` shows database health and latency, active alerts, recent cron runs, integration delivery health, and recent errors and slow queries for the current server instance. |
+| **API** | `GET /api/observability?organisationId=...` returns the same snapshot as JSON for owners and admins. |
+| **Cron history** | Every cron route records a row in `cron_runs` with job name, status, start and finish time, duration, summary and error. Recording failures never break the cron response. |
+| **Alerts** | The evaluator raises a critical alert when the database is unavailable or the latest run of a cron job failed, and a warning when database latency exceeds 1000 ms, an integration has delivery errors, or this instance records more than 10 errors or 5 slow queries in the last hour. |
+| **Instance scope** | Recent errors and slow queries are kept in memory per server instance and reset on a cold start. Durable signals come from the database and Sentry. |
+| **Runbooks** | Incident response, rollback, cron failures, integration delivery failures, database outages and secret rotation are documented in [`docs/runbooks.md`](docs/runbooks.md). |
 
 ---
 
 ## Public pages and SEO
 
-- **Pages.** `/product`, `/integrations`, `/docs`, `/contact`, `/support` and `/status` are public and indexable. Each has a unique title, description, canonical URL, Open Graph and Twitter metadata.
-- **Structured data.** The root layout adds `Organization` and `WebSite` JSON-LD. Public pages add `BreadcrumbList` and `FAQPage` JSON-LD where the content qualifies.
-- **Sitemap and robots.** `/sitemap.xml` lists every public page. `/robots.txt` allows public pages and disallows `/app`, `/ambassador`, `/api`, `/invite`, `/team-invite`, `/login`, `/signup`, `/forgot-password`, `/reset-password` and `/register`.
-- **Answer engine content.** Product, integrations, docs and support pages answer common questions directly, define technical terms and avoid fabricated statistics or testimonials.
-- **Internal links.** The landing page footer and the public header link every public page together.
-- **Landing page preview.** The home page renders a genuine Overview dashboard preview with clearly labelled example data (metrics, funnel and retention cohorts) and a Security section covering signed webhooks, encrypted secrets, organisation isolation, audit logs, data controls and honest AI.
+| Area | What it does |
+| --- | --- |
+| **Pages** | `/product`, `/integrations`, `/docs`, `/contact`, `/support` and `/status` are public and indexable. Each has a unique title, description, canonical URL, Open Graph and Twitter metadata. |
+| **Structured data** | The root layout adds `Organization` and `WebSite` JSON-LD. Public pages add `BreadcrumbList` and `FAQPage` JSON-LD where the content qualifies. |
+| **Sitemap and robots** | `/sitemap.xml` lists every public page. `/robots.txt` allows public pages and disallows `/app`, `/ambassador`, `/api`, `/invite`, `/team-invite`, `/login`, `/signup`, `/forgot-password`, `/reset-password` and `/register`. |
+| **Answer engine content** | Product, integrations, docs and support pages answer common questions directly, define technical terms and avoid fabricated statistics or testimonials. |
+| **Internal links** | The landing page footer and the public header link every public page together. |
+| **Landing page preview** | The home page renders a genuine Overview dashboard preview with clearly labelled example data (metrics, funnel and retention cohorts) and a Security section covering signed webhooks, encrypted secrets, organisation isolation, audit logs, data controls and honest AI. |
 
 ---
 
 ## Support and status
 
-- **Status page.** `/status` shows overall status, database health and latency, the latest run of each scheduled job, the application version and the check time. It exposes system-level signals only, never organisation data.
-- **Status API.** `GET /api/status` returns the same snapshot as JSON and responds `503` during a database outage. `GET /api/health` remains the lightweight uptime check.
-- **Support page.** `/support` lists help topics, answers common questions and links to GitHub issues and an optional `SUPPORT_EMAIL` address. No fake contact form is used.
-- **Workspace footer.** The authenticated workspace footer links to Documentation, Support and Status and shows the application version.
+| Area | What it does |
+| --- | --- |
+| **Status page** | `/status` shows overall status, database health and latency, the latest run of each scheduled job, the application version and the check time. It exposes system-level signals only, never organisation data. |
+| **Status API** | `GET /api/status` returns the same snapshot as JSON and responds `503` during a database outage. `GET /api/health` remains the lightweight uptime check. |
+| **Support page** | `/support` lists help topics, answers common questions and links to GitHub issues and an optional `SUPPORT_EMAIL` address. No fake contact form is used. |
+| **Workspace footer** | The authenticated workspace footer links to Documentation, Support and Status and shows the application version. |
 
 ---
 
 ## Onboarding
 
-- **Workspace checklist.** `/app/onboarding` and the overview show six steps: create the workspace, connect an integration, create a campaign, create an event, invite an ambassador and invite a teammate. Each step links to the page that completes it and shows live completion state from stored records.
-- **Dismissal.** The checklist can be hidden with a cookie. It stays hidden until the cookie is cleared, and it never appears once every step is complete.
-- **Ambassador onboarding.** Invites are single-use, expire after 14 days and store only the token hash. Accepting links the account, activates the ambassador, records consent and writes an audit entry.
-- **Profile completion.** After accepting, an ambassador can complete their display name, state, city, college, affiliation and public profile URL at `/ambassador/profile`. The home page prompts when the profile is incomplete, and every update is audit-logged.
+| Area | What it does |
+| --- | --- |
+| **Workspace checklist** | `/app/onboarding` and the overview show six steps: create the workspace, connect an integration, create a campaign, create an event, invite an ambassador and invite a teammate. Each step links to the page that completes it and shows live completion state from stored records. |
+| **Dismissal** | The checklist can be hidden with a cookie. It stays hidden until the cookie is cleared, and it never appears once every step is complete. |
+| **Ambassador onboarding** | Invites are single-use, expire after 14 days and store only the token hash. Accepting links the account, activates the ambassador, records consent and writes an audit entry. |
+| **Profile completion** | After accepting, an ambassador can complete their display name, state, city, college, affiliation and public profile URL at `/ambassador/profile`. The home page prompts when the profile is incomplete, and every update is audit-logged. |
 
 ---
 
 ## Multilingual UI
 
-- **Static dictionary.** `src/lib/i18n/dictionary.ts` covers 11 Mayura languages for the workspace navigation and common chrome strings: workspace, search, language, sign out, notifications, footer links, settings links, organisation switcher and ambassador navigation.
-- **No API calls for chrome.** The dictionary is bundled, so navigation and chrome render instantly and work offline. Page content and AI answers are still translated on demand through `/api/translate`.
-- **Cookie.** The language switcher stores the choice in the `ui_language` cookie and refreshes the server layout.
+| Area | What it does |
+| --- | --- |
+| **Static dictionary** | `src/lib/i18n/dictionary.ts` covers 11 Mayura languages for the workspace navigation and common chrome strings: workspace, search, language, sign out, notifications, footer links, settings links, organisation switcher and ambassador navigation. |
+| **No API calls for chrome** | The dictionary is bundled, so navigation and chrome render instantly and work offline. Page content and AI answers are still translated on demand through `/api/translate`. |
+| **Cookie** | The language switcher stores the choice in the `ui_language` cookie and refreshes the server layout. |
 
 ---
 
@@ -1134,8 +1308,12 @@ If any step fails, treat it as a production incident: fix the backup or restore 
 
 `src/middleware.ts` sets these headers on every response:
 
-- `Content-Security-Policy` with `default-src 'self'`, `object-src 'none'`, `frame-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `connect-src 'self'`, `img-src 'self' data: blob:`, `media-src 'self' data: blob:`, `font-src 'self' https://fonts.gstatic.com data:`, `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`, and `script-src 'self' 'unsafe-inline'`.
-- `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-origin`. Public assets and the tracking QR image use `cross-origin` so they can be embedded.
+| Header | Value |
+| --- | --- |
+| `Content-Security-Policy` | `default-src 'self'`, `object-src 'none'`, `frame-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `connect-src 'self'`, `img-src 'self' data: blob:`, `media-src 'self' data: blob:`, `font-src 'self' https://fonts.gstatic.com data:`, `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`, and `script-src 'self' 'unsafe-inline'` |
+| `Cross-Origin-Opener-Policy` | `same-origin` |
+| `Cross-Origin-Resource-Policy` | `same-origin`. Public assets and the tracking QR image use `cross-origin` so they can be embedded. |
+
 - `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, and HSTS in production.
 
 `'unsafe-inline'` is required for Next.js hydration scripts and Recharts inline styles. A nonce-based policy would force every page to be dynamic, so this documented allow-list keeps static pages working.
@@ -1144,78 +1322,92 @@ If any step fails, treat it as a production incident: fix the backup or restore 
 
 ## Analytics performance
 
-- **Indexes.** Migration `0009` adds indexes for the analytics filters: event organisers by organisation and role, approved event reports, ambassador status history by organisation and date, referral relationships by organisation and date, and project submissions by organisation and campaign. Migration `0013` adds `canonical_events(organisation_id, verification_status)` and `canonical_events(organisation_id, source_type)` so telemetry checks and verification filters stay fast as event volume grows.
-- **SQL aggregation.** Status changes, referrals, project submissions and retention cohorts are grouped in PostgreSQL instead of loading every row into memory.
-- **Fewer round trips.** The metrics query loads the reference geography (states, cities, colleges) in one round trip instead of three, and the Activation Blueprint loads in parallel with the first query batch.
-- **Shared cache.** `cachedAnalytics` uses a shared cache (`src/lib/shared-cache.ts`) backed by Upstash Redis when configured and an in-process map otherwise. It deduplicates in-flight requests, round-trips `Date` values safely and falls back to the in-process map if Redis is unavailable. Workspace context, `hasSimulatedData`, campaign summaries and activation definitions are cached with short TTLs and invalidated on mutations.
-- **Connection timeout.** The `pg` pool waits up to 15 seconds to connect (`connectTimeoutSeconds`), which gives remote Supabase connections more room before failing.
-- **Slow query logs.** Queries that take longer than `SLOW_QUERY_MS` (default `1000` ms) emit a single-line JSON warning with `event: "slow_query"`, the label and the duration.
+| Area | What it does |
+| --- | --- |
+| **Indexes** | Migration `0009` adds indexes for the analytics filters: event organisers by organisation and role, approved event reports, ambassador status history by organisation and date, referral relationships by organisation and date, and project submissions by organisation and campaign. Migration `0013` adds `canonical_events(organisation_id, verification_status)` and `canonical_events(organisation_id, source_type)` so telemetry checks and verification filters stay fast as event volume grows. |
+| **SQL aggregation** | Status changes, referrals, project submissions and retention cohorts are grouped in PostgreSQL instead of loading every row into memory. |
+| **Fewer round trips** | The metrics query loads the reference geography (states, cities, colleges) in one round trip instead of three, and the Activation Blueprint loads in parallel with the first query batch. |
+| **Shared cache** | `cachedAnalytics` uses a shared cache (`src/lib/shared-cache.ts`) backed by Upstash Redis when configured and an in-process map otherwise. It deduplicates in-flight requests, round-trips `Date` values safely and falls back to the in-process map if Redis is unavailable. Workspace context, `hasSimulatedData`, campaign summaries and activation definitions are cached with short TTLs and invalidated on mutations. |
+| **Connection timeout** | The `pg` pool waits up to 15 seconds to connect (`connectTimeoutSeconds`), which gives remote Supabase connections more room before failing. |
+| **Slow query logs** | Queries that take longer than `SLOW_QUERY_MS` (default `1000` ms) emit a single-line JSON warning with `event: "slow_query"`, the label and the duration. |
 
 ---
 
 ## Activation Blueprint
 
-- **One definition for the workspace.** `/app/settings/activation` shows the current blueprint: required events (what counts as activation), optional supporting events, the activation time window, what counts as a builder (approved project or any submission), what counts as retention (window and returning events) and whether only verified integration or admin events count.
-- **Metrics use the saved blueprint.** Overview, Analytics, Leaderboards, retention cohorts and the Campaign Quality Lab read the most recently saved blueprint. The built-in default (`first_api_call_succeeded` within 30 days) applies until a blueprint is saved.
-- **Preview before saving.** The form calls `POST /api/activation-definitions/preview` to show acquired developers, activated developers, activation rate, verified builders, builder conversion, retained developers, retention rate, repeat API users and data coverage for the candidate rules without saving them.
-- **Evidence and gaps.** The page lists the canonical events the workspace has recorded, connected integrations, missing integrations and missing evidence, so you can see which rules can be evaluated.
-- **Visible in the dashboard.** Overview and Analytics show the current blueprint name and summary with a link to settings.
-- **Edit and audit.** Saved blueprints can be edited at `/app/settings/activation/[id]`. Every create and update is audit-logged.
+| Area | What it does |
+| --- | --- |
+| **One definition for the workspace** | `/app/settings/activation` shows the current blueprint: required events (what counts as activation), optional supporting events, the activation time window, what counts as a builder (approved project or any submission), what counts as retention (window and returning events) and whether only verified integration or admin events count. |
+| **Metrics use the saved blueprint** | Overview, Analytics, Leaderboards, retention cohorts and the Campaign Quality Lab read the most recently saved blueprint. The built-in default (`first_api_call_succeeded` within 30 days) applies until a blueprint is saved. |
+| **Preview before saving** | The form calls `POST /api/activation-definitions/preview` to show acquired developers, activated developers, activation rate, verified builders, builder conversion, retained developers, retention rate, repeat API users and data coverage for the candidate rules without saving them. |
+| **Evidence and gaps** | The page lists the canonical events the workspace has recorded, connected integrations, missing integrations and missing evidence, so you can see which rules can be evaluated. |
+| **Visible in the dashboard** | Overview and Analytics show the current blueprint name and summary with a link to settings. |
+| **Edit and audit** | Saved blueprints can be edited at `/app/settings/activation/[id]`. Every create and update is audit-logged. |
 
 ---
 
 ## Campaign Quality Lab
 
-- **Compare outcomes, not volume.** `/app/campaigns/quality` compares campaigns, campaign types and tracked sources by acquired developers, activated developers, activation rate, repeat API users, verified builders, builder conversion, retained developers and cost per activated developer (only when a campaign has a budget and at least one activated developer).
-- **Charts.** Activation rate, builder conversion and retention cohort charts are rendered on the server as accessible CSS bars with text labels and values.
-- **Comparability.** Campaigns are marked comparable only when they use the same Activation Blueprint and verified telemetry is connected. A note explains that comparisons depend on data coverage and attribution rules.
-- **Attribution.** Campaign outcomes use `canonical_events.campaign_id`, `registrations.campaign_id` and `project_submissions.campaign_id`; source outcomes use `campaign_source_id`. A click is never counted as activation.
+| Area | What it does |
+| --- | --- |
+| **Compare outcomes, not volume** | `/app/campaigns/quality` compares campaigns, campaign types and tracked sources by acquired developers, activated developers, activation rate, repeat API users, verified builders, builder conversion, retained developers and cost per activated developer (only when a campaign has a budget and at least one activated developer). |
+| **Charts** | Activation rate, builder conversion and retention cohort charts are rendered on the server as accessible CSS bars with text labels and values. |
+| **Comparability** | Campaigns are marked comparable only when they use the same Activation Blueprint and verified telemetry is connected. A note explains that comparisons depend on data coverage and attribution rules. |
+| **Attribution** | Campaign outcomes use `canonical_events.campaign_id`, `registrations.campaign_id` and `project_submissions.campaign_id`; source outcomes use `campaign_source_id`. A click is never counted as activation. |
 
 ---
 
 ## Token Factory model routing
 
-- **Task routing.** `SARVAM_TASK_ROUTING` in `src/lib/sarvam/models.ts` maps the Copilot and event report review summary to a primary model and a Token Factory fallback. `runSarvamChat`, `runCopilotAnswer` and `runLiveEventReview` read these defaults.
-- **Copilot intents.** The DevRel Copilot answers allow-listed intents: top ambassadors, top sources, campaign funnel, retention, geography, overview and grounded recommendations. Recommendations suggest at most three concrete next steps from the stored aggregates and never promise outcomes.
-- **Prism review assistance.** Event report review and project submission review both use Prism for structured flags. Project submissions get a draft classification, evidence completeness check and recommendation from `POST /api/projects/[id]/review-assist`; the payload is stored with the human review and never changes status on its own.
-- **Organisation model picker.** `/app/settings` lets owners and admins choose the primary and fallback chat model from the Token Factory list. The choice is stored in `organisation_ai_settings` and used by the Copilot, event report review, DevRel Assistant, Content Studio, Document import and Voice Agent.
-- **Automatic fallback.** When the primary model fails, the adapter retries with the fallback model and marks the answer with `usedFallback`. Every AI answer shows which model answered, and the UI adds "(fallback)" when the fallback model was used.
-- **Deterministic fallback.** When Sarvam is not configured or every model call fails, the app returns a clearly labelled deterministic result instead of pretending a live call ran.
+| Area | What it does |
+| --- | --- |
+| **Task routing** | `SARVAM_TASK_ROUTING` in `src/lib/sarvam/models.ts` maps the Copilot and event report review summary to a primary model and a Token Factory fallback. `runSarvamChat`, `runCopilotAnswer` and `runLiveEventReview` read these defaults. |
+| **Copilot intents** | The DevRel Copilot answers allow-listed intents: top ambassadors, top sources, campaign funnel, retention, geography, overview and grounded recommendations. Recommendations suggest at most three concrete next steps from the stored aggregates and never promise outcomes. |
+| **Prism review assistance** | Event report review and project submission review both use Prism for structured flags. Project submissions get a draft classification, evidence completeness check and recommendation from `POST /api/projects/[id]/review-assist`; the payload is stored with the human review and never changes status on its own. |
+| **Organisation model picker** | `/app/settings` lets owners and admins choose the primary and fallback chat model from the Token Factory list. The choice is stored in `organisation_ai_settings` and used by the Copilot, event report review, DevRel Assistant, Content Studio, Document import and Voice Agent. |
+| **Automatic fallback** | When the primary model fails, the adapter retries with the fallback model and marks the answer with `usedFallback`. Every AI answer shows which model answered, and the UI adds "(fallback)" when the fallback model was used. |
+| **Deterministic fallback** | When Sarvam is not configured or every model call fails, the app returns a clearly labelled deterministic result instead of pretending a live call ran. |
 
 ---
 
 ## Design system and Figma alignment
 
-- **Tokens.** `src/app/globals.css` carries the Figma design system tokens: page, surface, text, muted, border, the three accents, status colours, Poppins headings, Inter body text, tabular numerals, radii, shadows and the 44px hit size.
-- **Shell.** The workspace top bar shows a `Workspace > Page` breadcrumb, a Demo data badge when simulated events exist, the notification bell, language switcher and sign out. The sidebar ends with an Organisation setup card that links to Settings.
-- **Overview.** Developer outcomes come first, using the Figma primary metric cards: Developers acquired, First successful API calls, Repeated API users, Verified builders and Retained developers. Missing telemetry shows Not connected, never a manufactured zero.
-- **Components.** Buttons, inputs, selects, tabs, dialogs, toasts, status badges, metric cards, the campaign banner, the developer outcome funnel, empty, loading, waiting and error states, and the assistant and voice patterns follow the Figma reference.
-- **Multilingual labels.** The breadcrumb, Organisation setup card and Demo data badge use the same 11-locale UI dictionary as the rest of the workspace chrome.
+| Area | What it does |
+| --- | --- |
+| **Tokens** | `src/app/globals.css` carries the Figma design system tokens: page, surface, text, muted, border, the three accents, status colours, Poppins headings, Inter body text, tabular numerals, radii, shadows and the 44px hit size. |
+| **Shell** | The workspace top bar shows a `Workspace > Page` breadcrumb, a Demo data badge when simulated events exist, the notification bell, language switcher and sign out. The sidebar ends with an Organisation setup card that links to Settings. |
+| **Overview** | Developer outcomes come first, using the Figma primary metric cards: Developers acquired, First successful API calls, Repeated API users, Verified builders and Retained developers. Missing telemetry shows Not connected, never a manufactured zero. |
+| **Components** | Buttons, inputs, selects, tabs, dialogs, toasts, status badges, metric cards, the campaign banner, the developer outcome funnel, empty, loading, waiting and error states, and the assistant and voice patterns follow the Figma reference. |
+| **Multilingual labels** | The breadcrumb, Organisation setup card and Demo data badge use the same 11-locale UI dictionary as the rest of the workspace chrome. |
 
 ---
 
 ## Accessibility
 
-- **Tables.** Every table header carries `scope="col"`, so screen readers announce the column for each cell.
-- **Landmarks and skip links.** The workspace, ambassador, public and marketing shells each have a "Skip to content" link, a `<main id="main-content">` target, and labelled `<nav>` landmarks.
-- **Language.** The root document declares `lang="en"`. The workspace and ambassador shells set `lang` from the UI language cookie so translated navigation is pronounced correctly.
-- **Focus management.** The notification panel and the landing mobile menu return focus to their trigger when closed with Escape. Dialogs use the native `<dialog>` element with `showModal()`, labelled titles and focus restoration.
-- **Charts.** The monthly trend chart exposes `role="img"` with a summary label, keeps a data table fallback, and disables Recharts animations when `prefers-reduced-motion` is set. CSS transitions and animations are also reduced through the media query in `globals.css`.
-- **Links and images.** Every image has alt text. External links open with `rel="noreferrer"` and a screen-reader-only "(opens in a new tab)" hint.
-- **Contrast.** Text tokens meet WCAG AA on their backgrounds. The chart accent used as badge text has a darker `--ds-chart-ink` token (`#b81f5a`) so labels stay readable on the soft pink background.
-- **Status messages.** Loading skeletons use `role="status"`, error alerts use `role="alert"`, and form success messages use `role="status"`.
+| Area | What it does |
+| --- | --- |
+| **Tables** | Every table header carries `scope="col"`, so screen readers announce the column for each cell. |
+| **Landmarks and skip links** | The workspace, ambassador, public and marketing shells each have a "Skip to content" link, a `<main id="main-content">` target, and labelled `<nav>` landmarks. |
+| **Language** | The root document declares `lang="en"`. The workspace and ambassador shells set `lang` from the UI language cookie so translated navigation is pronounced correctly. |
+| **Focus management** | The notification panel and the landing mobile menu return focus to their trigger when closed with Escape. Dialogs use the native `<dialog>` element with `showModal()`, labelled titles and focus restoration. |
+| **Charts** | The monthly trend chart exposes `role="img"` with a summary label, keeps a data table fallback, and disables Recharts animations when `prefers-reduced-motion` is set. CSS transitions and animations are also reduced through the media query in `globals.css`. |
+| **Links and images** | Every image has alt text. External links open with `rel="noreferrer"` and a screen-reader-only "(opens in a new tab)" hint. |
+| **Contrast** | Text tokens meet WCAG AA on their backgrounds. The chart accent used as badge text has a darker `--ds-chart-ink` token (`#b81f5a`) so labels stay readable on the soft pink background. |
+| **Status messages** | Loading skeletons use `role="status"`, error alerts use `role="alert"`, and form success messages use `role="status"`. |
 
 ---
 
 ## Front-end performance
 
-- **Font preconnect.** The root layout preconnects to `fonts.googleapis.com` and `fonts.gstatic.com` so the stylesheet and font files start downloading sooner.
-- **Code-split charts.** Recharts is loaded through `monthly-trend-chart-lazy.tsx` with `next/dynamic`, keeping its chunk out of the initial bundle for the overview and analytics pages.
-- **Code-split landing graphics.** Below-the-fold illustrations in `atlas-graphics.tsx` and `trail-illustrations.tsx` load through the `lazy-graphics.tsx` client wrapper. The landing page's own JavaScript dropped from 12.3 kB to 5.93 kB (First Load JS 123 kB to 117 kB) in the production build.
-- **Images.** The hero image uses `priority` and `fetchPriority="high"` with responsive `sizes`. QR code images use `loading="lazy"` and `decoding="async"`. `next.config.ts` serves AVIF and WebP.
-- **Data fetching.** Dashboard pages fetch independent queries in parallel with `Promise.all`, and the workspace context is cached per request with React `cache`.
-- **Streaming overview.** The overview page renders its header, onboarding checklist and filters first, then streams the heavier metrics sections inside a `Suspense` boundary with a matching skeleton fallback.
-- **Per-route loading skeletons.** Each main workspace route has its own `loading.tsx` built from the shared `PageSkeleton`, so navigation shows a layout close to the destination page instead of a blank screen.
+| Area | What it does |
+| --- | --- |
+| **Font preconnect** | The root layout preconnects to `fonts.googleapis.com` and `fonts.gstatic.com` so the stylesheet and font files start downloading sooner. |
+| **Code-split charts** | Recharts is loaded through `monthly-trend-chart-lazy.tsx` with `next/dynamic`, keeping its chunk out of the initial bundle for the overview and analytics pages. |
+| **Code-split landing graphics** | Below-the-fold illustrations in `atlas-graphics.tsx` and `trail-illustrations.tsx` load through the `lazy-graphics.tsx` client wrapper. The landing page's own JavaScript dropped from 12.3 kB to 5.93 kB (First Load JS 123 kB to 117 kB) in the production build. |
+| **Images** | The hero image uses `priority` and `fetchPriority="high"` with responsive `sizes`. QR code images use `loading="lazy"` and `decoding="async"`. `next.config.ts` serves AVIF and WebP. |
+| **Data fetching** | Dashboard pages fetch independent queries in parallel with `Promise.all`, and the workspace context is cached per request with React `cache`. |
+| **Streaming overview** | The overview page renders its header, onboarding checklist and filters first, then streams the heavier metrics sections inside a `Suspense` boundary with a matching skeleton fallback. |
+| **Per-route loading skeletons** | Each main workspace route has its own `loading.tsx` built from the shared `PageSkeleton`, so navigation shows a layout close to the destination page instead of a blank screen. |
 
 ---
 
@@ -1252,6 +1444,9 @@ npm run test:e2e
 The Playwright config starts `npm run dev -- --port 3100` automatically unless `E2E_BASE_URL` is set. Set `E2E_PORT` to change the port. Set `E2E_PRODUCTION=1` to build once and serve with `next start` instead of the dev server, which is useful for measuring real production behaviour. Tests run one at a time because they share a database. The HTML report is written to `playwright-report/`, which is gitignored.
 
 Current test suite: **87 files, 757 tests**.
+
+<details>
+<summary><strong>View all 87 test files</strong></summary>
 
 | Test file | What it covers |
 | --- | --- |
@@ -1343,24 +1538,26 @@ Current test suite: **87 files, 757 tests**.
 | `tests/unit/token-factory.test.ts` | Token Factory chat adapter and fallback reporting |
 | `tests/unit/tour.test.ts` | New-user-only product tour visibility and steps |
 
+</details>
+
 ---
 
 ## Production and security verification
 
 Run these checks after every production deploy:
 
-- Open the production URL and confirm the landing page, `/product`, `/integrations`, `/docs`, `/contact`, `/support` and `/status` load.
-- Sign up, sign in, create an organisation and switch between organisations.
-- Create a campaign, add a source, open the tracking link and register a developer with consent.
-- Run the simulator full journey and confirm simulated data is labelled.
-- Connect GitHub demo mode, link a repository, submit a project and record a review.
-- Send a signed webhook event and confirm an invalid signature is rejected.
-- Run the SDK test event, custom connector test event and CSV import.
-- Generate the weekly report and ask the Copilot a question.
-- Check the browser console and server logs for errors.
-- Check the mobile layout at 390px width.
-- Confirm `/app` and `/ambassador` pages are `noindex` and `/robots.txt` disallows them.
-- Confirm no secrets appear in logs, analytics or error reports.
+- [ ] Open the production URL and confirm the landing page, `/product`, `/integrations`, `/docs`, `/contact`, `/support` and `/status` load.
+- [ ] Sign up, sign in, create an organisation and switch between organisations.
+- [ ] Create a campaign, add a source, open the tracking link and register a developer with consent.
+- [ ] Run the simulator full journey and confirm simulated data is labelled.
+- [ ] Connect GitHub demo mode, link a repository, submit a project and record a review.
+- [ ] Send a signed webhook event and confirm an invalid signature is rejected.
+- [ ] Run the SDK test event, custom connector test event and CSV import.
+- [ ] Generate the weekly report and ask the Copilot a question.
+- [ ] Check the browser console and server logs for errors.
+- [ ] Check the mobile layout at 390px width.
+- [ ] Confirm `/app` and `/ambassador` pages are `noindex` and `/robots.txt` disallows them.
+- [ ] Confirm no secrets appear in logs, analytics or error reports.
 
 ---
 
@@ -1368,13 +1565,15 @@ Run these checks after every production deploy:
 
 `.github/workflows/ci.yml` runs on every push to `master` or `main`, on every pull request, and on manual dispatch. It uses a fresh PostgreSQL 16 service container and runs:
 
-1. `npm ci`
-2. `npm run typecheck`
-3. `npm run lint`
-4. `npm run test` (passes when no test files are committed because `tests/` is local-only)
-5. `npm run db:check` (fails if the schema has changes that are not in a committed migration)
-6. `npm run db:migrate` (applies every migration to the fresh database)
-7. `npm run build`
+| Step | Command |
+| --- | --- |
+| 1 | `npm ci` |
+| 2 | `npm run typecheck` |
+| 3 | `npm run lint` |
+| 4 | `npm run test` (passes when no test files are committed because `tests/` is local-only) |
+| 5 | `npm run db:check` (fails if the schema has changes that are not in a committed migration) |
+| 6 | `npm run db:migrate` (applies every migration to the fresh database) |
+| 7 | `npm run build` |
 
 A separate `security` job runs in report-only mode (`continue-on-error: true`) so findings are visible without blocking deploys: `npm audit --audit-level=high` for dependency advisories and `gitleaks` for committed secrets. `.github/workflows/codeql.yml` runs CodeQL static analysis for JavaScript and TypeScript on pushes, pull requests and a weekly schedule, also in report-only mode.
 
@@ -1408,11 +1607,13 @@ flowchart LR
   class P6 next
 ```
 
-- **Phase 1 and 2 are built:** core platform, attribution, events, campaigns, hub analytics, leaderboards, geography, retention, settings and reports.
-- **Phase 3 is built:** the live Sarvam client covers 105B, Prism, Saaras, Bulbul, Dictate, Mayura, Sarvam Translate, Document AI, Voice Agents and Content Studio, with deterministic fallbacks when Sarvam is not configured.
-- **Phase 4 is built:** weekly report export, signed webhook, CoWork setup page, CoWork and Managed Agents client, and scheduled runs. The live loop needs your CoWork agent ID and Sarvam API key.
-- **Phase 5 is built:** the public landing page, `/register`, notifications, exports, observability, onboarding, multilingual UI, accessibility, performance and SEO are in place.
-- **Phase 6 is next:** employee exclusion and match rate, Data Quality Center, shareable read-only reports, webhook delivery log and replay, anomaly detection, and a consent center.
+| Phase | Status | What is built |
+| --- | --- | --- |
+| **Phase 1 and 2** | Built | core platform, attribution, events, campaigns, hub analytics, leaderboards, geography, retention, settings and reports. |
+| **Phase 3** | Built | the live Sarvam client covers 105B, Prism, Saaras, Bulbul, Dictate, Mayura, Sarvam Translate, Document AI, Voice Agents and Content Studio, with deterministic fallbacks when Sarvam is not configured. |
+| **Phase 4** | Built | weekly report export, signed webhook, CoWork setup page, CoWork and Managed Agents client, and scheduled runs. The live loop needs your CoWork agent ID and Sarvam API key. |
+| **Phase 5** | Built | the public landing page, `/register`, notifications, exports, observability, onboarding, multilingual UI, accessibility, performance and SEO are in place. |
+| **Phase 6** | Next | employee exclusion and match rate, Data Quality Center, shareable read-only reports, webhook delivery log and replay, anomaly detection, and a consent center. |
 
 ---
 
